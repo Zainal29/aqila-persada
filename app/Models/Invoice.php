@@ -3,17 +3,17 @@
 namespace App\Models;
 
 use App\Enums\InvoiceStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
 /**
  * @property InvoiceStatus $status
- * @property Carbon $payment_deadline_at
- * @property Carbon|null $deadline_paused_at
- * @property Carbon|null $paid_at
- * @property Carbon|null $expired_at
+ * @property CarbonInterface $payment_deadline_at
+ * @property CarbonInterface|null $deadline_paused_at
+ * @property CarbonInterface|null $paid_at
+ * @property CarbonInterface|null $expired_at
  */
 class Invoice extends Model
 {

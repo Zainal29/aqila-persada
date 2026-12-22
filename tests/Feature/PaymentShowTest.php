@@ -80,5 +80,6 @@ it('authorizes invoice view strictly for owner, redirects guests, and denies oth
         ->assertSee('ORD-SHOW-001')
         ->assertSee('Menunggu Pembayaran')
         ->assertSee('Rp 250.000')
-        ->assertSee('Xendit dan Transfer Manual');
+        ->assertSee('Xendit (Otomatis)')
+        ->assertSee('Transfer Manual');
 });

@@ -7,6 +7,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property string $order_code
+ * @property string $class_type
+ * @property string $grade_level
+ * @property string $base_price
+ * @property string $discount_amount
+ * @property string $total_amount
+ * @property string $status
+ * @property bool $is_legacy_data
+ */
 class Order extends Model
 {
     protected $fillable = [
@@ -50,43 +60,75 @@ class Order extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(User::class, 'student_id');
     }
 
+    /**
+     * @return BelongsTo<Package, $this>
+     */
     public function package(): BelongsTo
     {
         return $this->belongsTo(Package::class);
     }
 
+    /**
+     * @return BelongsTo<Branch, $this>
+     */
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
     }
 
+    /**
+     * @return BelongsTo<BranchClass, $this>
+     */
     public function branchClass(): BelongsTo
     {
         return $this->belongsTo(BranchClass::class);
     }
 
+    /**
+     * @return BelongsTo<MentorProfile, $this>
+     */
     public function mentor(): BelongsTo
     {
         return $this->belongsTo(MentorProfile::class, 'mentor_id');
     }
 
+    /**
+     * @return BelongsTo<Affiliate, $this>
+     */
     public function affiliate(): BelongsTo
     {
         return $this->belongsTo(Affiliate::class);
     }
 
+    /**
+     * @return HasMany<ClassSession, $this>
+     */
     public function sessions(): HasMany
     {
         return $this->hasMany(ClassSession::class);
     }
 
+    /**
+     * @return HasOne<Invoice, $this>
+     */
     public function latestInvoice(): HasOne
     {
         return $this->hasOne(Invoice::class)->latestOfMany();
+    }
+
+    /**
+     * @return HasOne<AffiliateCommission, $this>
+     */
+    public function affiliateCommission(): HasOne
+    {
+        return $this->hasOne(AffiliateCommission::class);
     }
 }
