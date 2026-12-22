@@ -15,6 +15,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use InvalidArgumentException;
 
 class PaymentSettlementService
 {
@@ -40,8 +41,16 @@ class PaymentSettlementService
                 ->lockForUpdate()
                 ->findOrFail($payment->id);
 
+            if ($lockedPayment->invoice_id !== $lockedInvoice->id) {
+                throw new InvalidArgumentException('Data pembayaran tidak cocok dengan tagihan yang dituju.');
+            }
+
             if ($lockedInvoice->status === InvoiceStatus::Paid) {
                 return false;
+            }
+
+            if ($lockedPayment->invoice_id !== $lockedInvoice->id) {
+                throw new InvalidArgumentException('Data pembayaran tidak cocok dengan tagihan yang dituju.');
             }
 
             $now = now();
@@ -250,6 +259,10 @@ class PaymentSettlementService
                 ->findOrFail($invoice->id);
 
             if ($lockedInvoice->status !== InvoiceStatus::WaitingVerification) {
+                return;
+            }
+
+            if ($this->hasPendingManualProof($lockedInvoice)) {
                 return;
             }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Webhooks;
 
+use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -56,6 +57,16 @@ class XenditWebhookController extends Controller
             return response()->json(['message' => 'Pembayaran tidak terkait, diabaikan.'], 200);
         }
 
+        if ($payment->method !== PaymentMethod::Xendit || $payment->invoice_id !== $payment->invoice->id) {
+            Log::warning('Webhook Xendit diabaikan: metode pembayaran tidak cocok.', [
+                'external_id' => $externalId,
+                'payment_id' => $payment->id,
+                'method' => $payment->method->value,
+            ]);
+
+            return response()->json(['message' => 'Pembayaran tidak terkait dengan Xendit, diabaikan.'], 200);
+        }
+
         $invoice = $payment->invoice;
         /** @var array<string, mixed> $payload */
         $payload = $request->all();
@@ -65,19 +76,36 @@ class XenditWebhookController extends Controller
                 ? (float) $validated['paid_amount']
                 : (isset($validated['amount']) ? (float) $validated['amount'] : null);
 
-            if ($receivedAmount !== null && round($receivedAmount, 2) < round((float) $invoice->amount, 2)) {
-                Log::warning('Webhook Xendit nominal kurang dari tagihan.', [
+            if ($receivedAmount === null) {
+                Log::warning('Webhook Xendit PAID/SETTLED tanpa nominal pembayaran.', [
                     'invoice_id' => $invoice->id,
                     'invoice_number' => $invoice->invoice_number,
-                    'expected' => (float) $invoice->amount,
-                    'received' => $receivedAmount,
                     'external_id' => $externalId,
                 ]);
 
                 $payment->provider_payload = [
                     ...($payment->provider_payload ?? []),
                     'last_webhook' => $payload,
-                    'underpaid_detected' => true,
+                    'missing_amount_detected' => true,
+                ];
+                $payment->save();
+
+                return response()->json(['message' => 'Nominal pembayaran tidak ditemukan pada webhook.'], 200);
+            }
+
+            if (round($receivedAmount, 2) < round((float) $invoice->amount, 2)) {
+                Log::warning('Webhook Xendit PAID/SETTLED dengan nominal kurang bayar.', [
+                    'invoice_id' => $invoice->id,
+                    'invoice_number' => $invoice->invoice_number,
+                    'external_id' => $externalId,
+                    'expected_amount' => (float) $invoice->amount,
+                    'received_amount' => $receivedAmount,
+                ]);
+
+                $payment->provider_payload = [
+                    ...($payment->provider_payload ?? []),
+                    'last_webhook' => $payload,
+                    'underpayment_detected' => true,
                 ];
                 $payment->save();
 

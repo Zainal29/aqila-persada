@@ -49,8 +49,22 @@ class StudentReportPolicy
 
     public function create(User $user): bool
     {
-        return ! $user->isBlocked()
-            && $user->hasAnyRole(['pemilik', 'mentor']);
+        if ($user->isBlocked()) {
+            return false;
+        }
+
+        if ($user->hasRole('pemilik')) {
+            return true;
+        }
+
+        if (! $user->hasRole('mentor')) {
+            return false;
+        }
+
+        $mentorProfile = $user->mentorProfile;
+
+        return $mentorProfile instanceof MentorProfile
+            && $mentorProfile->status === 'approved';
     }
 
     public function update(User $user, StudentReport $report): bool

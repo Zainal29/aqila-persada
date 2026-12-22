@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
+use Laravel\Socialite\Two\User as SocialiteUser;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 use Throwable;
@@ -58,6 +59,8 @@ class GoogleAuthController extends Controller
         $email = Str::lower(trim((string) $googleUser->getEmail()));
         $name = trim((string) ($googleUser->getName() ?: $googleUser->getNickname() ?: $email));
         $avatarUrl = $googleUser->getAvatar();
+        $rawGoogleUser = $googleUser instanceof SocialiteUser ? $googleUser->getRaw() : [];
+        $isEmailVerified = ($rawGoogleUser['email_verified'] ?? $rawGoogleUser['verified_email'] ?? false) === true;
 
         if ($providerUserId === '' || $email === '') {
             return redirect()
@@ -65,20 +68,28 @@ class GoogleAuthController extends Controller
                 ->withErrors(['google' => 'Akun Google tidak memberikan alamat email yang valid.']);
         }
 
-        $user = DB::transaction(function () use ($providerUserId, $email, $name, $avatarUrl): User {
+        $result = DB::transaction(function () use ($providerUserId, $email, $name, $avatarUrl, $isEmailVerified): User|string {
             $socialAccount = SocialAccount::query()
                 ->where('provider', 'google')
                 ->where('provider_user_id', $providerUserId)
                 ->first();
 
             if ($socialAccount instanceof SocialAccount) {
+                /** @var User $linkedUser */
+                $linkedUser = User::query()->findOrFail($socialAccount->user_id);
+
+                if ($linkedUser->isBlocked()) {
+                    return 'Akun Anda sedang diblokir dan tidak dapat masuk.';
+                }
+
+                if ($linkedUser->two_factor_confirmed_at !== null) {
+                    return 'Akun ini mengaktifkan verifikasi dua langkah. Silakan masuk menggunakan email dan kata sandi.';
+                }
+
                 if ($avatarUrl !== null && $socialAccount->avatar_url !== $avatarUrl) {
                     $socialAccount->avatar_url = $avatarUrl;
                     $socialAccount->save();
                 }
-
-                /** @var User $linkedUser */
-                $linkedUser = User::query()->findOrFail($socialAccount->user_id);
 
                 return $linkedUser;
             }
@@ -86,6 +97,18 @@ class GoogleAuthController extends Controller
             $existingUser = User::query()->where('email', $email)->first();
 
             if ($existingUser instanceof User) {
+                if ($existingUser->isBlocked()) {
+                    return 'Akun Anda sedang diblokir dan tidak dapat masuk.';
+                }
+
+                if (! $isEmailVerified) {
+                    return 'Alamat email Google Anda belum terverifikasi dan tidak dapat ditautkan ke akun yang sudah ada.';
+                }
+
+                if ($existingUser->two_factor_confirmed_at !== null) {
+                    return 'Akun ini mengaktifkan verifikasi dua langkah. Silakan masuk menggunakan email dan kata sandi.';
+                }
+
                 SocialAccount::query()->create([
                     'user_id' => $existingUser->id,
                     'provider' => 'google',
@@ -94,6 +117,10 @@ class GoogleAuthController extends Controller
                 ]);
 
                 return $existingUser;
+            }
+
+            if (! $isEmailVerified) {
+                return 'Alamat email Google Anda belum terverifikasi.';
             }
 
             $newUser = User::query()->create([
@@ -116,14 +143,18 @@ class GoogleAuthController extends Controller
             return $newUser;
         });
 
-        if ($user->isBlocked()) {
+        if (is_string($result)) {
             return redirect()
                 ->route('login')
-                ->withErrors(['google' => 'Akun Anda sedang diblokir dan tidak dapat masuk.']);
+                ->withErrors(['google' => $result]);
         }
 
-        Auth::login($user, remember: true);
+        Auth::login($result, remember: true);
         $request->session()->regenerate();
+
+        if ($result->hasAnyRole(['pemilik', 'staf_jaga', 'staf_konten'])) {
+            return redirect()->intended(url('/admin'));
+        }
 
         return redirect()->intended(route('booking.create'));
     }

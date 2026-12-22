@@ -202,3 +202,98 @@ it('does not reactivate an expired invoice when a late Xendit PAID webhook arriv
         ->and($payment->fresh()->provider_payload['paid_after_expiry'] ?? false)->toBeTrue()
         ->and(AffiliateCommission::query()->count())->toBe(0);
 });
+
+it('ignores Xendit webhook when the matched payment method is not Xendit', function () {
+    $nonXenditMethod = null;
+
+    foreach (PaymentMethod::cases() as $case) {
+        if ($case !== PaymentMethod::Xendit) {
+            $nonXenditMethod = $case;
+            break;
+        }
+    }
+
+    if (! $nonXenditMethod instanceof PaymentMethod) {
+        throw new RuntimeException('Case PaymentMethod non-Xendit tidak ditemukan.');
+    }
+
+    $student = User::factory()->create();
+    $invoice = createXenditTestInvoice($student, 180000.0);
+    $payment = Payment::query()->create([
+        'invoice_id' => $invoice->id,
+        'student_id' => $student->id,
+        'method' => $nonXenditMethod,
+        'amount' => '180000.00',
+        'status' => 'pending',
+        'external_reference' => $invoice->invoice_number.'-MANUAL1',
+        'provider_payload' => [],
+    ]);
+
+    $this->withMiddleware(PreventRequestForgery::class)
+        ->postJson(route('webhooks.xendit'), [
+            'external_id' => $payment->external_reference,
+            'status' => 'PAID',
+            'paid_amount' => 180000,
+        ], ['x-callback-token' => 'test-callback-token-secret'])
+        ->assertOk()
+        ->assertJson(['message' => 'Pembayaran tidak terkait dengan Xendit, diabaikan.']);
+
+    expect($invoice->fresh()->status)->toBe(InvoiceStatus::Pending)
+        ->and($invoice->order->fresh()->status)->toBe('awaiting_payment')
+        ->and($payment->fresh()->status)->toBe('pending');
+});
+
+it('does not settle an invoice when Xendit PAID webhook omits payment amount', function () {
+    $student = User::factory()->create();
+    $invoice = createXenditTestInvoice($student, 200000.0);
+    $payment = Payment::query()->create([
+        'invoice_id' => $invoice->id,
+        'student_id' => $student->id,
+        'method' => PaymentMethod::Xendit,
+        'amount' => '200000.00',
+        'status' => 'pending',
+        'external_reference' => $invoice->invoice_number.'-NOAMT1',
+        'provider_payload' => ['id' => 'xnd_noamt_1'],
+    ]);
+
+    $this->withMiddleware(PreventRequestForgery::class)
+        ->postJson(route('webhooks.xendit'), [
+            'external_id' => $payment->external_reference,
+            'status' => 'PAID',
+        ], ['x-callback-token' => 'test-callback-token-secret'])
+        ->assertOk()
+        ->assertJson(['message' => 'Nominal pembayaran tidak ditemukan pada webhook.']);
+
+    expect($invoice->fresh()->status)->toBe(InvoiceStatus::Pending)
+        ->and($invoice->order->fresh()->status)->toBe('awaiting_payment')
+        ->and($payment->fresh()->status)->toBe('pending')
+        ->and($payment->fresh()->provider_payload['missing_amount_detected'] ?? false)->toBeTrue();
+});
+
+it('does not settle an invoice when Xendit SETTLED webhook reports an underpaid amount', function () {
+    $student = User::factory()->create();
+    $invoice = createXenditTestInvoice($student, 200000.0);
+    $payment = Payment::query()->create([
+        'invoice_id' => $invoice->id,
+        'student_id' => $student->id,
+        'method' => PaymentMethod::Xendit,
+        'amount' => '200000.00',
+        'status' => 'pending',
+        'external_reference' => $invoice->invoice_number.'-UNDER1',
+        'provider_payload' => ['id' => 'xnd_under_1'],
+    ]);
+
+    $this->withMiddleware(PreventRequestForgery::class)
+        ->postJson(route('webhooks.xendit'), [
+            'external_id' => $payment->external_reference,
+            'status' => 'SETTLED',
+            'paid_amount' => 150000,
+        ], ['x-callback-token' => 'test-callback-token-secret'])
+        ->assertOk()
+        ->assertJson(['message' => 'Nominal pembayaran kurang dari tagihan.']);
+
+    expect($invoice->fresh()->status)->toBe(InvoiceStatus::Pending)
+        ->and($invoice->order->fresh()->status)->toBe('awaiting_payment')
+        ->and($payment->fresh()->status)->toBe('pending')
+        ->and($payment->fresh()->provider_payload['underpayment_detected'] ?? false)->toBeTrue();
+});

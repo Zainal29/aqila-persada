@@ -1,12 +1,14 @@
 <?php
 
 use App\Enums\InvoiceStatus;
+use App\Enums\PaymentMethod;
 use App\Filament\Resources\ManualTransferProofs\Pages\ViewManualTransferProof;
 use App\Models\Branch;
 use App\Models\Invoice;
 use App\Models\ManualTransferProof;
 use App\Models\Order;
 use App\Models\Package;
+use App\Models\Payment;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\BimbelFoundationSeeder;
@@ -245,4 +247,94 @@ it('handles reject proof action and restores invoice deadline', function () {
         ->and($invoice->status)->toBe(InvoiceStatus::Pending)
         ->and($invoice->deadline_paused_at)->toBeNull()
         ->and($invoice->payment_deadline_at->greaterThan($originalDeadline->copy()->addMinutes(10)))->toBeTrue();
+});
+
+it('rejects approve, underpaid, and reject actions when payment does not match invoice', function () {
+    $student = User::factory()->create();
+    $student->assignRole('siswa');
+
+    $otherStudent = User::factory()->create();
+    $otherStudent->assignRole('siswa');
+
+    $owner = User::factory()->create();
+    $owner->assignRole('pemilik');
+
+    $invoice = createManualTestInvoice($student, 250000.0);
+
+    Livewire::actingAs($student)
+        ->test('pages::payment.show', ['invoice' => $invoice])
+        ->set('claimedAmount', '250000')
+        ->set('proofFile', fakePngUpload('bukti-mismatch.png'))
+        ->call('uploadManualProof')
+        ->assertHasNoErrors();
+
+    $proof = ManualTransferProof::query()->where('invoice_id', $invoice->id)->firstOrFail();
+
+    /** @var Order $otherOrder */
+    $otherOrder = $otherStudent->studentOrders()->create([
+        'order_code' => 'ORD-MAN-OTHER-'.strtoupper(uniqid()),
+        'package_id' => $invoice->order->package_id,
+        'branch_id' => $invoice->order->branch_id,
+        'class_type' => 'privat',
+        'grade_level' => 'SMP',
+        'base_price' => '250000.00',
+        'discount_amount' => '0.00',
+        'total_amount' => '250000.00',
+        'total_sessions' => 4,
+        'remaining_sessions' => 4,
+        'status' => 'awaiting_payment',
+    ]);
+
+    /** @var Invoice $otherInvoice */
+    $otherInvoice = $otherStudent->invoices()->create([
+        'invoice_number' => 'INV-MAN-OTHER-'.strtoupper(uniqid()),
+        'order_id' => $otherOrder->id,
+        'amount' => '250000.00',
+        'status' => InvoiceStatus::Pending,
+        'payment_deadline_at' => now()->addHours(2),
+    ]);
+
+    $otherPayment = Payment::query()->create([
+        'invoice_id' => $otherInvoice->id,
+        'student_id' => $otherStudent->id,
+        'method' => PaymentMethod::Xendit,
+        'amount' => '250000.00',
+        'status' => 'pending',
+        'external_reference' => $otherInvoice->invoice_number.'-MISMATCH',
+        'provider_payload' => [],
+    ]);
+
+    $proof->forceFill(['payment_id' => $otherPayment->id])->save();
+
+    Livewire::actingAs($owner)
+        ->test(ViewManualTransferProof::class, ['record' => $proof->id])
+        ->callAction('approve', [
+            'verified_amount' => 250000,
+            'admin_note' => 'Coba setujui payment beda tagihan.',
+        ])
+        ->assertNotified('Gagal Menyetujui Bukti');
+
+    Livewire::actingAs($owner)
+        ->test(ViewManualTransferProof::class, ['record' => $proof->id])
+        ->callAction('underpaid', [
+            'verified_amount' => 100000,
+            'admin_note' => 'Coba tandai kurang bayar payment beda tagihan.',
+        ])
+        ->assertNotified('Gagal Menandai Kurang Bayar');
+
+    Livewire::actingAs($owner)
+        ->test(ViewManualTransferProof::class, ['record' => $proof->id])
+        ->callAction('reject', [
+            'admin_note' => 'Coba tolak payment beda tagihan.',
+        ])
+        ->assertNotified('Gagal Menolak Bukti');
+
+    $proof->refresh();
+
+    expect($proof->status)->toBe('pending')
+        ->and($proof->verified_at)->toBeNull()
+        ->and($proof->verified_by)->toBeNull()
+        ->and($invoice->fresh()->status)->toBe(InvoiceStatus::WaitingVerification)
+        ->and($invoice->order->fresh()->status)->toBe('awaiting_payment')
+        ->and($otherPayment->fresh()->status)->toBe('pending');
 });

@@ -42,6 +42,7 @@ class OrderPolicy
         }
 
         if ($this->isAssignedMentor($user, $order)) {
+            $order->loadMissing('latestInvoice');
             $latestInvoice = $order->latestInvoice;
 
             return $latestInvoice instanceof Invoice

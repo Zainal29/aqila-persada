@@ -11,6 +11,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Policies\InvoicePolicy;
 use App\Policies\OrderPolicy;
+use App\Policies\StudentReportPolicy;
 use App\Services\BookingService;
 use App\Services\DistanceService;
 use Database\Seeders\BimbelFoundationSeeder;
@@ -397,4 +398,127 @@ it('enforces InvoicePolicy and OrderPolicy private address visibility rules', fu
 
     expect($orderPolicy->viewPrivateAddress($mentorUser, $order))->toBeTrue()
         ->and($orderPolicy->viewPrivateAddress($otherStudent, $order))->toBeFalse();
+});
+
+it('rejects private booking when student location exceeds mentor service radius', function () {
+    Setting::query()->where('key', 'distance_correction_factor')->update(['value' => '1.3']);
+
+    $student = User::factory()->create();
+    $mentorUser = User::factory()->create();
+    $mentorProfile = MentorProfile::query()->create([
+        'user_id' => $mentorUser->id,
+        'service_type' => 'privat',
+        'home_lat' => '-6.2000000',
+        'home_lng' => '106.8166667',
+        'service_radius_km' => 5,
+        'status' => 'approved',
+    ]);
+    $package = Package::query()->create([
+        'name' => 'Privat Radius Terbatas',
+        'slug' => 'privat-radius-terbatas',
+        'class_type' => 'privat',
+        'grade_level' => 'SMP',
+        'session_count' => 4,
+        'price' => '350000.00',
+        'is_active' => true,
+    ]);
+
+    $expected = app(DistanceService::class)->calculate(-6.2000000, 106.8166667, -6.3000000, 106.8166667);
+
+    expect($expected['distance_km'])->toBeGreaterThan(5.0)
+        ->and(fn () => app(BookingService::class)->createBooking($student, [
+            'package_id' => $package->id,
+            'mentor_id' => $mentorProfile->id,
+            'phone_wa' => '081234567890',
+            'scheduled_at' => now()->addDays(2)->toDateTimeString(),
+            'student_address' => 'Jl. Luar Radius No. 1',
+            'student_lat' => -6.3000000,
+            'student_lng' => 106.8166667,
+        ]))->toThrow(ValidationException::class, 'di luar radius layanan mentor')
+        ->and(Order::query()->count())->toBe(0);
+});
+
+it('matches approved affiliate codes case-insensitively with surrounding whitespace', function () {
+    $package = Package::query()->create([
+        'name' => 'Privat Referral Kapital',
+        'slug' => 'privat-referral-kapital',
+        'class_type' => 'privat',
+        'grade_level' => 'SD',
+        'session_count' => 1,
+        'price' => '120000.00',
+        'is_active' => true,
+    ]);
+    Branch::query()->create([
+        'name' => 'Pusat',
+        'is_central' => true,
+        'address' => 'Jl. Pusat',
+        'lat' => '-6.2000000',
+        'lng' => '106.8166667',
+        'capacity' => 10,
+        'status' => 'approved',
+    ]);
+
+    $student = User::factory()->create();
+    $affiliateUser = User::factory()->create();
+    $affiliate = Affiliate::query()->create([
+        'user_id' => $affiliateUser->id,
+        'referral_code' => 'KODE99',
+        'bank_name' => 'BCA',
+        'bank_account_number' => '444444',
+        'bank_account_name' => 'Afiliator Kapital',
+        'status' => 'approved',
+    ]);
+
+    $invoice = app(BookingService::class)->createBooking($student, [
+        'package_id' => $package->id,
+        'affiliate_code' => '  kode99  ',
+        'phone_wa' => '081234567890',
+        'scheduled_at' => now()->addDay()->toDateTimeString(),
+        'student_address' => 'Alamat Siswa',
+        'student_lat' => -6.21,
+        'student_lng' => 106.82,
+    ]);
+
+    expect($invoice->order->affiliate_id)->toBe($affiliate->id);
+});
+
+it('enforces StudentReportPolicy create rules for approved mentors and owner', function () {
+    $owner = User::factory()->create();
+    $owner->assignRole('pemilik');
+
+    $blockedOwner = User::factory()->create(['blocked_at' => now()]);
+    $blockedOwner->assignRole('pemilik');
+
+    $student = User::factory()->create();
+    $student->assignRole('siswa');
+
+    $mentorWithoutProfile = User::factory()->create();
+    $mentorWithoutProfile->assignRole('mentor');
+
+    $mentorUser = User::factory()->create();
+    $mentorUser->assignRole('mentor');
+    $mentorProfile = MentorProfile::query()->create([
+        'user_id' => $mentorUser->id,
+        'service_type' => 'privat',
+        'home_lat' => '-6.2000000',
+        'home_lng' => '106.8166667',
+        'status' => 'pending',
+    ]);
+
+    $policy = new StudentReportPolicy;
+
+    expect($policy->create($owner))->toBeTrue()
+        ->and($policy->create($blockedOwner))->toBeFalse()
+        ->and($policy->create($student))->toBeFalse()
+        ->and($policy->create($mentorWithoutProfile))->toBeFalse()
+        ->and($policy->create($mentorUser))->toBeFalse();
+
+    $mentorProfile->update(['status' => 'approved']);
+    $mentorUser->unsetRelation('mentorProfile');
+
+    expect($policy->create($mentorUser))->toBeTrue();
+
+    $mentorUser->update(['blocked_at' => now()]);
+
+    expect($policy->create($mentorUser))->toBeFalse();
 });

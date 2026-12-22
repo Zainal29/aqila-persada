@@ -328,6 +328,7 @@ class BookingService
         $mentorId = null;
         $originLat = null;
         $originLng = null;
+        $maxRadiusKm = null;
 
         if (isset($validated['mentor_id']) && is_numeric($validated['mentor_id'])) {
             $mentor = MentorProfile::query()
@@ -345,6 +346,7 @@ class BookingService
             $mentorId = $mentor->id;
             $originLat = (float) $mentor->home_lat;
             $originLng = (float) $mentor->home_lng;
+            $maxRadiusKm = $mentor->service_radius_km;
         } else {
             $centralBranch = Branch::query()
                 ->where('is_central', true)
@@ -364,6 +366,14 @@ class BookingService
 
         $distance = $this->distanceService->calculate($originLat, $originLng, $studentLat, $studentLng);
 
+        if ($maxRadiusKm !== null && $maxRadiusKm > 0 && $distance['distance_km'] > $maxRadiusKm) {
+            $formattedDistance = number_format($distance['distance_km'], 2, ',', '.');
+
+            throw ValidationException::withMessages([
+                'student_address' => "Lokasi siswa ({$formattedDistance} km) berada di luar radius layanan mentor ({$maxRadiusKm} km).",
+            ]);
+        }
+
         return [
             'branch_id' => $branchId,
             'mentor_id' => $mentorId,
@@ -381,7 +391,7 @@ class BookingService
      */
     private function resolveAffiliateId(User $student, mixed $rawCode): ?int
     {
-        $code = trim((string) ($rawCode ?? ''));
+        $code = Str::upper(trim((string) ($rawCode ?? '')));
 
         if ($code === '') {
             return null;
