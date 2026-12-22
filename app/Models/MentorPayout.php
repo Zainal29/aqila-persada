@@ -2,9 +2,22 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $mentor_id
+ * @property int|null $class_session_id
+ * @property int|null $branch_id
+ * @property string $payout_type
+ * @property string $amount
+ * @property string $status
+ * @property string|null $hold_reason
+ * @property string|null $transfer_proof_path
+ * @property int|null $processed_by
+ * @property CarbonInterface|null $paid_at
+ */
 class MentorPayout extends Model
 {
     protected $fillable = [
@@ -28,6 +41,9 @@ class MentorPayout extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<MentorProfile, $this>
+     */
     public function mentor(): BelongsTo
     {
         return $this->belongsTo(MentorProfile::class, 'mentor_id');

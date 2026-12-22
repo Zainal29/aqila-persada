@@ -95,6 +95,11 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
             $this->phoneWa = (string) Auth::user()->phone_wa;
         }
 
+        $refQuery = request()->query('ref');
+        if ($this->affiliateCode === '' && is_string($refQuery) && trim($refQuery) !== '') {
+            $this->affiliateCode = trim($refQuery);
+        }
+
         if ($this->packageId === null) {
             $firstPackage = $this->packages->first();
             $this->packageId = $firstPackage instanceof Package ? $firstPackage->id : null;

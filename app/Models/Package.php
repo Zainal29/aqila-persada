@@ -5,6 +5,19 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property string $name
+ * @property string $slug
+ * @property string $class_type
+ * @property string $grade_level
+ * @property int $session_count
+ * @property int $duration_minutes
+ * @property int|null $quota_per_class
+ * @property string $price
+ * @property string|null $image_path
+ * @property string|null $description
+ * @property bool $is_active
+ */
 class Package extends Model
 {
     protected $fillable = [
@@ -29,11 +42,17 @@ class Package extends Model
         ];
     }
 
+    /**
+     * @return HasMany<BranchClass, $this>
+     */
     public function branchClasses(): HasMany
     {
         return $this->hasMany(BranchClass::class);
     }
 
+    /**
+     * @return HasMany<Order, $this>
+     */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);

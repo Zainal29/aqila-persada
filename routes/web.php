@@ -1,13 +1,18 @@
 <?php
 
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\MaterialFileController;
 use App\Http\Controllers\PaymentProofController;
+use App\Http\Controllers\ReportVerificationController;
 use App\Http\Controllers\Webhooks\XenditWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
 Route::livewire('/pesan', 'pages::booking.create')->name('booking.create');
+
+Route::get('/rapor/verifikasi/{token}', [ReportVerificationController::class, 'verify'])
+    ->name('reports.verify');
 
 Route::livewire('/tagihan/{invoice}', 'pages::payment.show')
     ->middleware('auth')
@@ -19,6 +24,21 @@ Route::get('/tagihan/bukti/{proof}', [PaymentProofController::class, 'show'])
 
 Route::post('/webhooks/xendit', XenditWebhookController::class)
     ->name('webhooks.xendit');
+
+Route::middleware('auth')->prefix('siswa')->group(function () {
+    Route::livewire('/', 'pages::student.index')->name('student.dashboard');
+    Route::livewire('/jadwal', 'pages::student.sessions')->name('student.sessions');
+    Route::livewire('/lacak', 'pages::student.tracking')->name('student.tracking');
+    Route::livewire('/tagihan', 'pages::student.invoices')->name('student.invoices');
+    Route::livewire('/materi', 'pages::student.materials')->name('student.materials');
+    Route::livewire('/keluhan', 'pages::student.complaints')->name('student.complaints');
+    Route::livewire('/afiliator', 'pages::student.affiliate')->name('student.affiliate');
+
+    Route::get('/materi/{material}/unduh', [MaterialFileController::class, 'download'])
+        ->name('student.materials.download');
+    Route::get('/rapor/{report}/qr', [ReportVerificationController::class, 'downloadQr'])
+        ->name('student.reports.qr');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');

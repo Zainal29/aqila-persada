@@ -131,4 +131,20 @@ class Order extends Model
     {
         return $this->hasOne(AffiliateCommission::class);
     }
+
+    /**
+     * @return HasMany<StudentReport, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(StudentReport::class);
+    }
+
+    /**
+     * @return HasMany<Complaint, $this>
+     */
+    public function complaints(): HasMany
+    {
+        return $this->hasMany(Complaint::class);
+    }
 }

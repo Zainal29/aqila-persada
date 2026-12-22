@@ -1,82 +1,74 @@
-Baca `AGENTS.md` dan `.agents/rules/filament.md`, lalu periksa file terkait di `D:\aqila-persada` terlebih dahulu (`bootstrap/app.php`, `config/services.php`, `config/filesystems.php`, `routes/web.php`, `routes/console.php`, `app/Services/BookingService.php`, `app/Models/Invoice.php`, `app/Models/Payment.php`, `app/Models/ManualTransferProof.php`, `app/Models/Order.php`, `app/Policies/InvoicePolicy.php`, `app/Policies/OrderPolicy.php`, `app/Filament/Concerns/HasPanelRoleAccess.php`, dan `resources/views/pages/payment/⚡show.blade.php`).
+Baca `AGENTS.md` dan `.agents/rules/filament.md`, lalu periksa file terkait di `D:\aqila-persada` terlebih dahulu (`routes/web.php`, `vite.config.js`, `resources/views/layouts/public.blade.php`, `resources/views/dashboard.blade.php` bila ada, `tests/Feature/DashboardTest.php` bila ada, `app/Filament/Concerns/HasPanelRoleAccess.php`, `app/Models/Order.php`, `app/Models/ClassSession.php`, `app/Models/Affiliate.php`, `app/Models/Invoice.php`, `database/migrations/2026_12_22_000004_create_orders_and_sessions_tables.php`, `database/migrations/2026_12_22_000006_create_operations_and_finance_tables.php`, serta `composer.lock` bagian `bacon/bacon-qr-code`).
 
-Tampilkan daftar file yang akan dibuat/diubah dulu sebelum menulis file. Jangan pasang paket Composer/NPM baru (gunakan Laravel `Http` facade untuk REST API Xendit), jangan ubah `app/Models/User.php` atau migrasi yang sudah ada, dan jangan jalankan `migrate:fresh`.
+Tampilkan daftar file yang akan dibuat/diubah terlebih dahulu sebelum menulis file. Jangan pasang paket Composer/NPM baru (pakai `bacon/bacon-qr-code` yang sudah terpasang via `composer.lock` untuk SVG QR dan `maplibre-gl` yang sudah ada untuk peta), jangan ubah `app/Models/User.php` atau migrasi yang sudah ada, dan jangan jalankan `migrate:fresh`.
 
-Tugas: Implementasikan **Alur 1B (2 Metode Bayar Terpisah: Xendit & Transfer Manual, Verifikasi Admin Pusat, Aktivasi Setelah Lunas, dan Penjadwal Batal Otomatis)** tanpa fitur uang kembali/saldo simpanan di dalam sistem.
+Tugas: Bereskan 17 error PHPStan pra-eksis lalu implementasikan **Alur 2 (Dashboard Siswa)** secara utuh (tanpa fitur uang kembali / saldo simpanan di dalam sistem).
 
-1. Konfigurasi & Pengecualian CSRF Laravel 13:
-   - Tambahkan konfigurasi `'xendit'` di `config/services.php` (`secret_key`, `callback_token`, `base_url` default `https://api.xendit.co`) dan placeholder kosongnya di `.env.example` (tanpa secret asli): `XENDIT_SECRET_KEY=`, `XENDIT_CALLBACK_TOKEN=`, `XENDIT_BASE_URL=https://api.xendit.co`.
-   - Di `bootstrap/app.php`, kecualikan route webhook Xendit dari CSRF melalui `$middleware->preventRequestForgery(except: ['webhooks/xendit'])`.
+1. Rapikan 17 error PHPStan pra-eksis:
+   - Perbaiki error di `app/Filament/Concerns/HasPanelRoleAccess.php:22` dan tambahkan anotasi PHPDoc `@property` / tipe generik relasi pada 8 model lama (`Affiliate`, `Branch`, `BranchClass`, `ClassSession`, `MentorPayout`, `MentorProfile`, `Package`, `SocialAccount`) tanpa mengubah perilaku bisnisnya. Target: `phpstan` seluruh proyek `[OK] No errors`.
 
-2. Model pendamping bila belum ada:
-   - Cek `app/Models/`: buat `AffiliateCommission` (sesuai tabel `affiliate_commissions`) dan pastikan relasi yang diperlukan di `Invoice`, `Payment`, `ManualTransferProof`, dan `Order` tersedia dengan anotasi PHPDoc yang lolos PHPStan level 7.
+2. Buat 4 model yang belum ada (sesuai kolom migrasi exact) beserta relasinya:
+   - `app/Models/SessionTracking.php` — perhatikan tabel `session_trackings` hanya punya `created_at` (tanpa `updated_at`), jadi wajib set `public const UPDATED_AT = null;`.
+   - `app/Models/Material.php` (`package`, `file_path`, `content`, `is_published`).
+   - `app/Models/StudentReport.php` (`order`, `student`, `mentor`, `qr_token`, `summary`, `issued_at`).
+   - `app/Models/Complaint.php` (`order`, `classSession`, `user`, `handler`, `status`, `resolution_action`, `admin_note`, `resolved_at`).
+   - Tambahkan relasi `trackings()` pada `ClassSession`, `reports()` dan `complaints()` pada `Order`, serta `commissions()` pada `Affiliate` (dengan PHPDoc generik).
 
-3. Layanan Inti Pembayaran (`app/Services/`):
-   - **`PaymentSettlementService.php`** (satu tempat untuk transisi status tagihan yang atomik & idempoten, semua di dalam `DB::transaction()` dengan `lockForUpdate()` pada baris `invoices`):
-     * `markPaid(Invoice $invoice, Payment $payment, ?array $providerPayload = null): bool`
-       - Bila `$invoice->status === InvoiceStatus::Paid`, return `false` secara idempoten (jangan mencatat komisi dua kali).
-       - Bila `$invoice->status === InvoiceStatus::Expired`, **jangan** mengaktifkan ulang kursi/pesanan yang sudah dilepas; simpan status pembayaran/log yang jelas untuk tindak lanjut manual Admin Pusat di luar sistem, lalu return `false`.
-       - Ubah `invoices` (`status = InvoiceStatus::Paid`, `paid_at`, `deadline_paused_at = null`), `payments` (`status = 'paid'`, `paid_at`, `provider_payload`), dan `orders` (`status = 'active'`).
-       - Jika `$order->affiliate_id !== null && ! $order->is_legacy_data`, catat satu baris `affiliate_commissions` (`firstOrCreate` berdasarkan `order_id` yang unique, `status = 'eligible'`, persentase dari `settings.affiliate_commission_percent`, dasar hitung `max(0, base_price - discount_amount)` dan beri catatan singkat di komentar kode bahwa rumus laba bersih rinci dapat disesuaikan saat modul biaya mentor aktif).
-     * `expireOverdueInvoices(): int`
-       - Cari tagihan `status = pending`, `deadline_paused_at IS NULL`, dan `payment_deadline_at <= now()`.
-       - Per tagihan dalam `DB::transaction()` + `lockForUpdate()`: pastikan ulang masih `pending` & tidak di-pause, ubah `invoices` ke `expired` (`expired_at = now()`), ubah `payments` yang masih `pending` ke `expired`, ubah `orders` ke `expired`, ubah `class_sessions` yang masih `scheduled` ke `cancelled`, kurangi `branch_classes.seats_taken` dengan aman (`max(0, seats_taken - 1)`) untuk kelas `reguler`, dan naikkan `users.unpaid_fail_count` sebesar `1`.
-     * `pauseDeadlineForProof(Invoice $invoice): void` dan `resumeDeadlineAfterRejection(Invoice $invoice): void`
-       - Saat bukti transfer manual diunggah sebelum batas berakhir, ubah `status = InvoiceStatus::WaitingVerification` dan isi `deadline_paused_at = now()` (hanya jika belum di-pause).
-       - Saat Admin Pusat menolak atau menandai kurang bayar, kembalikan `status = InvoiceStatus::Pending`, geser `payment_deadline_at` maju sebesar durasi jeda (`deadline_paused_at->diffInSeconds(now())`) agar sisa waktu siswa tetap utuh, lalu kosongkan `deadline_paused_at = null`.
+3. Policy & Layanan Inti Alur 2:
+   - **`app/Services/ReportQrService.php`**:
+     * Buat QR code format **SVG** memakai `BaconQrCode\Renderer\Image\SvgImageBackEnd` + `RendererStyle` + `ImageRenderer` + `Writer` (tidak membutuhkan ekstensi PHP `gd`).
+     * Isi QR adalah URL verifikasi publik `route('reports.verify', $report->qr_token)`.
+     * Sediakan juga helper `generateToken()` memakai `Str::random(48)` yang kriptografis aman.
+   - **`app/Services/StudentOperationsService.php`**:
+     * `rescheduleSession(User $student, ClassSession $session, CarbonInterface $newScheduledAt, ?string $note = null): ClassSession` — hanya boleh untuk pesanan milik siswa sendiri yang berstatus `active` dan tagihan `paid`, sesi berstatus `scheduled`/`rescheduled` (belum `ongoing`/`completed`/`cancelled`), dan jadwal baru minimal di masa depan; catat waktu baru, ubah status ke `rescheduled`, dan reset `mentor_response = 'pending'` agar mentor konfirmasi ulang.
+     * `cancelSession(User $student, ClassSession $session, string $reason): ClassSession` — hanya sesi yang belum selesai/batal; ubah status ke `cancelled` (tanpa uang kembali; tulis catatan bahwa penjadwalan ulang/bantuan darurat ditangani Admin Pusat).
+     * `requestMentorChange(User $student, ClassSession $session, string $reason): Complaint` — buat catatan keluhan/permintaan ganti mentor (`complaints`) berstatus `open` untuk ditindaklanjuti Admin Pusat (tidak menimpa mentor sepihak tanpa verifikasi).
+     * `submitComplaint(User $student, Order $order, ?ClassSession $session, string $subject, string $description): Complaint` — validasi kepemilikan `order` dan pastikan `session` (jika dipilih) benar-benar milik `order` tersebut.
+     * `applyAffiliate(User $student, array $data): Affiliate` — karena `affiliates.user_id` bersifat `UNIQUE`:
+       - Jika sudah ada baris berstatus `approved`/`pending`/`blocked`, tolak dengan pesan jelas (jangan buat duplikat).
+       - Jika belum ada baris, buat baru; jika sebelumnya berstatus `rejected`, **update** baris yang sama kembali ke `status = 'pending'`, bersihkan `rejection_reason`, simpan `bank_name`, `bank_account_number`, `bank_account_name`, serta perbarui `users.phone_wa` bila diisi dan valid.
+       - Deteksi rekening mirip otomatis: normalisasi `bank_account_number` (hanya digit) dan cek apakah ada afiliator lain dengan digit rekening sama; bila ada, set `duplicate_account_flag = true`.
+       - Buat `referral_code` unik otomatis (huruf kapital & angka aman dibaca) bila belum ada.
+   - **Policy** (`app/Policies/`):
+     * `StudentReportPolicy` — `view`: pemilik `student_id` (dan wajib `order.latestInvoice.status === InvoiceStatus::Paid`), mentor pengajar pesanan tersebut, `pemilik`, atau `staf_jaga`.
+     * `MaterialPolicy` — `view`: `pemilik`/`staf_jaga`/`staf_konten`, atau siswa yang memiliki minimal satu `orders` dengan `latestInvoice.status === InvoiceStatus::Paid` yang cocok dengan `package_id` materi (atau `grade_level` bila `package_id` null).
+     * `ComplaintPolicy` — `view`: pemilik `user_id`, `pemilik`, atau `staf_jaga`.
+   - **Controller unduhan file materi privat & halaman verifikasi Rapor QR publik**:
+     * `app/Http/Controllers/MaterialFileController.php` (`GET /siswa/materi/{material}/unduh`, middleware `auth`, route name `student.materials.download`): otorisasi `Gate::authorize('view', $material)`, sajikan dari disk `local` dengan `X-Content-Type-Options: nosniff` (`404` bila file belum diunggah/tidak ada).
+     * `app/Http/Controllers/ReportVerificationController.php` (`GET /rapor/verifikasi/{token}`, publik, route name `reports.verify`): tampilkan halaman Blade validasi keaslian rapor QR (status valid, inisial/nama singkat yang aman atau nama siswa + jenjang + tanggal terbit + status pesanan; jangan bocorkan nomor WA, alamat rumah, atau koordinat siswa!).
 
-   - **`XenditService.php`** (REST API langsung via Laravel `Http` facade):
-     * `createInvoice(Invoice $invoice): Payment`
-       - Hanya boleh dipanggil bila tagihan `pending` dan belum melewati batas bayar.
-       - Jika sudah ada `Payment` `xendit` berstatus `pending` yang masih punya `provider_payload['invoice_url']` valid, kembalikan ulang agar tidak membuat invoice ganda di Xendit.
-       - Hitung `invoice_duration` (detik) dari sisa waktu `payment_deadline_at` (minimal 60 detik; tolak jika sudah lewat batas).
-       - Panggil `POST {base_url}/v2/invoices` dengan `Http::withBasicAuth($secretKey, '')->timeout(15)` dan payload: `external_id` unik (mis. `{$invoice->invoice_number}-{$shortRef}`), `amount` (`(float) $invoice->amount`), `currency: 'IDR'`, `invoice_duration`, `payer_email`, `description`, `success_redirect_url`, `failure_redirect_url` ke `route('payment.show', $invoice)`.
-       - Tolak dengan pesan jelas (tanpa fallback palsu) bila `secret_key` kosong atau respons Xendit gagal.
-       - Simpan ke `payments` (`method = PaymentMethod::Xendit`, `external_reference`, `status = 'pending'`, `provider_payload`).
-     * `expireRemoteInvoice(Payment $payment): void` (opsional/best-effort dengan log error saat tagihan lokal `expired` dan punya Xendit `id` di `provider_payload`; kegagalan jaringan tidak boleh membatalkan expiry lokal).
-     * `verifyCallbackToken(?string $headerToken): bool`: wajib pakai `hash_equals()` dan kembalikan `false` jika token konfigurasi kosong.
+4. Halaman Dashboard Siswa (Livewire 4 SFC di `resources/views/pages/student/`):
+   - Pastikan semua halaman memakai middleware `auth`, satu root element, `wire:key` pada loop, dan navigasi antar-menu siswa yang konsisten (gunakan layout `public` atau komponen sub-navigasi siswa di `resources/views/components/` agar ramah semua peran tanpa merusak `layouts::app` / `DashboardTest` bawaan starter kit).
+   - Jangan mengubah perilaku `/dashboard` bawaan jika diuji `DashboardTest`; cukup tambahkan tautan menuju Dashboard Siswa (`/siswa`) di sana bila relevan.
+   - Buat 7 halaman Livewire 4 SFC berikut (prefix route `/siswa`):
+     1. **`⚡index.blade.php`** (`GET /siswa`, `student.dashboard`): ringkasan sisa kuota sesi, jadwal sesi aktif terdekat, status tagihan terbuka (tautan ke `payment.show`), status akses materi/rapor, dan status afiliator.
+     2. **`⚡sessions.blade.php`** (`GET /siswa/jadwal`, `student.sessions`): daftar jadwal & sesi dari pesanan siswa; aksi **Ubah Jadwal**, **Batalkan Sesi** (dengan pesan jelas tanpa uang kembali), dan **Ajukan Ganti Mentor** lewat `StudentOperationsService`.
+     3. **`⚡tracking.blade.php`** (`GET /siswa/lacak`, `student.tracking`): pantau perjalanan mentor Privat yang sudah **lunas** & status sesi `departing`/`arrived`/`ongoing` (`wire:poll.10s`). Buat entrypoint Vite tipis `resources/js/tracking-map.js` (reuse pola `maplibre-gl` v6 + worker + style OpenFreeMap dari `booking-map.js`, `wire:ignore`, tampilkan marker posisi mentor terbaru dari `session_trackings` dan titik tujuan rumah siswa sendiri). Tampilkan empty state jelas bila belum ada sesi Privat yang sedang berangkat.
+     4. **`⚡invoices.blade.php`** (`GET /siswa/tagihan`, `student.invoices`): daftar semua tagihan siswa (status, batas bayar / status jeda, total) dengan tombol **Bayar / Lihat Tagihan** mengarah ke `route('payment.show', $invoice)` (Alur 1B).
+     5. **`⚡materials.blade.php`** (`GET /siswa/materi`, `student.materials`):
+        - Cek apakah siswa punya pesanan yang sudah `paid`.
+        - Bila belum ada pesanan lunas: tampilkan status **Terkunci** dengan tombol menuju `/siswa/tagihan` atau `/pesan`.
+        - Bila sudah lunas: tampilkan daftar materi belajar yang cocok (konten + tautan unduh `student.materials.download`) dan daftar rapor QR beserta pratinjau QR SVG inline dari `ReportQrService` dan tombol unduh SVG rapor (route atau `streamDownload`) + tautan verifikasi publik.
+     6. **`⚡complaints.blade.php`** (`GET /siswa/keluhan`, `student.complaints`): form kirim keluhan sesi (`StudentOperationsService::submitComplaint()`) dan riwayat status keluhan (`open`, `reviewing`, `resolved`), `resolution_action` (`reschedule` / `manual_admin_support` / `dismissed`), dan catatan Admin Pusat (tanpa teks uang kembali).
+     7. **`⚡affiliate.blade.php`** (`GET /siswa/afiliator`, `student.affiliate`):
+        - Belum daftar: form daftar (nomor WA, bank, nomor rekening, atas nama) -> `applyAffiliate()`.
+        - `pending`: pesan menunggu pemeriksaan Admin Pusat.
+        - `rejected`: tampilkan `rejection_reason` dan form daftar ulang (update baris yang sama kembali ke `pending`).
+        - `approved`: tampilkan kode referral + link `/pesan?ref=KODE`, total komisi (`pending`, `eligible`, `paid`), dan tabel riwayat `affiliate_commissions`.
+        - *(Sekalian pastikan `resources/views/pages/booking/⚡create.blade.php` membaca query string `?ref=` ke input kode afiliator jika belum mendukungnya — hanya tambahkan baris minimal bila memang belum ada.)*
+   - Tambahkan route `GET /siswa/rapor/{report}/qr` (`student.reports.qr`, middleware `auth`, otorisasi `StudentReportPolicy`) untuk mengunduh file SVG QR rapor secara aman dengan `X-Content-Type-Options: nosniff`.
 
-4. Controller Webhook Xendit & Akses File Bukti Transfer Privat:
-   - **`app/Http/Controllers/Webhooks/XenditWebhookController.php`** (`POST /webhooks/xendit`, route name `webhooks.xendit`):
-     * Verifikasi header `x-callback-token` dengan `XenditService::verifyCallbackToken()`; kembalikan HTTP `403` bila tidak valid.
-     * Validasi field `external_id`, `status`, dan `amount`/`paid_amount` bila ada.
-     * Cari `Payment` berdasarkan `external_reference` (HTTP `200` dengan pesan diabaikan bila tidak terkait agar tidak memicu retry tak berujung — atau log warning jelas).
-     * Untuk status `PAID` / `SETTLED`: pastikan nominal `paid_amount` (bila ada) atau `amount` >= `(float) $invoice->amount` sebelum memanggil `PaymentSettlementService::markPaid()`; bila nominal kurang, jangan tandai lunas dan catat log peringatan.
-     * Untuk status `EXPIRED`: ubah `Payment.status = 'expired'` (jangan otomatis membatalkan `Invoice` jika siswa sedang `waiting_verification` di jalur transfer manual!).
-   - **`app/Http/Controllers/PaymentProofController.php`** (`GET /tagihan/bukti/{proof}`, middleware `auth`, route name `payment.proof.show`):
-     * Otorisasi ketat via `InvoicePolicy` (`Gate::authorize('view', $proof->invoice)`).
-     * Ambil file dari disk `local` (`storage/app/private`) dan kirim dengan `response()->file(...)` + header aman (`X-Content-Type-Options: nosniff`). Tolak 404 jika file tidak ada. Jangan pernah menyimpan bukti transfer di disk `public`.
+5. Pengujian Pest 4 (`tests/Feature/StudentDashboardTest.php`, `tests/Feature/ReportQrTest.php`, `tests/Feature/StudentOperationsTest.php`):
+   - Akses tamu ke `/siswa*` diarahkan ke login; siswa lain tidak bisa mengubah jadwal, membatalkan sesi, mengunduh materi, atau melihat rapor milik siswa lain (`403`).
+   - Materi & rapor tetap terkunci sebelum tagihan berstatus `paid`, dan otomatis terbuka setelah `paid`.
+   - `ReportQrService` menghasilkan SVG valid (`<svg`) dan `/rapor/verifikasi/{token}` menampilkan HTTP `200` tanpa membocorkan WA/alamat/koordinat; token acak tidak dikenal menghasilkan `404`.
+   - `rescheduleSession`, `cancelSession`, `requestMentorChange`, dan `submitComplaint` memvalidasi kepemilikan & status pesanan/sesi dengan benar.
+   - `applyAffiliate`: pendaftaran baru membuat baris `pending`, rekening duplikat (dengan spasi/tanda hubung berbeda) memicu `duplicate_account_flag = true`, dan pengajuan ulang setelah `rejected` meng-update baris yang sama tanpa error unique constraint.
+   - Halaman `/siswa/lacak` menampilkan empty state bila tidak ada sesi berangkat, dan menampilkan koordinat terbaru `session_trackings` untuk sesi Privat yang sudah `paid` & `departing`.
 
-5. Perintah Artisan & Penjadwal Otomatis:
-   - Buat `app/Console/Commands/ExpireOverdueInvoicesCommand.php` (`invoices:expire`) yang memanggil `PaymentSettlementService::expireOverdueInvoices()` dan menampilkan jumlah tagihan yang dibatalkan.
-   - Daftarkan di `routes/console.php` dengan `Schedule::command('invoices:expire')->everyMinute()->withoutOverlapping();`.
-
-6. Lengkapi Halaman Pembayaran Alur 1B (`resources/views/pages/payment/⚡show.blade.php`):
-   - Pertahankan `Gate::authorize('view', $invoice)` dan aturan `OrderPolicy::viewPrivateAddress()`.
-   - Tampilkan status tagihan (`InvoiceStatus`), nominal total, sisa tagihan jika pernah ada bukti `underpaid` (hitung dari total `verified_amount` bukti transfer manual sebelumnya agar jalur kurang bayar tetap murni di Transfer Manual dan **tidak** dialihkan ke Xendit), nomor rekening pusat dari `settings.central_bank_account`, serta hitung mundur batas bayar (atau penanda "Batas waktu ditahan — menunggu pemeriksaan Admin Pusat" saat `deadline_paused_at !== null`).
-   - Sediakan **hanya 2 metode bayar terpisah**:
-     * **Tab/Panel Metode 1 — Xendit (Otomatis):** tombol bayar yang memanggil `XenditService::createInvoice($invoice)` lalu redirect ke `invoice_url` Xendit (tampilkan pesan error yang jelas bila gagal / belum terkonfigurasi). Nonaktifkan bila ada bukti manual `waiting_verification` atau sudah ada histori kurang bayar manual agar kedua metode tidak bercampur.
-     * **Tab/Panel Metode 2 — Transfer Manual:** tampilkan nomor rekening pusat, form unggah bukti (`WithFileUploads`, validasi `file|mimes:jpg,jpeg,png,pdf|max:4096`, pratinjau aman hanya jika `isPreviewable()`), input `claimed_amount` tervalidasi, simpan ke disk `local` dengan folder `transfer-proofs` memakai nama hash otomatis (bukan nama asli klien), buat baris `payments` (`manual_transfer`) + `manual_transfer_proofs` (`pending`), lalu panggil `PaymentSettlementService::pauseDeadlineForProof($invoice)`.
-   - Tampilkan riwayat unggahan bukti transfer (status `pending`, `underpaid`, `approved`, `rejected`, nominal terverifikasi, catatan admin, dan tautan lihat file via `route('payment.proof.show', $proof)`).
-   - Bila status `expired`, tampilkan pesan batal otomatis dan tombol kembali ke `/pesan` untuk pesan ulang. Bila status `paid`, tampilkan status lunas dan info bahwa materi/rapor QR terbuka serta alamat Privat telah dikirim ke mentor.
-
-7. Resource Filament v5 untuk Pemeriksaan Transfer Manual Admin Pusat:
-   - Buat `ManualTransferProofResource` di grup navigasi **Keuangan & Laporan** (pakai `HasPanelRoleAccess`: `pemilik` & `staf_jaga` dapat melihat & memproses verifikasi; `staf_konten` tidak memiliki akses).
-   - Ikuti aturan `.agents/rules/filament.md` (Filament v5: `->schema()`, `TextEntry::make()->state()`, enum `Heroicon`).
-   - Tampilkan detail tagihan, sisa yang harus dibayar, link buka bukti via `route('payment.proof.show', $record)` di tab baru, nominal klaim, nominal terverifikasi, status, dan catatan admin.
-   - Sediakan 3 aksi verifikasi (hanya aktif saat `$record->status === 'pending'`):
-     1. **Setujui Lunas** — isi `verified_amount`, pastikan total terverifikasi seluruh bukti `>= invoice.amount`, ubah bukti ke `approved`, dan panggil `PaymentSettlementService::markPaid()`.
-     2. **Tandai Kurang Bayar** — wajib isi `verified_amount` (`< sisa`) dan `admin_note`, ubah bukti ke `underpaid`, ubah `payment` ke `failed` (atau tetap catatan nominal kurang), dan panggil `PaymentSettlementService::resumeDeadlineAfterRejection($invoice)`.
-     3. **Tolak Bukti** — wajib isi `admin_note`, ubah bukti ke `rejected`, ubah `payment` ke `failed`, dan panggil `PaymentSettlementService::resumeDeadlineAfterRejection($invoice)`.
-   - Untuk aksi `pemilik`/`staf_jaga` menolak/kurang bayar/menyetujui, pastikan validasi server berjalan di dalam `DB::transaction()` agar aman dari klik ganda dua admin bersamaan.
-
-8. Pengujian Pest 4 (`tests/Feature/XenditPaymentTest.php`, `tests/Feature/ManualTransferTest.php`, `tests/Feature/ExpireInvoicesCommandTest.php`):
-   - `XenditService::createInvoice` memakai `Http::fake()` (memastikan header Basic Auth, payload `external_id`/`amount`/`invoice_duration`, dan mencegah pembuatan invoice ganda saat masih pending).
-   - Webhook Xendit dengan `withMiddleware(PreventRequestForgery::class)`: lolos tanpa CSRF token, menolak token `x-callback-token` salah dengan HTTP `403`, menandai `paid` + mengaktifkan order + mencatat komisi afiliator tepat sekali (idempoten saat dikirim ulang), dan **tidak** mengaktifkan ulang invoice yang sudah `expired`.
-   - Upload bukti transfer manual (`Storage::fake('local')`): tersimpan di disk `local` (bukan `public`), status tagihan menjadi `waiting_verification`, `deadline_paused_at` terisi, dan akses `/tagihan/bukti/{proof}` mengizinkan pemilik/admin tetapi menolak siswa lain (`403`).
-   - Verifikasi manual: skenario **Setujui Lunas**, **Kurang Bayar -> upload sisa -> Lunas** (memastikan tetap di jalur manual dan `resumeDeadlineAfterRejection` menggeser `payment_deadline_at`), serta **Tolak Bukti**.
-   - `invoices:expire`: membatalkan tagihan `pending` yang lewat batas, **tidak** membatalkan tagihan `waiting_verification` (`deadline_paused_at !== null`), melepas kursi `branch_classes.seats_taken`, menandai `orders.status = 'expired'` & `class_sessions.status = 'cancelled'`, dan menaikkan `users.unpaid_fail_count`.
-
-9. Verifikasi akhir:
-   - Jalankan `php vendor/bin/pint --test` pada file PHP yang dibuat/diubah, `php vendor/bin/phpstan analyse --memory-limit=1G --no-progress`, `php artisan schedule:list`, dan seluruh tes Pest (`XenditPaymentTest`, `ManualTransferTest`, `ExpireInvoicesCommandTest`, `BookingPageTest`, `PaymentShowTest`, `BookingServiceTest`, `GoogleAuthTest`, `tests/Feature/Auth`, dan `DistanceServiceTest`).
-   - Laporkan daftar file yang dibuat/diubah, hasil setiap perintah beserta exit code-nya, dan hal yang belum bisa diuji (mis. callback Xendit live & cron server produksi).
+6. Verifikasi akhir:
+   - Jalankan `npm run build` (karena ada `resources/js/tracking-map.js` baru).
+   - Jalankan `php vendor/bin/pint --test` pada file PHP yang dibuat/diubah.
+   - Jalankan `php vendor/bin/phpstan analyse --memory-limit=1G --no-progress` (**seluruh proyek**, target `[OK] No errors`).
+   - Jalankan seluruh tes Pest terkait (`StudentDashboardTest`, `ReportQrTest`, `StudentOperationsTest`, `XenditPaymentTest`, `ManualTransferTest`, `ExpireInvoicesCommandTest`, `BookingPageTest`, `PaymentShowTest`, `BookingServiceTest`, `GoogleAuthTest`, `tests/Feature/Auth`, `DistanceServiceTest`, dan `DashboardTest` bila ada).
+   - Laporkan daftar file yang dibuat/diubah, hasil perintah beserta exit code-nya, dan hal yang belum bisa diuji otomatis (mis. tile peta pelacakan di browser asli & pemindaian QR dari ponsel).

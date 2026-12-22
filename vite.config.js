@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/passkeys.js',
                 'resources/js/booking-map.js',
+                'resources/js/tracking-map.js',
             ],
             refresh: true,
             fonts: [

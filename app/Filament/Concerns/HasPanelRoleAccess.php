@@ -19,11 +19,7 @@ trait HasPanelRoleAccess
             return false;
         }
 
-        if (! method_exists($user, 'hasAnyRole')) {
-            return false;
-        }
-
-        return (bool) $user->hasAnyRole($roles);
+        return $user->hasAnyRole($roles);
     }
 
     /**

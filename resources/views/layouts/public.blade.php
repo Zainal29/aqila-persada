@@ -17,6 +17,9 @@
                     </flux:link>
 
                     @auth
+                        <flux:link :href="route('student.dashboard')" class="px-2 py-2 text-sm font-medium" wire:navigate>
+                            {{ __('Area Siswa') }}
+                        </flux:link>
                         <flux:link :href="route('dashboard')" class="px-2 py-2 text-sm font-medium" wire:navigate>
                             {{ __('Dashboard') }}
                         </flux:link>
