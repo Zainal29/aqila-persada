@@ -5,6 +5,7 @@ use App\Http\Controllers\MaterialFileController;
 use App\Http\Controllers\MentorDocumentController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\ReportVerificationController;
+use App\Http\Controllers\SessionNoShowPhotoController;
 use App\Http\Controllers\Webhooks\XenditWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,10 @@ Route::get('/mentor/{mentorProfile}/dokumen/{type}', [MentorDocumentController::
     ->whereIn('type', ['cv', 'certificate'])
     ->name('mentor.documents.show');
 
+Route::get('/sesi/{classSession}/bukti-tidak-hadir', [SessionNoShowPhotoController::class, 'show'])
+    ->middleware('auth')
+    ->name('sessions.no-show-photo.show');
+
 Route::post('/webhooks/xendit', XenditWebhookController::class)
     ->name('webhooks.xendit');
 
@@ -45,6 +50,14 @@ Route::middleware('auth')->prefix('siswa')->group(function () {
         ->name('student.reports.qr');
 });
 
+Route::middleware('auth')->prefix('mentor')->group(function () {
+    Route::livewire('/', 'pages::mentor.index')->name('mentor.dashboard');
+    Route::livewire('/profil', 'pages::mentor.profile')->name('mentor.profile');
+    Route::livewire('/jadwal', 'pages::mentor.sessions')->name('mentor.sessions');
+    Route::livewire('/cabang', 'pages::mentor.branch')->name('mentor.branch');
+    Route::livewire('/rapor', 'pages::mentor.reports')->name('mentor.reports');
+    Route::livewire('/pencairan', 'pages::mentor.payouts')->name('mentor.payouts');
+});
 Route::middleware('guest')->group(function () {
     Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
