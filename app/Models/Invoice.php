@@ -6,7 +6,15 @@ use App\Enums\InvoiceStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property InvoiceStatus $status
+ * @property Carbon $payment_deadline_at
+ * @property Carbon|null $deadline_paused_at
+ * @property Carbon|null $paid_at
+ * @property Carbon|null $expired_at
+ */
 class Invoice extends Model
 {
     protected $fillable = [
@@ -33,21 +41,33 @@ class Invoice extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Order, $this>
+     */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(User::class, 'student_id');
     }
 
+    /**
+     * @return HasMany<Payment, $this>
+     */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
     }
 
+    /**
+     * @return HasMany<ManualTransferProof, $this>
+     */
     public function manualProofs(): HasMany
     {
         return $this->hasMany(ManualTransferProof::class);

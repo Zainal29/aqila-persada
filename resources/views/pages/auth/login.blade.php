@@ -5,6 +5,20 @@
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
+        @error('google')
+            <flux:callout variant="danger" icon="exclamation-triangle" :text="$message" />
+        @enderror
+
+        <flux:button
+            href="{{ route('auth.google.redirect') }}"
+            variant="outline"
+            class="w-full"
+        >
+            {{ __('Masuk dengan Google') }}
+        </flux:button>
+
+        <flux:separator text="{{ __('atau masuk dengan email') }}" />
+
         <x-passkey-verify />
 
         <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
