@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\MaterialFileController;
 use App\Http\Controllers\MentorDocumentController;
 use App\Http\Controllers\PaymentProofController;
+use App\Http\Controllers\PayoutProofController;
 use App\Http\Controllers\ReportVerificationController;
 use App\Http\Controllers\SessionNoShowPhotoController;
 use App\Http\Controllers\Webhooks\XenditWebhookController;
@@ -31,6 +32,18 @@ Route::get('/mentor/{mentorProfile}/dokumen/{type}', [MentorDocumentController::
 Route::get('/sesi/{classSession}/bukti-tidak-hadir', [SessionNoShowPhotoController::class, 'show'])
     ->middleware('auth')
     ->name('sessions.no-show-photo.show');
+
+Route::get('/pencairan/afiliator/{commission}/bukti', [PayoutProofController::class, 'showAffiliateProof'])
+    ->middleware('auth')
+    ->name('payouts.affiliate.proof.show');
+
+Route::get('/pencairan/mentor/{payout}/bukti', [PayoutProofController::class, 'showMentorProof'])
+    ->middleware('auth')
+    ->name('payouts.mentor.proof.show');
+
+Route::get('/afiliator', fn () => redirect()->route('student.affiliate'))
+    ->middleware('auth')
+    ->name('affiliate.portal');
 
 Route::post('/webhooks/xendit', XenditWebhookController::class)
     ->name('webhooks.xendit');

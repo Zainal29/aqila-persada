@@ -48,4 +48,28 @@ class MentorPayout extends Model
     {
         return $this->belongsTo(MentorProfile::class, 'mentor_id');
     }
+
+    /**
+     * @return BelongsTo<ClassSession, $this>
+     */
+    public function classSession(): BelongsTo
+    {
+        return $this->belongsTo(ClassSession::class, 'class_session_id');
+    }
+
+    /**
+     * @return BelongsTo<Branch, $this>
+     */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class, 'branch_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function processor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'processed_by');
+    }
 }

@@ -11,7 +11,6 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -34,18 +33,12 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Amber,
             ])
             ->navigationGroups([
-                NavigationGroup::make('Operasional Harian')
-                    ->icon(Heroicon::OutlinedClipboardDocumentList),
-                NavigationGroup::make('Pengguna, Mentor & Cabang')
-                    ->icon(Heroicon::OutlinedUsers),
-                NavigationGroup::make('Keuangan & Laporan')
-                    ->icon(Heroicon::OutlinedBanknotes),
-                NavigationGroup::make('Konten Website')
-                    ->icon(Heroicon::OutlinedGlobeAlt),
-                NavigationGroup::make('Pengaturan & Cek Sebelum Buka')
-                    ->icon(Heroicon::OutlinedCog6Tooth),
-                NavigationGroup::make('Admin & Sistem')
-                    ->icon(Heroicon::OutlinedShieldCheck),
+                NavigationGroup::make('Operasional Harian'),
+                NavigationGroup::make('Pengguna, Mentor & Cabang'),
+                NavigationGroup::make('Keuangan & Laporan'),
+                NavigationGroup::make('Konten Website'),
+                NavigationGroup::make('Pengaturan & Cek Sebelum Buka'),
+                NavigationGroup::make('Admin & Sistem'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
