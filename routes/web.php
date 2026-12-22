@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\MaterialFileController;
+use App\Http\Controllers\MentorDocumentController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\ReportVerificationController;
 use App\Http\Controllers\Webhooks\XenditWebhookController;
@@ -21,6 +22,10 @@ Route::livewire('/tagihan/{invoice}', 'pages::payment.show')
 Route::get('/tagihan/bukti/{proof}', [PaymentProofController::class, 'show'])
     ->middleware('auth')
     ->name('payment.proof.show');
+Route::get('/mentor/{mentorProfile}/dokumen/{type}', [MentorDocumentController::class, 'show'])
+    ->middleware('auth')
+    ->whereIn('type', ['cv', 'certificate'])
+    ->name('mentor.documents.show');
 
 Route::post('/webhooks/xendit', XenditWebhookController::class)
     ->name('webhooks.xendit');

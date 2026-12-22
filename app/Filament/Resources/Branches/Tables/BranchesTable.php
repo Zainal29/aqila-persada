@@ -2,9 +2,12 @@
 
 namespace App\Filament\Resources\Branches\Tables;
 
+use App\Models\Branch;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -36,7 +39,28 @@ class BranchesTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'pending' => 'Menunggu',
+                        'survey' => 'Survei',
+                        'approved' => 'Disetujui',
+                        'rejected' => 'Ditolak',
+                        'revoked' => 'Dicabut',
+                        default => ucfirst($state),
+                    })
+                    ->color(fn (string $state): string => match ($state) {
+                        'approved' => 'success',
+                        'survey' => 'info',
+                        'rejected' => 'danger',
+                        'revoked' => 'gray',
+                        default => 'warning',
+                    })
                     ->sortable(),
+                IconColumn::make('purple_verified_state')
+                    ->label('Ungu')
+                    ->state(fn (Branch $record): bool => $record->purple_verified_at !== null)
+                    ->boolean()
+                    ->trueIcon(Heroicon::OutlinedCheckBadge)
+                    ->falseIcon(Heroicon::OutlinedXMark),
                 TextColumn::make('updated_at')
                     ->label('Diperbarui')
                     ->dateTime()
@@ -57,6 +81,7 @@ class BranchesTable
                     ]),
             ])
             ->recordActions([
+                ViewAction::make(),
                 EditAction::make(),
             ])
             ->toolbarActions([
