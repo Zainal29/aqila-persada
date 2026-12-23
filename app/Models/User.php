@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -26,7 +27,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $email
  * @property string|null $phone_wa
  * @property int $unpaid_fail_count
- * @property Carbon|null $blocked_at
+ * @property CarbonInterface|null $blocked_at
  * @property string|null $blocked_reason
  * @property bool $is_legacy_data
  * @property Carbon|null $email_verified_at
