@@ -8,6 +8,7 @@ use App\Models\Post;
 use App\Models\SitePage;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Storage;
 
 class PublicContentService
 {
@@ -102,6 +103,21 @@ class PublicContentService
     }
 
     /**
+     * @return Collection<int, SitePage>
+     */
+    public function publishedFooterPages(int $limit = 6): Collection
+    {
+        $safeLimit = max(1, min($limit, 20));
+
+        return SitePage::query()
+            ->published()
+            ->orderBy('title')
+            ->orderBy('id')
+            ->limit($safeLimit)
+            ->get();
+    }
+
+    /**
      * @return Collection<int, FaqTestimonial>
      */
     public function publishedFaqs(int $limit = 20): Collection
@@ -145,5 +161,26 @@ class PublicContentService
             ->orderByDesc('id')
             ->limit($safeLimit)
             ->get();
+    }
+
+    public function resolvePublicImageUrl(?string $path): ?string
+    {
+        $clean = is_string($path) ? trim($path) : '';
+
+        if ($clean === '') {
+            return null;
+        }
+
+        if (str_starts_with($clean, 'https://') || str_starts_with($clean, 'http://')) {
+            return $clean;
+        }
+
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($clean)) {
+            return null;
+        }
+
+        return $disk->url($clean);
     }
 }

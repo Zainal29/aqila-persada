@@ -10,7 +10,12 @@ use App\Http\Controllers\SessionNoShowPhotoController;
 use App\Http\Controllers\Webhooks\XenditWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::livewire('/', 'pages::home')->name('home');
+Route::livewire('/blog', 'pages::blog.index')->name('blog.index');
+Route::livewire('/blog/{slug}', 'pages::blog.show')->name('blog.show');
+Route::livewire('/cabang', 'pages::branches.index')->name('branches.index');
+Route::livewire('/faq', 'pages::faq.index')->name('faq.index');
+Route::livewire('/halaman/{slug}', 'pages::page.show')->name('page.show');
 
 Route::livewire('/pesan', 'pages::booking.create')->name('booking.create');
 
@@ -71,6 +76,7 @@ Route::middleware('auth')->prefix('mentor')->group(function () {
     Route::livewire('/rapor', 'pages::mentor.reports')->name('mentor.reports');
     Route::livewire('/pencairan', 'pages::mentor.payouts')->name('mentor.payouts');
 });
+
 Route::middleware('guest')->group(function () {
     Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
