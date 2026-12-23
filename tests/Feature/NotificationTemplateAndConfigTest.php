@@ -5,8 +5,10 @@ use App\Models\NotificationTemplate;
 use App\Models\User;
 use App\Services\NotificationTemplateService;
 use Database\Seeders\BimbelFoundationSeeder;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 uses(RefreshDatabase::class);
@@ -101,7 +103,7 @@ it('sends plain-text template emails via Mailable and guards invalid recipients 
         'invoice_number' => 'INV-99',
     ]))->toBeTrue();
 
-    Mail::assertSent(TemplateNotificationMail::class, function (TemplateNotificationMail $mail): bool {
+    Mail::assertQueued(TemplateNotificationMail::class, function (TemplateNotificationMail $mail): bool {
         return $mail->hasTo('budi@example.com')
             && $mail->mailSubject === 'Tagihan INV-99 Dibuat'
             && $mail->bodyText === 'Halo Budi, mohon selesaikan tagihan INV-99.';
@@ -111,7 +113,7 @@ it('sends plain-text template emails via Mailable and guards invalid recipients 
         ->and($service->sendEmail('invoice_created_email', 'bukan-email'))->toBeFalse()
         ->and($service->sendEmail('tidak_ada', 'budi@example.com'))->toBeFalse();
 
-    Mail::assertSentCount(1);
+    Mail::assertQueuedCount(1);
 });
 
 it('renders app header layout without starter kit links and respects user roles', function () {
@@ -135,4 +137,23 @@ it('renders app header layout without starter kit links and respects user roles'
     $adminHtml = Blade::render('<x-layouts::app.header><main>Konten</main></x-layouts::app.header>');
 
     expect($adminHtml)->toContain('Panel Admin');
+});
+
+it('implements ShouldQueue on TemplateNotificationMail and stores a database queue job', function () {
+    expect(new TemplateNotificationMail('Subjek', 'Isi'))->toBeInstanceOf(ShouldQueue::class);
+
+    config()->set('queue.default', 'database');
+
+    NotificationTemplate::query()->create([
+        'code' => 'queue_check_email',
+        'channel' => 'email',
+        'subject' => 'Cek Antrean',
+        'body' => 'Isi pesan antrean.',
+        'is_active' => true,
+    ]);
+
+    $queued = app(NotificationTemplateService::class)->sendEmail('queue_check_email', 'antrean@example.com');
+
+    expect($queued)->toBeTrue()
+        ->and(DB::table('jobs')->count())->toBe(1);
 });

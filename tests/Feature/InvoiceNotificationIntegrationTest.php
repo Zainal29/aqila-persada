@@ -90,7 +90,7 @@ it('sends invoice_created_email after booking commit with invoice variables and 
         'scheduled_at' => now()->addDays(2)->startOfHour()->toDateTimeString(),
     ]);
 
-    Mail::assertSent(TemplateNotificationMail::class, function (TemplateNotificationMail $mail) use ($invoice): bool {
+    Mail::assertQueued(TemplateNotificationMail::class, function (TemplateNotificationMail $mail) use ($invoice): bool {
         return $mail->hasTo('nadia@example.com')
             && $mail->mailSubject === "Tagihan {$invoice->invoice_number} - Reguler Matematika SD"
             && str_contains($mail->bodyText, 'Halo Nadia Siswa')
@@ -111,7 +111,7 @@ it('sends invoice_created_email after booking commit with invoice variables and 
         'scheduled_at' => now()->addDays(3)->startOfHour()->toDateTimeString(),
     ]);
 
-    Mail::assertSentCount(1);
+    Mail::assertQueuedCount(1);
 });
 
 it('keeps committed booking intact and logs warning when email delivery throws', function () {
@@ -236,8 +236,8 @@ it('sends invoice_paid_email once on settlement and skips duplicate or paid-afte
 
     expect($settlement->markPaid($expiredInvoice, $latePayment))->toBeFalse();
 
-    Mail::assertSentCount(1);
-    Mail::assertSent(TemplateNotificationMail::class, fn (TemplateNotificationMail $mail): bool => $mail->hasTo('sari@example.com')
+    Mail::assertQueuedCount(1);
+    Mail::assertQueued(TemplateNotificationMail::class, fn (TemplateNotificationMail $mail): bool => $mail->hasTo('sari@example.com')
         && $mail->mailSubject === 'Lunas INV-PAID-NOTIF');
 });
 
@@ -305,8 +305,8 @@ it('sends invoice_expired_email only for expired pending invoices and skips paus
         ->expectsOutput('Tagihan dibatalkan: 1')
         ->assertSuccessful();
 
-    Mail::assertSentCount(1);
-    Mail::assertSent(TemplateNotificationMail::class, fn (TemplateNotificationMail $mail): bool => $mail->hasTo('overdue@example.com')
+    Mail::assertQueuedCount(1);
+    Mail::assertQueued(TemplateNotificationMail::class, fn (TemplateNotificationMail $mail): bool => $mail->hasTo('overdue@example.com')
         && $mail->mailSubject === 'Kedaluwarsa INV-EXP-MAIL');
 });
 

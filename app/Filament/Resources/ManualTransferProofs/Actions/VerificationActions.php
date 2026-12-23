@@ -56,7 +56,8 @@ class VerificationActions
                 $actorId = Filament::auth()->id();
 
                 try {
-                    DB::transaction(function () use ($record, $verifiedAmount, $adminNote, $actorId, $settlement): void {
+                    /** @var Invoice $settledInvoice */
+                    $settledInvoice = DB::transaction(function () use ($record, $verifiedAmount, $adminNote, $actorId, $settlement): Invoice {
                         /** @var ManualTransferProof $lockedProof */
                         $lockedProof = ManualTransferProof::query()
                             ->lockForUpdate()
@@ -107,13 +108,15 @@ class VerificationActions
                         $lockedProof->verified_at = now();
                         $lockedProof->save();
 
-                        $settled = $settlement->markPaid($lockedInvoice, $lockedPayment);
+                        $settledInvoice = $settlement->settleWithinTransaction($lockedInvoice, $lockedPayment);
 
-                        if (! $settled) {
+                        if (! $settledInvoice instanceof Invoice) {
                             throw ValidationException::withMessages([
                                 'verified_amount' => 'Tagihan tidak dapat ditandai lunas. Periksa kembali status tagihan terbaru.',
                             ]);
                         }
+
+                        return $settledInvoice;
                     });
                 } catch (ValidationException $exception) {
                     Notification::make()
@@ -124,6 +127,8 @@ class VerificationActions
 
                     return;
                 }
+
+                $settlement->sendPaidNotification($settledInvoice);
 
                 Notification::make()
                     ->title('Bukti disetujui dan tagihan ditandai lunas')

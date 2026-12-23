@@ -172,7 +172,7 @@ class NotificationTemplateService
             $subject = (string) config('app.name', 'Aqila Persada');
         }
 
-        Mail::to($normalizedEmail)->send(
+        Mail::to($normalizedEmail)->queue(
             new TemplateNotificationMail($subject, $rendered['body'])
         );
 
@@ -191,7 +191,7 @@ class NotificationTemplateService
         try {
             return $this->sendEmail($code, $student->email, $this->invoiceVariables($invoice));
         } catch (Throwable $exception) {
-            Log::warning('Gagal mengirim email notifikasi tagihan.', [
+            Log::warning('Gagal memasukkan email notifikasi tagihan ke antrean.', [
                 'template_code' => $code,
                 'invoice_id' => $invoice->id,
                 'invoice_number' => $invoice->invoice_number,
@@ -220,7 +220,7 @@ class NotificationTemplateService
         try {
             return $this->sendEmail($code, $student->email, $this->manualProofVariables($proof));
         } catch (Throwable $exception) {
-            Log::warning('Gagal mengirim email notifikasi verifikasi transfer manual.', [
+            Log::warning('Gagal memasukkan email notifikasi verifikasi transfer manual ke antrean.', [
                 'template_code' => $code,
                 'proof_id' => $proof->id,
                 'invoice_id' => $invoice->id,

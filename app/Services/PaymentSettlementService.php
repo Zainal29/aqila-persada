@@ -32,99 +32,115 @@ class PaymentSettlementService
     public function markPaid(Invoice $invoice, Payment $payment, ?array $providerPayload = null): bool
     {
         /** @var Invoice|null $settledInvoice */
-        $settledInvoice = DB::transaction(function () use ($invoice, $payment, $providerPayload): ?Invoice {
-            /** @var Invoice $lockedInvoice */
-            $lockedInvoice = Invoice::query()
-                ->lockForUpdate()
-                ->findOrFail($invoice->id);
-
-            /** @var Payment $lockedPayment */
-            $lockedPayment = Payment::query()
-                ->lockForUpdate()
-                ->findOrFail($payment->id);
-
-            if ($lockedPayment->invoice_id !== $lockedInvoice->id) {
-                throw new InvalidArgumentException('Data pembayaran tidak cocok dengan tagihan yang dituju.');
-            }
-
-            if ($lockedInvoice->status === InvoiceStatus::Paid) {
-                return null;
-            }
-
-            $now = now();
-            $mergedPayload = $providerPayload !== null
-                ? [...($lockedPayment->provider_payload ?? []), 'webhook' => $providerPayload]
-                : $lockedPayment->provider_payload;
-
-            if ($lockedInvoice->status === InvoiceStatus::Expired) {
-                $lockedPayment->status = 'paid';
-                $lockedPayment->paid_at = $now;
-                $lockedPayment->provider_payload = [
-                    ...($mergedPayload ?? []),
-                    'paid_after_expiry' => true,
-                ];
-                $lockedPayment->save();
-
-                Log::warning('Pembayaran diterima untuk tagihan yang sudah expired; pesanan tidak diaktifkan ulang dan butuh tindak lanjut manual Admin Pusat di luar sistem.', [
-                    'invoice_id' => $lockedInvoice->id,
-                    'invoice_number' => $lockedInvoice->invoice_number,
-                    'payment_id' => $lockedPayment->id,
-                    'method' => $lockedPayment->method->value,
-                    'amount' => (float) $lockedPayment->amount,
-                ]);
-
-                return null;
-            }
-
-            $lockedInvoice->status = InvoiceStatus::Paid;
-            $lockedInvoice->paid_at = $now;
-            $lockedInvoice->deadline_paused_at = null;
-            $lockedInvoice->save();
-
-            $lockedPayment->status = 'paid';
-            $lockedPayment->paid_at = $now;
-            $lockedPayment->provider_payload = $mergedPayload;
-            $lockedPayment->save();
-
-            /** @var Order $lockedOrder */
-            $lockedOrder = Order::query()
-                ->lockForUpdate()
-                ->findOrFail($lockedInvoice->order_id);
-
-            $lockedOrder->status = 'active';
-            $lockedOrder->save();
-
-            if ($lockedOrder->affiliate_id !== null && ! $lockedOrder->is_legacy_data) {
-                $commissionPercent = max(0.0, $this->getNumericSetting('affiliate_commission_percent', 0.0));
-
-                // Rumus laba bersih rinci dapat disesuaikan kembali saat modul biaya mentor aktif.
-                $baseNetProfit = max(0.0, round((float) $lockedOrder->base_price - (float) $lockedOrder->discount_amount, 2));
-                $commissionAmount = round($baseNetProfit * ($commissionPercent / 100), 2);
-
-                AffiliateCommission::query()->firstOrCreate(
-                    ['order_id' => $lockedOrder->id],
-                    [
-                        'affiliate_id' => $lockedOrder->affiliate_id,
-                        'base_net_profit' => number_format($baseNetProfit, 2, '.', ''),
-                        'commission_amount' => number_format($commissionAmount, 2, '.', ''),
-                        'status' => 'eligible',
-                    ],
-                );
-            }
-
-            return $lockedInvoice;
-        });
+        $settledInvoice = DB::transaction(
+            fn (): ?Invoice => $this->settleWithinTransaction($invoice, $payment, $providerPayload),
+        );
 
         if (! $settledInvoice instanceof Invoice) {
             return false;
         }
 
-        $this->notificationTemplateService->sendInvoiceEmail(
-            NotificationTemplateService::INVOICE_PAID_EMAIL,
-            $settledInvoice,
-        );
+        $this->sendPaidNotification($settledInvoice);
 
         return true;
+    }
+
+    /**
+     * Eksekusi pelunasan di dalam transaksi database yang sudah dibuka pemanggil.
+     * Pemanggil wajib memanggil sendPaidNotification() setelah transaksi luar selesai commit.
+     *
+     * @param  array<string, mixed>|null  $providerPayload
+     */
+    public function settleWithinTransaction(Invoice $invoice, Payment $payment, ?array $providerPayload = null): ?Invoice
+    {
+        /** @var Invoice $lockedInvoice */
+        $lockedInvoice = Invoice::query()
+            ->lockForUpdate()
+            ->findOrFail($invoice->id);
+
+        /** @var Payment $lockedPayment */
+        $lockedPayment = Payment::query()
+            ->lockForUpdate()
+            ->findOrFail($payment->id);
+
+        if ($lockedPayment->invoice_id !== $lockedInvoice->id) {
+            throw new InvalidArgumentException('Data pembayaran tidak cocok dengan tagihan yang dituju.');
+        }
+
+        if ($lockedInvoice->status === InvoiceStatus::Paid) {
+            return null;
+        }
+
+        $now = now();
+        $mergedPayload = $providerPayload !== null
+            ? [...($lockedPayment->provider_payload ?? []), 'webhook' => $providerPayload]
+            : $lockedPayment->provider_payload;
+
+        if ($lockedInvoice->status === InvoiceStatus::Expired) {
+            $lockedPayment->status = 'paid';
+            $lockedPayment->paid_at = $now;
+            $lockedPayment->provider_payload = [
+                ...($mergedPayload ?? []),
+                'paid_after_expiry' => true,
+            ];
+            $lockedPayment->save();
+
+            Log::warning('Pembayaran diterima untuk tagihan yang sudah expired; pesanan tidak diaktifkan ulang dan butuh tindak lanjut manual Admin Pusat di luar sistem.', [
+                'invoice_id' => $lockedInvoice->id,
+                'invoice_number' => $lockedInvoice->invoice_number,
+                'payment_id' => $lockedPayment->id,
+                'method' => $lockedPayment->method->value,
+                'amount' => (float) $lockedPayment->amount,
+            ]);
+
+            return null;
+        }
+
+        $lockedInvoice->status = InvoiceStatus::Paid;
+        $lockedInvoice->paid_at = $now;
+        $lockedInvoice->deadline_paused_at = null;
+        $lockedInvoice->save();
+
+        $lockedPayment->status = 'paid';
+        $lockedPayment->paid_at = $now;
+        $lockedPayment->provider_payload = $mergedPayload;
+        $lockedPayment->save();
+
+        /** @var Order $lockedOrder */
+        $lockedOrder = Order::query()
+            ->lockForUpdate()
+            ->findOrFail($lockedInvoice->order_id);
+
+        $lockedOrder->status = 'active';
+        $lockedOrder->save();
+
+        if ($lockedOrder->affiliate_id !== null && ! $lockedOrder->is_legacy_data) {
+            $commissionPercent = max(0.0, $this->getNumericSetting('affiliate_commission_percent', 0.0));
+
+            // Rumus laba bersih rinci dapat disesuaikan kembali saat modul biaya mentor aktif.
+            $baseNetProfit = max(0.0, round((float) $lockedOrder->base_price - (float) $lockedOrder->discount_amount, 2));
+            $commissionAmount = round($baseNetProfit * ($commissionPercent / 100), 2);
+
+            AffiliateCommission::query()->firstOrCreate(
+                ['order_id' => $lockedOrder->id],
+                [
+                    'affiliate_id' => $lockedOrder->affiliate_id,
+                    'base_net_profit' => number_format($baseNetProfit, 2, '.', ''),
+                    'commission_amount' => number_format($commissionAmount, 2, '.', ''),
+                    'status' => 'eligible',
+                ],
+            );
+        }
+
+        return $lockedInvoice;
+    }
+
+    public function sendPaidNotification(Invoice $invoice): bool
+    {
+        return $this->notificationTemplateService->sendInvoiceEmail(
+            NotificationTemplateService::INVOICE_PAID_EMAIL,
+            $invoice,
+        );
     }
 
     /**

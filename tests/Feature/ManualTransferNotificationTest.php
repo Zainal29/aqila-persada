@@ -130,7 +130,7 @@ it('sends manual_proof_underpaid_email after commit with proof amounts, note, an
 
     $shiftedDeadline = $invoice->fresh()->payment_deadline_at->copy()->setTimezone('Asia/Jakarta')->format('d M Y, H:i').' WIB';
 
-    Mail::assertSent(TemplateNotificationMail::class, function (TemplateNotificationMail $mail) use ($invoice, $shiftedDeadline): bool {
+    Mail::assertQueued(TemplateNotificationMail::class, function (TemplateNotificationMail $mail) use ($invoice, $shiftedDeadline): bool {
         return $mail->hasTo('dina@example.com')
             && $mail->mailSubject === "Kurang Bayar {$invoice->invoice_number}"
             && str_contains($mail->bodyText, 'Halo Dina Siswa')
@@ -163,7 +163,7 @@ it('sends manual_proof_underpaid_email after commit with proof amounts, note, an
         ])
         ->assertHasNoActionErrors();
 
-    Mail::assertSentCount(1);
+    Mail::assertQueuedCount(1);
 });
 
 it('sends manual_proof_rejected_email and skips sending when payment validation fails', function () {
@@ -219,7 +219,7 @@ it('sends manual_proof_rejected_email and skips sending when payment validation 
         ->callAction('reject', ['admin_note' => 'Harus gagal validasi.'])
         ->assertNotified('Gagal Menolak Bukti');
 
-    Mail::assertNothingSent();
+    Mail::assertNothingQueued();
 
     $proof->forceFill(['payment_id' => $originalPaymentId])->save();
     $this->travel(15)->minutes();
@@ -231,8 +231,8 @@ it('sends manual_proof_rejected_email and skips sending when payment validation 
 
     $shiftedDeadline = $invoice->fresh()->payment_deadline_at->copy()->setTimezone('Asia/Jakarta')->format('d M Y, H:i').' WIB';
 
-    Mail::assertSentCount(1);
-    Mail::assertSent(TemplateNotificationMail::class, function (TemplateNotificationMail $mail) use ($invoice, $shiftedDeadline): bool {
+    Mail::assertQueuedCount(1);
+    Mail::assertQueued(TemplateNotificationMail::class, function (TemplateNotificationMail $mail) use ($invoice, $shiftedDeadline): bool {
         return $mail->hasTo('rafi@example.com')
             && $mail->mailSubject === "Bukti Ditolak {$invoice->invoice_number}"
             && str_contains($mail->bodyText, 'verifikasi -')
@@ -405,4 +405,78 @@ it('tracks manual proof notification templates in launch readiness report', func
     ] as $code) {
         expect($notificationsAfter->get("tpl_{$code}")['status'])->toBe(LaunchReadinessService::STATUS_PASSED);
     }
+});
+
+it('queues invoice_paid_email only after approve succeeds and skips when payment does not match', function () {
+    Mail::fake();
+
+    $student = User::factory()->create([
+        'name' => 'Laras Siswa',
+        'email' => 'laras@example.com',
+    ]);
+    $student->assignRole('siswa');
+
+    $otherStudent = User::factory()->create();
+    $otherStudent->assignRole('siswa');
+
+    $owner = User::factory()->create();
+    $owner->assignRole('pemilik');
+
+    NotificationTemplate::query()->create([
+        'code' => NotificationTemplateService::INVOICE_PAID_EMAIL,
+        'channel' => 'email',
+        'subject' => 'Lunas {invoice_number}',
+        'body' => 'Halo {nama}, tagihan {invoice_number} ({nominal}) lunas.',
+        'is_active' => true,
+    ]);
+
+    $invoice = manualNotifCreateInvoice($student, 250000.0);
+    $otherInvoice = manualNotifCreateInvoice($otherStudent, 250000.0);
+
+    Livewire::actingAs($student)
+        ->test('pages::payment.show', ['invoice' => $invoice])
+        ->set('claimedAmount', '250000')
+        ->set('proofFile', manualNotifFakePng('approve-queue.png'))
+        ->call('uploadManualProof')
+        ->assertHasNoErrors();
+
+    $proof = ManualTransferProof::query()->where('invoice_id', $invoice->id)->firstOrFail();
+    $originalPaymentId = $proof->payment_id;
+
+    $mismatchPayment = Payment::query()->create([
+        'invoice_id' => $otherInvoice->id,
+        'student_id' => $otherStudent->id,
+        'method' => PaymentMethod::Xendit,
+        'amount' => '250000.00',
+        'status' => 'pending',
+        'external_reference' => $otherInvoice->invoice_number.'-APPROVE-MISMATCH',
+        'provider_payload' => [],
+    ]);
+
+    $proof->forceFill(['payment_id' => $mismatchPayment->id])->save();
+
+    Livewire::actingAs($owner)
+        ->test(ViewManualTransferProof::class, ['record' => $proof->id])
+        ->callAction('approve', [
+            'verified_amount' => 250000,
+            'admin_note' => 'Harus gagal.',
+        ])
+        ->assertNotified('Gagal Menyetujui Bukti');
+
+    Mail::assertNothingQueued();
+
+    $proof->forceFill(['payment_id' => $originalPaymentId])->save();
+
+    Livewire::actingAs($owner)
+        ->test(ViewManualTransferProof::class, ['record' => $proof->id])
+        ->callAction('approve', [
+            'verified_amount' => 250000,
+            'admin_note' => 'Dana sesuai mutasi.',
+        ])
+        ->assertHasNoActionErrors();
+
+    Mail::assertQueuedCount(1);
+    Mail::assertQueued(TemplateNotificationMail::class, fn (TemplateNotificationMail $mail): bool => $mail->hasTo('laras@example.com')
+        && $mail->mailSubject === "Lunas {$invoice->invoice_number}"
+        && str_contains($mail->bodyText, 'Halo Laras Siswa'));
 });
