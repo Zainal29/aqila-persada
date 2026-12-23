@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/livewire-starter-kit",
+    "name": "zainal29/aqila-persada",
     "type": "project",
-    "description": "The official Laravel starter kit for Livewire.",
-    "keywords": ["laravel", "framework"],
+    "description": "Aplikasi web manajemen bimbingan belajar Aqila Persada berbasis Laravel, Livewire, dan Filament.",
+    "keywords": ["laravel", "livewire", "filament", "bimbel", "aqila-persada"],
     "license": "MIT",
     "require": {
         "php": "^8.3",

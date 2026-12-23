@@ -117,7 +117,8 @@ class PaymentSettlementService
         if ($lockedOrder->affiliate_id !== null && ! $lockedOrder->is_legacy_data) {
             $commissionPercent = max(0.0, $this->getNumericSetting('affiliate_commission_percent', 0.0));
 
-            // Rumus laba bersih rinci dapat disesuaikan kembali saat modul biaya mentor aktif.
+            // Belum ada kolom tarif honor mentor tetap pada pesanan/paket (pencairan di mentor_payouts dicatat manual).
+            // Dasar komisi afiliator saat ini menggunakan base_price dikurangi discount_amount; sesuaikan jika aturan biaya tetap ditambahkan.
             $baseNetProfit = max(0.0, round((float) $lockedOrder->base_price - (float) $lockedOrder->discount_amount, 2));
             $commissionAmount = round($baseNetProfit * ($commissionPercent / 100), 2);
 
