@@ -34,6 +34,8 @@ new #[Title('Halaman Informasi')] #[Layout('layouts::public')] class extends Com
 ?>
 
 <article class="mx-auto max-w-3xl space-y-6">
+    @section('title', $this->sitePage->title)
+
     @push('meta')
         @php($metaDescription = $this->sitePage->meta_json['description'] ?? null)
         @if (is_string($metaDescription) && trim($metaDescription) !== '')

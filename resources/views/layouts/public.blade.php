@@ -2,6 +2,9 @@
     $publicContent = app(\App\Services\PublicContentService::class);
     $activeAnnouncements = $publicContent->activeAnnouncements(2);
     $footerPages = $publicContent->publishedFooterPages(6);
+    $authUser = auth()->user();
+    $showMentorLink = $authUser !== null && ($authUser->hasRole('mentor') || $authUser->mentorProfile()->exists());
+    $showAdminLink = $authUser !== null && ! $authUser->isBlocked() && $authUser->hasAnyRole(['pemilik', 'staf_jaga', 'staf_konten']);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
@@ -51,6 +54,16 @@
                         <flux:link :href="route('student.dashboard')" class="px-2 py-1.5 text-sm font-medium" wire:navigate>
                             {{ __('Area Siswa') }}
                         </flux:link>
+                        @if ($showMentorLink)
+                            <flux:link :href="route('mentor.dashboard')" class="px-2 py-1.5 text-sm font-medium" wire:navigate>
+                                {{ __('Portal Mentor') }}
+                            </flux:link>
+                        @endif
+                        @if ($showAdminLink)
+                            <flux:link :href="url('/admin')" class="px-2 py-1.5 text-sm font-medium">
+                                {{ __('Panel Admin') }}
+                            </flux:link>
+                        @endif
                         <flux:link :href="route('dashboard')" class="px-2 py-1.5 text-sm font-medium" wire:navigate>
                             {{ __('Dashboard') }}
                         </flux:link>

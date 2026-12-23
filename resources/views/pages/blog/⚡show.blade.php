@@ -35,6 +35,8 @@ new #[Title('Artikel')] #[Layout('layouts::public')] class extends Component
 ?>
 
 <article class="mx-auto max-w-3xl space-y-6">
+    @section('title', $this->post->title)
+
     @push('meta')
         @if (filled($this->post->seo_description ?: $this->post->excerpt))
             <meta name="description" content="{{ $this->post->seo_description ?: $this->post->excerpt }}">

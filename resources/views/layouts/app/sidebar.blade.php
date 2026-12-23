@@ -1,3 +1,8 @@
+@php
+    $user = auth()->user();
+    $isMentor = $user !== null && ($user->hasRole('mentor') || $user->mentorProfile()->exists());
+    $isAdmin = $user !== null && ! $user->isBlocked() && $user->hasAnyRole(['pemilik', 'staf_jaga', 'staf_konten']);
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
     <head>
@@ -11,22 +16,85 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
+                <flux:sidebar.group :heading="__('Utama')" class="grid">
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="plus-circle" :href="route('booking.create')" :current="request()->routeIs('booking.create')" wire:navigate>
+                        {{ __('Pesan Kelas') }}
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
+
+                <flux:sidebar.group :heading="__('Area Siswa')" class="grid">
+                    <flux:sidebar.item icon="academic-cap" :href="route('student.dashboard')" :current="request()->routeIs('student.dashboard')" wire:navigate>
+                        {{ __('Ringkasan Siswa') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="calendar-days" :href="route('student.sessions')" :current="request()->routeIs('student.sessions')" wire:navigate>
+                        {{ __('Jadwal & Sesi') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="document-text" :href="route('student.invoices')" :current="request()->routeIs('student.invoices')" wire:navigate>
+                        {{ __('Tagihan Saya') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="book-open" :href="route('student.materials')" :current="request()->routeIs('student.materials')" wire:navigate>
+                        {{ __('Materi & Rapor QR') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="map-pin" :href="route('student.tracking')" :current="request()->routeIs('student.tracking')" wire:navigate>
+                        {{ __('Lacak Mentor') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="chat-bubble-left-right" :href="route('student.complaints')" :current="request()->routeIs('student.complaints')" wire:navigate>
+                        {{ __('Keluhan & Bantuan') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="users" :href="route('student.affiliate')" :current="request()->routeIs('student.affiliate')" wire:navigate>
+                        {{ __('Program Afiliator') }}
+                    </flux:sidebar.item>
+                </flux:sidebar.group>
+
+                @if ($isMentor)
+                    <flux:sidebar.group :heading="__('Portal Mentor')" class="grid">
+                        <flux:sidebar.item icon="home" :href="route('mentor.dashboard')" :current="request()->routeIs('mentor.dashboard')" wire:navigate>
+                            {{ __('Ringkasan Mentor') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="user-circle" :href="route('mentor.profile')" :current="request()->routeIs('mentor.profile')" wire:navigate>
+                            {{ __('Profil & Dokumen') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="calendar-days" :href="route('mentor.sessions')" :current="request()->routeIs('mentor.sessions')" wire:navigate>
+                            {{ __('Jadwal & Sesi') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="building-office-2" :href="route('mentor.branch')" :current="request()->routeIs('mentor.branch')" wire:navigate>
+                            {{ __('Cabang Mandiri') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="qr-code" :href="route('mentor.reports')" :current="request()->routeIs('mentor.reports')" wire:navigate>
+                            {{ __('Rapor QR Siswa') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="banknotes" :href="route('mentor.payouts')" :current="request()->routeIs('mentor.payouts')" wire:navigate>
+                            {{ __('Pencairan Honor') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
+
+                @if ($isAdmin)
+                    <flux:sidebar.group :heading="__('Admin Pusat')" class="grid">
+                        <flux:sidebar.item icon="shield-check" :href="url('/admin')">
+                            {{ __('Panel Admin') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
+                <flux:sidebar.item icon="globe-alt" :href="route('home')" wire:navigate>
+                    {{ __('Beranda Publik') }}
                 </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
+                <flux:sidebar.item icon="building-office-2" :href="route('branches.index')" wire:navigate>
+                    {{ __('Cabang & Jadwal') }}
+                </flux:sidebar.item>
+                <flux:sidebar.item icon="newspaper" :href="route('blog.index')" wire:navigate>
+                    {{ __('Blog & Artikel') }}
+                </flux:sidebar.item>
+                <flux:sidebar.item icon="question-mark-circle" :href="route('faq.index')" wire:navigate>
+                    {{ __('FAQ & Testimoni') }}
                 </flux:sidebar.item>
             </flux:sidebar.nav>
 
