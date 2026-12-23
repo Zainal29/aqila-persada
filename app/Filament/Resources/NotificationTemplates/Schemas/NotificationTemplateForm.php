@@ -25,7 +25,7 @@ class NotificationTemplateForm
                             ->maxLength(80)
                             ->unique(ignoreRecord: true)
                             ->placeholder('Contoh: invoice_paid_wa')
-                            ->helperText('Kode otomatis tagihan: invoice_created_email, invoice_created_wa, invoice_paid_email, invoice_paid_wa, invoice_expired_email, invoice_expired_wa.'),
+                            ->helperText('Kode otomatis: invoice_created_email, invoice_created_wa, invoice_paid_email, invoice_paid_wa, invoice_expired_email, invoice_expired_wa, manual_proof_underpaid_email, manual_proof_underpaid_wa, manual_proof_rejected_email, manual_proof_rejected_wa.'),
                         Select::make('channel')
                             ->label('Kanal')
                             ->options([
@@ -46,7 +46,7 @@ class NotificationTemplateForm
                             ->label('Isi Pesan')
                             ->required()
                             ->rows(8)
-                            ->helperText('Variabel tagihan: {nama}, {invoice_number}, {order_code}, {package_name}, {nominal}, {deadline}, {payment_url}.')
+                            ->helperText('Variabel tagihan: {nama}, {invoice_number}, {order_code}, {package_name}, {nominal}, {deadline}, {payment_url}. Tambahan transfer manual: {claimed_amount}, {verified_amount}, {remaining_amount}, {admin_note}.')
                             ->columnSpanFull(),
                         Toggle::make('is_active')
                             ->label('Aktif')

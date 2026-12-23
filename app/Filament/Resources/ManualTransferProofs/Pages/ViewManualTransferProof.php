@@ -20,12 +20,23 @@ class ViewManualTransferProof extends ViewRecord
         return [
             ...VerificationActions::all(),
             Action::make('whatsapp_invoice')
-                ->label('Kirim WA Tagihan')
+                ->label(fn (): string => match ($this->currentProofStatus()) {
+                    'underpaid' => 'Kirim WA Kurang Bayar',
+                    'rejected' => 'Kirim WA Bukti Ditolak',
+                    default => 'Kirim WA Tagihan',
+                })
                 ->icon(Heroicon::OutlinedChatBubbleLeftRight)
                 ->color('success')
                 ->visible(fn (): bool => $this->resolveWhatsAppUrl() !== null)
                 ->url(fn (): string => (string) $this->resolveWhatsAppUrl(), shouldOpenInNewTab: true),
         ];
+    }
+
+    private function currentProofStatus(): ?string
+    {
+        $record = $this->getRecord();
+
+        return $record instanceof ManualTransferProof ? $record->status : null;
     }
 
     private function resolveWhatsAppUrl(): ?string
@@ -36,13 +47,12 @@ class ViewManualTransferProof extends ViewRecord
             return null;
         }
 
-        $record->loadMissing('invoice.student', 'invoice.order.package');
-        $invoice = $record->invoice;
+        $record->load(['invoice.student', 'invoice.order.package']);
 
-        if (! $invoice instanceof Invoice) {
+        if (! $record->invoice instanceof Invoice) {
             return null;
         }
 
-        return app(NotificationTemplateService::class)->buildInvoiceWhatsAppUrlForStatus($invoice);
+        return app(NotificationTemplateService::class)->buildManualProofWhatsAppUrlForStatus($record);
     }
 }

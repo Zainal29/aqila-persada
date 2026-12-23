@@ -261,6 +261,10 @@ class LaunchReadinessService
             NotificationTemplateService::INVOICE_PAID_WA => 'WA Tagihan Lunas',
             NotificationTemplateService::INVOICE_EXPIRED_EMAIL => 'Email Tagihan Kedaluwarsa',
             NotificationTemplateService::INVOICE_EXPIRED_WA => 'WA Tagihan Kedaluwarsa',
+            NotificationTemplateService::MANUAL_PROOF_UNDERPAID_EMAIL => 'Email Bukti Kurang Bayar',
+            NotificationTemplateService::MANUAL_PROOF_UNDERPAID_WA => 'WA Bukti Kurang Bayar',
+            NotificationTemplateService::MANUAL_PROOF_REJECTED_EMAIL => 'Email Bukti Ditolak',
+            NotificationTemplateService::MANUAL_PROOF_REJECTED_WA => 'WA Bukti Ditolak',
         ];
 
         $templates = NotificationTemplate::query()

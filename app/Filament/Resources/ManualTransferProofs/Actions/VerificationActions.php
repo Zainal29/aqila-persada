@@ -6,6 +6,7 @@ use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Models\ManualTransferProof;
 use App\Models\Payment;
+use App\Services\NotificationTemplateService;
 use App\Services\PaymentSettlementService;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -154,10 +155,9 @@ class VerificationActions
                 $verifiedAmount = round((float) $data['verified_amount'], 2);
                 $adminNote = trim((string) $data['admin_note']);
                 $actorId = Filament::auth()->id();
-                $deadlineResumed = false;
-
                 try {
-                    $deadlineResumed = DB::transaction(function () use ($record, $verifiedAmount, $adminNote, $actorId, $settlement): bool {
+                    /** @var array{proof: ManualTransferProof, deadline_resumed: bool} $result */
+                    $result = DB::transaction(function () use ($record, $verifiedAmount, $adminNote, $actorId, $settlement): array {
                         /** @var ManualTransferProof $lockedProof */
                         $lockedProof = ManualTransferProof::query()
                             ->lockForUpdate()
@@ -203,13 +203,17 @@ class VerificationActions
                         $lockedPayment->status = 'failed';
                         $lockedPayment->save();
 
+                        $deadlineResumed = false;
+
                         if (! $settlement->hasPendingManualProof($lockedInvoice)) {
                             $settlement->resumeDeadlineAfterRejection($lockedInvoice);
-
-                            return true;
+                            $deadlineResumed = true;
                         }
 
-                        return false;
+                        return [
+                            'proof' => $lockedProof,
+                            'deadline_resumed' => $deadlineResumed,
+                        ];
                     });
                 } catch (ValidationException $exception) {
                     Notification::make()
@@ -221,7 +225,12 @@ class VerificationActions
                     return;
                 }
 
-                $title = $deadlineResumed
+                app(NotificationTemplateService::class)->sendManualProofEmail(
+                    NotificationTemplateService::MANUAL_PROOF_UNDERPAID_EMAIL,
+                    $result['proof'],
+                );
+
+                $title = $result['deadline_resumed']
                     ? 'Bukti ditandai kurang bayar dan batas bayar aktif kembali'
                     : 'Bukti ditandai kurang bayar; masih ada bukti lain yang menunggu verifikasi';
 
@@ -249,10 +258,9 @@ class VerificationActions
                 $settlement = app(PaymentSettlementService::class);
                 $adminNote = trim((string) $data['admin_note']);
                 $actorId = Filament::auth()->id();
-                $deadlineResumed = false;
-
                 try {
-                    $deadlineResumed = DB::transaction(function () use ($record, $adminNote, $actorId, $settlement): bool {
+                    /** @var array{proof: ManualTransferProof, deadline_resumed: bool} $result */
+                    $result = DB::transaction(function () use ($record, $adminNote, $actorId, $settlement): array {
                         /** @var ManualTransferProof $lockedProof */
                         $lockedProof = ManualTransferProof::query()
                             ->lockForUpdate()
@@ -290,13 +298,17 @@ class VerificationActions
                         $lockedPayment->status = 'failed';
                         $lockedPayment->save();
 
+                        $deadlineResumed = false;
+
                         if (! $settlement->hasPendingManualProof($lockedInvoice)) {
                             $settlement->resumeDeadlineAfterRejection($lockedInvoice);
-
-                            return true;
+                            $deadlineResumed = true;
                         }
 
-                        return false;
+                        return [
+                            'proof' => $lockedProof,
+                            'deadline_resumed' => $deadlineResumed,
+                        ];
                     });
                 } catch (ValidationException $exception) {
                     Notification::make()
@@ -308,7 +320,12 @@ class VerificationActions
                     return;
                 }
 
-                $title = $deadlineResumed
+                app(NotificationTemplateService::class)->sendManualProofEmail(
+                    NotificationTemplateService::MANUAL_PROOF_REJECTED_EMAIL,
+                    $result['proof'],
+                );
+
+                $title = $result['deadline_resumed']
                     ? 'Bukti ditolak dan batas bayar aktif kembali'
                     : 'Bukti ditolak; masih ada bukti lain yang menunggu verifikasi';
 
