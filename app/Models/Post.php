@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -51,6 +52,22 @@ class Post extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    public function scopePublished(Builder $query): void
+    {
+        $now = now();
+
+        $query
+            ->where('status', 'published')
+            ->where(function (Builder $subQuery) use ($now): void {
+                $subQuery
+                    ->whereNull('published_at')
+                    ->orWhere('published_at', '<=', $now);
+            });
     }
 
     public static function resolveUniqueSlug(?string $slug, string $fallbackTitle, ?int $ignoreId = null): string

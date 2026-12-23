@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -35,5 +36,21 @@ class FaqTestimonial extends Model
             'sort_order' => 'integer',
             'is_published' => 'boolean',
         ];
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('is_published', true);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    public function scopeOfType(Builder $query, string $type): void
+    {
+        $query->where('type', $type);
     }
 }
