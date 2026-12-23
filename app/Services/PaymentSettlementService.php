@@ -21,6 +21,7 @@ class PaymentSettlementService
 {
     public function __construct(
         private readonly XenditService $xenditService,
+        private readonly NotificationTemplateService $notificationTemplateService,
     ) {}
 
     /**
@@ -30,7 +31,8 @@ class PaymentSettlementService
      */
     public function markPaid(Invoice $invoice, Payment $payment, ?array $providerPayload = null): bool
     {
-        return DB::transaction(function () use ($invoice, $payment, $providerPayload): bool {
+        /** @var Invoice|null $settledInvoice */
+        $settledInvoice = DB::transaction(function () use ($invoice, $payment, $providerPayload): ?Invoice {
             /** @var Invoice $lockedInvoice */
             $lockedInvoice = Invoice::query()
                 ->lockForUpdate()
@@ -46,11 +48,7 @@ class PaymentSettlementService
             }
 
             if ($lockedInvoice->status === InvoiceStatus::Paid) {
-                return false;
-            }
-
-            if ($lockedPayment->invoice_id !== $lockedInvoice->id) {
-                throw new InvalidArgumentException('Data pembayaran tidak cocok dengan tagihan yang dituju.');
+                return null;
             }
 
             $now = now();
@@ -75,7 +73,7 @@ class PaymentSettlementService
                     'amount' => (float) $lockedPayment->amount,
                 ]);
 
-                return false;
+                return null;
             }
 
             $lockedInvoice->status = InvoiceStatus::Paid;
@@ -114,8 +112,19 @@ class PaymentSettlementService
                 );
             }
 
-            return true;
+            return $lockedInvoice;
         });
+
+        if (! $settledInvoice instanceof Invoice) {
+            return false;
+        }
+
+        $this->notificationTemplateService->sendInvoiceEmail(
+            NotificationTemplateService::INVOICE_PAID_EMAIL,
+            $settledInvoice,
+        );
+
+        return true;
     }
 
     /**
@@ -135,7 +144,8 @@ class PaymentSettlementService
             /** @var list<Payment> $pendingXenditPayments */
             $pendingXenditPayments = [];
 
-            $expired = DB::transaction(function () use ($invoiceId, &$pendingXenditPayments): bool {
+            /** @var Invoice|null $expiredInvoice */
+            $expiredInvoice = DB::transaction(function () use ($invoiceId, &$pendingXenditPayments): ?Invoice {
                 $lockedInvoice = Invoice::query()
                     ->lockForUpdate()
                     ->find($invoiceId);
@@ -146,7 +156,7 @@ class PaymentSettlementService
                     || $lockedInvoice->deadline_paused_at !== null
                     || $lockedInvoice->payment_deadline_at->isFuture()
                 ) {
-                    return false;
+                    return null;
                 }
 
                 $now = now();
@@ -204,10 +214,10 @@ class PaymentSettlementService
                     $student->save();
                 }
 
-                return true;
+                return $lockedInvoice;
             });
 
-            if (! $expired) {
+            if (! $expiredInvoice instanceof Invoice) {
                 continue;
             }
 
@@ -216,6 +226,11 @@ class PaymentSettlementService
             foreach ($pendingXenditPayments as $xenditPayment) {
                 $this->xenditService->expireRemoteInvoice($xenditPayment);
             }
+
+            $this->notificationTemplateService->sendInvoiceEmail(
+                NotificationTemplateService::INVOICE_EXPIRED_EMAIL,
+                $expiredInvoice,
+            );
         }
 
         return $expiredCount;

@@ -27,6 +27,7 @@ class BookingService
 
     public function __construct(
         private readonly DistanceService $distanceService,
+        private readonly NotificationTemplateService $notificationTemplateService,
     ) {}
 
     /**
@@ -42,7 +43,7 @@ class BookingService
         $validated = $this->validateBaseInput($input);
         $normalizedPhoneWa = self::normalizeIndonesianPhone((string) $validated['phone_wa']);
 
-        return DB::transaction(function () use ($user, $validated, $normalizedPhoneWa): Invoice {
+        $invoice = DB::transaction(function () use ($user, $validated, $normalizedPhoneWa): Invoice {
             /** @var User $lockedUser */
             $lockedUser = User::query()
                 ->lockForUpdate()
@@ -174,8 +175,15 @@ class BookingService
                 'payment_deadline_at' => now()->addHours($deadlineHours),
             ]);
 
-            return $invoice->load(['order.sessions', 'order.package', 'order.branch', 'order.branchClass', 'order.mentor', 'order.affiliate']);
+            return $invoice->load(['order.sessions', 'order.package', 'order.branch', 'order.branchClass', 'order.mentor', 'order.affiliate', 'student']);
         });
+
+        $this->notificationTemplateService->sendInvoiceEmail(
+            NotificationTemplateService::INVOICE_CREATED_EMAIL,
+            $invoice,
+        );
+
+        return $invoice;
     }
 
     /**

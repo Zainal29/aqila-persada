@@ -51,7 +51,7 @@ class OrderInfolist
                         TextEntry::make('branch.name')
                             ->label('Cabang')
                             ->placeholder('-'),
-                        TextEntry::make('branchClass.name')
+                        TextEntry::make('branchClass.title')
                             ->label('Kelas Cabang')
                             ->placeholder('-'),
                         TextEntry::make('mentor.user.name')

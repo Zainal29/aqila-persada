@@ -2,12 +2,32 @@
 
 namespace App\Services;
 
+use App\Enums\InvoiceStatus;
 use App\Mail\TemplateNotificationMail;
+use App\Models\Invoice;
 use App\Models\NotificationTemplate;
+use App\Models\Order;
+use App\Models\Package;
+use App\Models\User;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class NotificationTemplateService
 {
+    public const INVOICE_CREATED_EMAIL = 'invoice_created_email';
+
+    public const INVOICE_CREATED_WA = 'invoice_created_wa';
+
+    public const INVOICE_PAID_EMAIL = 'invoice_paid_email';
+
+    public const INVOICE_PAID_WA = 'invoice_paid_wa';
+
+    public const INVOICE_EXPIRED_EMAIL = 'invoice_expired_email';
+
+    public const INVOICE_EXPIRED_WA = 'invoice_expired_wa';
+
     /**
      * @param  array<string, scalar|\Stringable|null>  $variables
      * @return array{code: string, channel: string, subject: string|null, body: string}|null
@@ -60,6 +80,29 @@ class NotificationTemplateService
         return 'https://wa.me/'.$normalizedPhone.'?text='.rawurlencode($rendered['body']);
     }
 
+    public function buildInvoiceWhatsAppUrl(string $code, Invoice $invoice): ?string
+    {
+        $invoice->loadMissing(['student', 'order.package']);
+        $student = $invoice->student;
+
+        if (! $student instanceof User || $student->phone_wa === null || trim($student->phone_wa) === '') {
+            return null;
+        }
+
+        return $this->buildWhatsAppUrl($student->phone_wa, $code, $this->invoiceVariables($invoice));
+    }
+
+    public function buildInvoiceWhatsAppUrlForStatus(Invoice $invoice): ?string
+    {
+        $code = match ($invoice->status) {
+            InvoiceStatus::Paid => self::INVOICE_PAID_WA,
+            InvoiceStatus::Expired => self::INVOICE_EXPIRED_WA,
+            InvoiceStatus::Pending, InvoiceStatus::WaitingVerification => self::INVOICE_CREATED_WA,
+        };
+
+        return $this->buildInvoiceWhatsAppUrl($code, $invoice);
+    }
+
     /**
      * @param  array<string, scalar|\Stringable|null>  $variables
      */
@@ -90,6 +133,58 @@ class NotificationTemplateService
         return true;
     }
 
+    public function sendInvoiceEmail(string $code, Invoice $invoice): bool
+    {
+        $invoice->loadMissing(['student', 'order.package']);
+        $student = $invoice->student;
+
+        if (! $student instanceof User || trim($student->email) === '') {
+            return false;
+        }
+
+        try {
+            return $this->sendEmail($code, $student->email, $this->invoiceVariables($invoice));
+        } catch (Throwable $exception) {
+            Log::warning('Gagal mengirim email notifikasi tagihan.', [
+                'template_code' => $code,
+                'invoice_id' => $invoice->id,
+                'invoice_number' => $invoice->invoice_number,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return false;
+        }
+    }
+
+    /**
+     * @return array{
+     *     nama: string,
+     *     invoice_number: string,
+     *     order_code: string,
+     *     package_name: string,
+     *     nominal: string,
+     *     deadline: string,
+     *     payment_url: string,
+     * }
+     */
+    public function invoiceVariables(Invoice $invoice): array
+    {
+        $invoice->loadMissing(['student', 'order.package']);
+        $student = $invoice->student;
+        $order = $invoice->order;
+        $package = $order instanceof Order ? $order->package : null;
+
+        return [
+            'nama' => $student instanceof User ? $student->name : '-',
+            'invoice_number' => $invoice->invoice_number,
+            'order_code' => $order instanceof Order ? $order->order_code : '-',
+            'package_name' => $package instanceof Package ? $package->name : '-',
+            'nominal' => 'Rp '.number_format((float) $invoice->amount, 2, ',', '.'),
+            'deadline' => $invoice->payment_deadline_at->copy()->setTimezone('Asia/Jakarta')->format('d M Y, H:i').' WIB',
+            'payment_url' => route('payment.show', $invoice),
+        ];
+    }
+
     /**
      * @param  array<string, scalar|\Stringable|null>  $variables
      */
@@ -118,22 +213,10 @@ class NotificationTemplateService
 
     private function normalizeIndonesianPhone(string $phone): ?string
     {
-        $digits = (string) preg_replace('/\D+/', '', $phone);
-
-        if ($digits === '') {
+        try {
+            return BookingService::normalizeIndonesianPhone($phone);
+        } catch (ValidationException) {
             return null;
         }
-
-        if (str_starts_with($digits, '0')) {
-            $digits = '62'.substr($digits, 1);
-        } elseif (str_starts_with($digits, '8')) {
-            $digits = '62'.$digits;
-        }
-
-        if (preg_match('/^628\d{7,13}$/', $digits) !== 1) {
-            return null;
-        }
-
-        return $digits;
     }
 }

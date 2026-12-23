@@ -24,7 +24,8 @@ class NotificationTemplateForm
                             ->required()
                             ->maxLength(80)
                             ->unique(ignoreRecord: true)
-                            ->placeholder('Contoh: invoice_paid_wa'),
+                            ->placeholder('Contoh: invoice_paid_wa')
+                            ->helperText('Kode otomatis tagihan: invoice_created_email, invoice_created_wa, invoice_paid_email, invoice_paid_wa, invoice_expired_email, invoice_expired_wa.'),
                         Select::make('channel')
                             ->label('Kanal')
                             ->options([
@@ -45,6 +46,7 @@ class NotificationTemplateForm
                             ->label('Isi Pesan')
                             ->required()
                             ->rows(8)
+                            ->helperText('Variabel tagihan: {nama}, {invoice_number}, {order_code}, {package_name}, {nominal}, {deadline}, {payment_url}.')
                             ->columnSpanFull(),
                         Toggle::make('is_active')
                             ->label('Aktif')
