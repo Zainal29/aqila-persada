@@ -1,2 +1,14 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /siswa
+Disallow: /mentor
+Disallow: /tagihan
+Disallow: /dashboard
+Disallow: /afiliator
+Disallow: /pencairan
+Disallow: /sesi
+Disallow: /webhooks
+Disallow: /auth
+Disallow: /rapor/verifikasi
+
+Sitemap: http://localhost:8000/sitemap.xml

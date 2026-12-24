@@ -57,7 +57,7 @@ it('runs DatabaseSeeder idempotently and seeds roles and foundation settings', f
     $this->seed(DatabaseSeeder::class);
 
     expect(Role::query()->count())->toBe(6)
-        ->and(DB::table('settings')->count())->toBe(10)
+        ->and(DB::table('settings')->count())->toBe(14)
         ->and(User::query()->where('email', 'test@example.com')->count())->toBe(1);
 });
 

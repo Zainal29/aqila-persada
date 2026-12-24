@@ -33,83 +33,120 @@ new #[Title('Cabang & Jadwal')] #[Layout('layouts::public')] class extends Compo
 
 <div class="space-y-8">
     @push('meta')
-        <meta name="description" content="Daftar cabang resmi Aqila Persada beserta jadwal kelas reguler yang sudah disetujui dan sisa kursi tersedia.">
+        @php
+            $branchesMetaDescription = 'Daftar cabang resmi Bimbel Aqila Persada beserta jadwal kelas reguler yang sudah disetujui dan sisa kursi tersedia.';
+            $branchesCanonicalUrl = route('branches.index');
+            $branchesBreadcrumb = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('home')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Cabang & Jadwal Kelas', 'item' => $branchesCanonicalUrl],
+                ],
+            ];
+            $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+        @endphp
+        <meta name="description" content="{{ $branchesMetaDescription }}">
+        <link rel="canonical" href="{{ $branchesCanonicalUrl }}">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Cabang &amp; Jadwal Kelas - Bimbel Aqila Persada">
+        <meta property="og:description" content="{{ $branchesMetaDescription }}">
+        <meta property="og:url" content="{{ $branchesCanonicalUrl }}">
+        <script type="application/ld+json">{!! json_encode($branchesBreadcrumb, $jsonFlags) !!}</script>
     @endpush
 
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div class="space-y-2">
-            <h1 class="text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">Cabang &amp; Jadwal Kelas</h1>
-            <p class="text-sm text-zinc-600 sm:text-base dark:text-zinc-400">Hanya menampilkan cabang dan jadwal kelas reguler yang telah disetujui pusat.</p>
+    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
+        <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
+        <div class="relative flex flex-wrap items-end justify-between gap-6">
+            <div class="max-w-2xl space-y-3">
+                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+                    Lokasi Resmi
+                </span>
+                <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Cabang &amp; Jadwal Kelas</h1>
+                <p class="text-sm leading-relaxed text-white/90 sm:text-base">Hanya menampilkan cabang dan jadwal kelas reguler yang telah disetujui pusat.</p>
+            </div>
+            <a href="{{ route('booking.create') }}" class="inline-flex items-center justify-center gap-1.5 rounded-full bg-persada-green px-5 py-2.5 text-sm font-bold text-ink-slate shadow-sm transition hover:bg-light-mint" wire:navigate>
+                Pesan Kelas
+                <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
+                </svg>
+            </a>
         </div>
-        <a href="{{ route('booking.create') }}" class="inline-flex items-center justify-center rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-amber-400" wire:navigate>
-            Pesan Kelas
-        </a>
-    </div>
+    </section>
 
     @if ($this->branches->isEmpty())
-        <div class="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
+        <div class="rounded-2xl border border-dashed border-muted-border bg-white p-10 text-center text-sm text-ink-slate/70">
             Belum ada cabang aktif yang tersedia saat ini.
         </div>
     @else
         <div class="grid gap-6 lg:grid-cols-2">
             @foreach ($this->branches as $branch)
-                <article class="flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-                    <div class="space-y-4">
-                        <div class="space-y-2">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">{{ $branch->name }}</h2>
-                                @if ($branch->is_central)
-                                    <span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
-                                        Cabang Pusat
-                                    </span>
-                                @endif
-                                @if ($branch->purple_verified_at !== null)
-                                    <span class="rounded-full bg-purple-500/15 px-2.5 py-0.5 text-xs font-medium text-purple-700 dark:text-purple-300">
-                                        Terverifikasi Ungu
-                                    </span>
+                @php
+                    $barClass = $branch->purple_verified_at !== null
+                        ? 'bg-gradient-to-r from-aqila-purple to-persada-green'
+                        : ($branch->is_central ? 'bg-deep-violet' : 'bg-aqila-purple/70');
+                @endphp
+                <article wire:key="branch-{{ $branch->id }}" class="flex flex-col justify-between overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-aqila-purple/45 hover:shadow-md">
+                    <div class="h-1.5 w-full {{ $barClass }}"></div>
+
+                    <div class="flex flex-1 flex-col justify-between p-6">
+                        <div class="space-y-4">
+                            <div class="space-y-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 class="text-xl font-extrabold text-ink-slate">{{ $branch->name }}</h2>
+                                    @if ($branch->is_central)
+                                        <span class="rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-bold text-deep-violet">
+                                            Cabang Pusat
+                                        </span>
+                                    @endif
+                                    @if ($branch->purple_verified_at !== null)
+                                        <span class="rounded-full bg-deep-violet px-2.5 py-0.5 text-xs font-bold text-light-mint">
+                                            Terverifikasi Ungu
+                                        </span>
+                                    @endif
+                                </div>
+                                <p class="text-sm leading-relaxed text-ink-slate/80">{{ $branch->address }}</p>
+                                <p class="text-xs font-medium text-ink-slate/65">
+                                    Kapasitas ruangan: {{ $branch->capacity }} siswa
+                                    @if (filled($branch->schedule_note))
+                                        &middot; {{ $branch->schedule_note }}
+                                    @endif
+                                </p>
+                            </div>
+
+                            <div class="space-y-2.5 border-t border-muted-border pt-4">
+                                <p class="text-xs font-bold uppercase tracking-wider text-deep-violet">Jadwal Kelas Aktif</p>
+                                @if ($branch->classes->isEmpty())
+                                    <p class="text-sm text-ink-slate/65">Belum ada kelas reguler yang dibuka pada cabang ini.</p>
+                                @else
+                                    <ul class="space-y-2">
+                                        @foreach ($branch->classes as $branchClass)
+                                            @php($remainingSeats = max(0, $branchClass->seat_capacity - $branchClass->seats_taken))
+                                            <li wire:key="branch-class-{{ $branchClass->id }}" class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-muted-border/80 bg-lavender-gray px-3.5 py-2.5 text-sm">
+                                                <div>
+                                                    <p class="font-bold text-ink-slate">{{ $branchClass->title }}</p>
+                                                    <p class="text-xs text-ink-slate/65">
+                                                        {{ $branchClass->day_schedule }}
+                                                        @if ($branchClass->package !== null)
+                                                            &middot; {{ $branchClass->package->name }} ({{ $branchClass->package->grade_level }})
+                                                        @endif
+                                                    </p>
+                                                </div>
+                                                <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ $remainingSeats > 0 ? 'bg-light-mint text-[#2f6e1f]' : 'border border-rose-200 bg-rose-50 text-rose-700' }}">
+                                                    {{ $remainingSeats > 0 ? 'Sisa '.$remainingSeats.' kursi' : 'Penuh' }}
+                                                </span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
                                 @endif
                             </div>
-                            <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $branch->address }}</p>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                Kapasitas ruangan: {{ $branch->capacity }} siswa
-                                @if (filled($branch->schedule_note))
-                                    &middot; {{ $branch->schedule_note }}
-                                @endif
-                            </p>
                         </div>
 
-                        <div class="space-y-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
-                            <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Jadwal Kelas Aktif</p>
-                            @if ($branch->classes->isEmpty())
-                                <p class="text-sm text-zinc-500 dark:text-zinc-400">Belum ada kelas reguler yang dibuka pada cabang ini.</p>
-                            @else
-                                <ul class="space-y-2">
-                                    @foreach ($branch->classes as $branchClass)
-                                        @php($remainingSeats = max(0, $branchClass->seat_capacity - $branchClass->seats_taken))
-                                        <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-950/60">
-                                            <div>
-                                                <p class="font-medium text-zinc-900 dark:text-zinc-100">{{ $branchClass->title }}</p>
-                                                <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                                    {{ $branchClass->day_schedule }}
-                                                    @if ($branchClass->package !== null)
-                                                        &middot; {{ $branchClass->package->name }} ({{ $branchClass->package->grade_level }})
-                                                    @endif
-                                                </p>
-                                            </div>
-                                            <span class="rounded-md px-2 py-0.5 text-xs font-medium {{ $remainingSeats > 0 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300' }}">
-                                                {{ $remainingSeats > 0 ? 'Sisa '.$remainingSeats.' kursi' : 'Penuh' }}
-                                            </span>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @endif
+                        <div class="mt-5 border-t border-muted-border pt-4">
+                            <a href="{{ route('booking.create') }}" class="inline-flex items-center text-sm font-bold text-deep-violet transition hover:text-aqila-purple" wire:navigate>
+                                Daftar di cabang ini &rarr;
+                            </a>
                         </div>
-                    </div>
-
-                    <div class="mt-5 border-t border-zinc-100 pt-4 dark:border-zinc-800">
-                        <a href="{{ route('booking.create') }}" class="text-sm font-semibold text-amber-600 hover:text-amber-500 dark:text-amber-400" wire:navigate>
-                            Daftar di cabang ini &rarr;
-                        </a>
                     </div>
                 </article>
             @endforeach

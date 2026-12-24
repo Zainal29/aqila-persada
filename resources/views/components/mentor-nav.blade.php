@@ -9,16 +9,18 @@
     ];
 @endphp
 
-<nav aria-label="{{ __('Menu Portal Mentor') }}" class="flex flex-wrap gap-2 border-b border-zinc-200 pb-3 dark:border-zinc-800">
+<nav aria-label="{{ __('Menu Portal Mentor') }}" class="flex flex-wrap gap-2 rounded-2xl border border-muted-border bg-white p-2 shadow-xs">
     @foreach ($links as $link)
-        @php($active = request()->routeIs($link['route']))
+        @php
+            $active = request()->routeIs($link['route']);
+        @endphp
         <a
             href="{{ route($link['route']) }}"
             wire:navigate
             @class([
-                'inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-medium transition',
-                'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900' => $active,
-                'border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-white' => ! $active,
+                'inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-bold transition',
+                'bg-deep-violet text-white shadow-xs shadow-deep-violet/20' => $active,
+                'border border-transparent text-ink-slate/80 hover:border-aqila-purple/25 hover:bg-soft-lavender/60 hover:text-deep-violet' => ! $active,
             ])
             @if ($active) aria-current="page" @endif
         >

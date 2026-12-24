@@ -37,22 +37,48 @@ new #[Title('Halaman Informasi')] #[Layout('layouts::public')] class extends Com
     @section('title', $this->sitePage->title)
 
     @push('meta')
-        @php($metaDescription = $this->sitePage->meta_json['description'] ?? null)
-        @if (is_string($metaDescription) && trim($metaDescription) !== '')
-            <meta name="description" content="{{ $metaDescription }}">
+        @php
+            $rawMetaDescription = $this->sitePage->meta_json['description'] ?? null;
+            $pageMetaDescription = is_string($rawMetaDescription) && trim($rawMetaDescription) !== ''
+                ? trim($rawMetaDescription)
+                : \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $this->sitePage->content), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? ''), 155);
+            $pageCanonicalUrl = route('page.show', $this->sitePage->slug);
+            $pageOgTitle = $this->sitePage->title.' - Bimbel Aqila Persada';
+            $pageBreadcrumb = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('home')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => $this->sitePage->title, 'item' => $pageCanonicalUrl],
+                ],
+            ];
+            $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+        @endphp
+        @if ($pageMetaDescription !== '')
+            <meta name="description" content="{{ $pageMetaDescription }}">
+            <meta property="og:description" content="{{ $pageMetaDescription }}">
         @endif
+        <link rel="canonical" href="{{ $pageCanonicalUrl }}">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ $pageOgTitle }}">
+        <meta property="og:url" content="{{ $pageCanonicalUrl }}">
+        <script type="application/ld+json">{!! json_encode($pageBreadcrumb, $jsonFlags) !!}</script>
     @endpush
 
-    <header class="space-y-2">
-        <a href="{{ route('home') }}" class="inline-flex text-sm font-medium text-amber-600 hover:text-amber-500 dark:text-amber-400" wire:navigate>
-            &larr; Kembali ke Beranda
-        </a>
-        <h1 class="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">
+    <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 rounded-full border border-muted-border bg-white px-4 py-1.5 text-sm font-bold text-deep-violet shadow-xs transition hover:border-aqila-purple/40 hover:bg-soft-lavender/40" wire:navigate>
+        &larr; Kembali ke Beranda
+    </a>
+
+    <header class="rounded-2xl border border-muted-border bg-white p-6 shadow-xs sm:p-8">
+        <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-xs font-bold uppercase tracking-wider text-deep-violet">
+            Informasi Resmi
+        </span>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-ink-slate sm:text-4xl">
             {{ $this->sitePage->title }}
         </h1>
     </header>
 
-    <div class="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 text-zinc-800 sm:p-8 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 [&_a]:text-amber-600 [&_a]:underline dark:[&_a]:text-amber-400 [&_blockquote]:border-l-4 [&_blockquote]:border-zinc-300 [&_blockquote]:pl-4 [&_blockquote]:italic dark:[&_blockquote]:border-zinc-700 [&_code]:rounded [&_code]:bg-zinc-100 [&_code]:px-1.5 [&_code]:py-0.5 dark:[&_code]:bg-zinc-800 [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-5 [&_h3]:text-lg [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-6 [&_p]:leading-7 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-zinc-100 [&_pre]:p-4 dark:[&_pre]:bg-zinc-950 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6">
+    <div class="space-y-4 rounded-2xl border border-muted-border bg-white p-6 text-ink-slate/90 shadow-xs sm:p-10 [&_a]:font-semibold [&_a]:text-deep-violet [&_a]:underline [&_a:hover]:text-aqila-purple [&_blockquote]:rounded-r-xl [&_blockquote]:border-l-4 [&_blockquote]:border-aqila-purple/50 [&_blockquote]:bg-soft-lavender/35 [&_blockquote]:px-4 [&_blockquote]:py-2 [&_blockquote]:italic [&_code]:rounded [&_code]:bg-soft-lavender/60 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-deep-violet [&_h2]:mt-7 [&_h2]:text-xl [&_h2]:font-extrabold [&_h2]:text-ink-slate [&_h3]:mt-5 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-ink-slate [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6 [&_p]:leading-7 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink-slate [&_pre]:p-4 [&_pre]:text-white [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6">
         {!! \App\Support\SafeHtmlRenderer::render($this->sitePage->content) !!}
     </div>
 </article>

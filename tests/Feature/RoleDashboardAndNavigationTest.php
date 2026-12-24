@@ -117,5 +117,5 @@ it('renders dynamic page titles on blog and static pages without leaking to subs
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('<title>Beranda - '.e($appName).'</title>', false);
+        ->assertSee('<title>Bimbel Aqila Persada Semarang | Les Privat &amp; Reguler</title>', false);
 });

@@ -53,20 +53,45 @@ new #[Title('Blog & Artikel')] #[Layout('layouts::public')] class extends Compon
 
 <div class="space-y-8">
     @push('meta')
-        <meta name="description" content="Kumpulan artikel pendidikan, tips belajar, dan informasi program terbaru dari Aqila Persada.">
+        @php
+            $blogMetaDescription = 'Kumpulan artikel pendidikan, tips belajar, dan informasi program terbaru dari Bimbel Aqila Persada di Semarang.';
+            $blogCanonicalUrl = route('blog.index');
+            $blogBreadcrumb = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('home')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Blog & Artikel', 'item' => $blogCanonicalUrl],
+                ],
+            ];
+            $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+        @endphp
+        <meta name="description" content="{{ $blogMetaDescription }}">
+        <link rel="canonical" href="{{ $blogCanonicalUrl }}">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Blog &amp; Artikel - Bimbel Aqila Persada">
+        <meta property="og:description" content="{{ $blogMetaDescription }}">
+        <meta property="og:url" content="{{ $blogCanonicalUrl }}">
+        <script type="application/ld+json">{!! json_encode($blogBreadcrumb, $jsonFlags) !!}</script>
     @endpush
 
-    <div class="space-y-2">
-        <h1 class="text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">Blog &amp; Artikel</h1>
-        <p class="text-sm text-zinc-600 sm:text-base dark:text-zinc-400">Tips belajar, panduan orang tua, dan kabar terbaru seputar Aqila Persada.</p>
-    </div>
+    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
+        <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
+        <div class="relative max-w-2xl space-y-3">
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+                Pustaka Edukasi
+            </span>
+            <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Blog &amp; Artikel</h1>
+            <p class="text-sm leading-relaxed text-white/90 sm:text-base">Tips belajar, panduan orang tua, dan kabar terbaru seputar Aqila Persada.</p>
+        </div>
+    </section>
 
     @if ($this->categories !== [])
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter kategori artikel">
             <button
                 type="button"
                 wire:click="selectCategory('')"
-                class="rounded-full border px-4 py-1.5 text-sm font-medium transition {{ $category === '' ? 'border-amber-500 bg-amber-500 text-zinc-950' : 'border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800' }}"
+                class="rounded-full border px-4 py-1.5 text-sm font-bold transition {{ $category === '' ? 'border-deep-violet bg-deep-violet text-white shadow-xs' : 'border-muted-border bg-white text-ink-slate/80 hover:border-aqila-purple/40 hover:text-deep-violet' }}"
             >
                 Semua
             </button>
@@ -74,7 +99,7 @@ new #[Title('Blog & Artikel')] #[Layout('layouts::public')] class extends Compon
                 <button
                     type="button"
                     wire:click="selectCategory(@js($itemCategory))"
-                    class="rounded-full border px-4 py-1.5 text-sm font-medium transition {{ $category === $itemCategory ? 'border-amber-500 bg-amber-500 text-zinc-950' : 'border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800' }}"
+                    class="rounded-full border px-4 py-1.5 text-sm font-bold transition {{ $category === $itemCategory ? 'border-deep-violet bg-deep-violet text-white shadow-xs' : 'border-muted-border bg-white text-ink-slate/80 hover:border-aqila-purple/40 hover:text-deep-violet' }}"
                 >
                     {{ $itemCategory }}
                 </button>
@@ -83,37 +108,45 @@ new #[Title('Blog & Artikel')] #[Layout('layouts::public')] class extends Compon
     @endif
 
     @if ($this->posts->isEmpty())
-        <div class="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
+        <div class="rounded-2xl border border-dashed border-muted-border bg-white p-10 text-center text-sm text-ink-slate/70">
             Belum ada artikel yang ditayangkan pada kategori ini.
         </div>
     @else
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             @foreach ($this->posts as $post)
-                <article class="flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-                    @php($thumbUrl = app(\App\Services\PublicContentService::class)->resolvePublicImageUrl($post->thumbnail_path))
+                @php($thumbUrl = app(\App\Services\PublicContentService::class)->resolvePublicImageUrl($post->thumbnail_path))
+                <article wire:key="post-{{ $post->id }}" class="flex flex-col overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-aqila-purple/45 hover:shadow-md">
                     @if ($thumbUrl !== null)
                         <img src="{{ $thumbUrl }}" alt="{{ $post->title }}" class="aspect-video w-full object-cover" loading="lazy" />
+                    @else
+                        <div class="hero-showcase-gradient flex aspect-video w-full items-end p-5 text-white">
+                            <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-sm">
+                                {{ filled($post->category) ? $post->category : 'Artikel Edukasi' }}
+                            </span>
+                        </div>
                     @endif
+
                     <div class="flex flex-1 flex-col justify-between p-5">
-                        <div class="space-y-2">
-                            <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                        <div class="space-y-2.5">
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-ink-slate/65">
                                 @if (filled($post->category))
-                                    <span class="rounded bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">{{ $post->category }}</span>
+                                    <span class="rounded-full bg-soft-lavender px-2.5 py-0.5 font-bold text-deep-violet">{{ $post->category }}</span>
                                 @endif
                                 @if ($post->published_at !== null)
                                     <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('d M Y') }}</time>
                                 @endif
                             </div>
-                            <h2 class="text-lg font-semibold leading-snug text-zinc-900 dark:text-white">
-                                <a href="{{ route('blog.show', $post->slug) }}" class="hover:text-amber-600 dark:hover:text-amber-400" wire:navigate>
+                            <h2 class="text-lg font-extrabold leading-snug text-ink-slate">
+                                <a href="{{ route('blog.show', $post->slug) }}" class="transition hover:text-deep-violet" wire:navigate>
                                     {{ $post->title }}
                                 </a>
                             </h2>
                             @if (filled($post->excerpt))
-                                <p class="line-clamp-3 text-sm text-zinc-600 dark:text-zinc-400">{{ $post->excerpt }}</p>
+                                <p class="line-clamp-3 text-sm leading-relaxed text-ink-slate/75">{{ $post->excerpt }}</p>
                             @endif
                         </div>
-                        <a href="{{ route('blog.show', $post->slug) }}" class="mt-4 inline-flex text-sm font-semibold text-amber-600 hover:text-amber-500 dark:text-amber-400" wire:navigate>
+
+                        <a href="{{ route('blog.show', $post->slug) }}" class="mt-4 inline-flex items-center text-sm font-bold text-deep-violet transition hover:text-aqila-purple" wire:navigate>
                             Baca artikel &rarr;
                         </a>
                     </div>

@@ -97,126 +97,192 @@ new #[Title('Dashboard Siswa')] #[Layout('layouts::public')] class extends Compo
 ?>
 
 <div class="space-y-6">
-    <div class="space-y-1">
-        <flux:heading size="xl">{{ __('Dashboard Siswa') }}</flux:heading>
-        <flux:text class="text-zinc-600 dark:text-zinc-400">
-            {{ __('Ringkasan jadwal belajar, sisa kuota sesi, tagihan, materi, rapor QR, keluhan, dan afiliasi Anda.') }}
-        </flux:text>
-    </div>
+    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-7 text-white shadow-lg shadow-deep-violet/15 sm:px-8 sm:py-8">
+        <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-16 size-48 rounded-full bg-light-mint/15 blur-3xl"></div>
+
+        <div class="relative flex flex-wrap items-center justify-between gap-5">
+            <div class="max-w-2xl space-y-2">
+                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+                    Portal Siswa
+                </span>
+                <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                    {{ __('Dashboard Siswa') }}
+                </h1>
+                <p class="text-sm leading-relaxed text-white/90">
+                    {{ __('Ringkasan jadwal belajar, sisa kuota sesi, tagihan, materi, rapor QR, keluhan, dan afiliasi Anda.') }}
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+                <a
+                    href="{{ route('booking.create') }}"
+                    wire:navigate
+                    class="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-4 py-2 text-sm font-bold text-deep-violet shadow-sm transition hover:bg-light-mint hover:text-[#2f6e1f]"
+                >
+                    {{ __('Pesan Kelas') }}
+                </a>
+                <a
+                    href="{{ route('student.invoices') }}"
+                    wire:navigate
+                    class="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/30 bg-white/15 px-4 py-2 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25"
+                >
+                    {{ __('Tagihan Saya') }}
+                </a>
+            </div>
+        </div>
+    </section>
 
     <x-student-nav />
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-            <div class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Sisa Kuota Sesi Aktif') }}</div>
-            <div class="mt-2 text-3xl font-semibold tabular-nums">{{ $this->remainingSessions }}</div>
-        </div>
-
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-            <div class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Tagihan Terbuka') }}</div>
-            <div class="mt-2 text-3xl font-semibold tabular-nums">{{ $this->openInvoices->count() }}</div>
-            <a href="{{ route('student.invoices') }}" wire:navigate class="mt-2 inline-block text-xs font-medium text-amber-700 hover:underline dark:text-amber-400">
-                {{ __('Lihat semua tagihan') }}
+        <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs transition hover:border-aqila-purple/35">
+            <span class="inline-flex items-center rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-deep-violet">
+                {{ __('Sisa Kuota Sesi Aktif') }}
+            </span>
+            <div class="mt-3 text-3xl font-extrabold tabular-nums text-ink-slate">{{ $this->remainingSessions }}</div>
+            <a href="{{ route('student.sessions') }}" wire:navigate class="mt-3 inline-flex text-xs font-bold text-deep-violet transition hover:text-aqila-purple">
+                {{ __('Kelola jadwal') }} &rarr;
             </a>
         </div>
 
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-            <div class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Akses Materi & Rapor QR') }}</div>
-            <div class="mt-2">
+        <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs transition hover:border-aqila-purple/35">
+            <span class="inline-flex items-center rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-deep-violet">
+                {{ __('Tagihan Terbuka') }}
+            </span>
+            <div class="mt-3 text-3xl font-extrabold tabular-nums text-ink-slate">{{ $this->openInvoices->count() }}</div>
+            <a href="{{ route('student.invoices') }}" wire:navigate class="mt-3 inline-flex text-xs font-bold text-deep-violet transition hover:text-aqila-purple">
+                {{ __('Lihat semua tagihan') }} &rarr;
+            </a>
+        </div>
+
+        <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs transition hover:border-aqila-purple/35">
+            <span class="inline-flex items-center rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-deep-violet">
+                {{ __('Akses Materi & Rapor QR') }}
+            </span>
+            <div class="mt-3">
                 @if ($this->hasPaidOrder)
-                    <flux:badge color="green">{{ __('Terbuka') }}</flux:badge>
+                    <span class="inline-flex items-center rounded-full border border-persada-green/35 bg-light-mint px-3 py-1 text-xs font-bold text-[#2f6e1f]">
+                        {{ __('Terbuka') }}
+                    </span>
                 @else
-                    <flux:badge color="zinc">{{ __('Terkunci') }}</flux:badge>
+                    <span class="inline-flex items-center rounded-full border border-muted-border bg-lavender-gray px-3 py-1 text-xs font-bold text-ink-slate/75">
+                        {{ __('Terkunci') }}
+                    </span>
                 @endif
             </div>
-            <a href="{{ route('student.materials') }}" wire:navigate class="mt-2 inline-block text-xs font-medium text-amber-700 hover:underline dark:text-amber-400">
-                {{ __('Buka materi & rapor') }}
+            <a href="{{ route('student.materials') }}" wire:navigate class="mt-3 inline-flex text-xs font-bold text-deep-violet transition hover:text-aqila-purple">
+                {{ __('Buka materi & rapor') }} &rarr;
             </a>
         </div>
 
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-            <div class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Status Afiliator') }}</div>
-            <div class="mt-2">
-                @php($aff = $this->affiliate)
+        <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs transition hover:border-aqila-purple/35">
+            <span class="inline-flex items-center rounded-full bg-light-mint px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[#2f6e1f]">
+                {{ __('Status Afiliator') }}
+            </span>
+            <div class="mt-3">
+                @php
+                    $aff = $this->affiliate;
+                @endphp
                 @if ($aff === null)
-                    <flux:badge color="zinc">{{ __('Belum Daftar') }}</flux:badge>
+                    <span class="inline-flex items-center rounded-full border border-muted-border bg-lavender-gray px-3 py-1 text-xs font-bold text-ink-slate/75">
+                        {{ __('Belum Daftar') }}
+                    </span>
                 @elseif ($aff->status === 'approved')
-                    <flux:badge color="green">{{ __('Disetujui') }}</flux:badge>
+                    <span class="inline-flex items-center rounded-full border border-persada-green/35 bg-light-mint px-3 py-1 text-xs font-bold text-[#2f6e1f]">
+                        {{ __('Disetujui') }}
+                    </span>
                 @elseif ($aff->status === 'pending')
-                    <flux:badge color="amber">{{ __('Menunggu Verifikasi') }}</flux:badge>
+                    <span class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
+                        {{ __('Menunggu Verifikasi') }}
+                    </span>
                 @elseif ($aff->status === 'rejected')
-                    <flux:badge color="red">{{ __('Ditolak') }}</flux:badge>
+                    <span class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-800">
+                        {{ __('Ditolak') }}
+                    </span>
                 @else
-                    <flux:badge color="red">{{ ucfirst($aff->status) }}</flux:badge>
+                    <span class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-800">
+                        {{ ucfirst($aff->status) }}
+                    </span>
                 @endif
             </div>
-            <a href="{{ route('student.affiliate') }}" wire:navigate class="mt-2 inline-block text-xs font-medium text-amber-700 hover:underline dark:text-amber-400">
-                {{ __('Kelola afiliasi') }}
+            <a href="{{ route('student.affiliate') }}" wire:navigate class="mt-3 inline-flex text-xs font-bold text-deep-violet transition hover:text-aqila-purple">
+                {{ __('Kelola afiliasi') }} &rarr;
             </a>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section class="rounded-xl border border-zinc-200 bg-white p-5 space-y-3 dark:border-zinc-800 dark:bg-zinc-900">
-            <div class="flex items-center justify-between gap-2">
-                <flux:heading size="lg">{{ __('Sesi Terdekat') }}</flux:heading>
-                <a href="{{ route('student.sessions') }}" wire:navigate class="text-sm font-medium text-amber-700 hover:underline dark:text-amber-400">
-                    {{ __('Kelola jadwal') }}
-                </a>
-            </div>
-
-            @if ($this->nextSession !== null)
-                <div class="rounded-lg border border-zinc-200 p-4 space-y-1 dark:border-zinc-800">
-                    <div class="font-semibold">
-                        {{ $this->nextSession->order?->package?->name ?? __('Paket Belajar') }}
-                        ({{ __('Sesi #:num', ['num' => $this->nextSession->session_number]) }})
-                    </div>
-                    <div class="text-sm text-zinc-600 dark:text-zinc-400">
-                        {{ $this->nextSession->scheduled_at->format('d M Y, H:i') }}
-                    </div>
-                    <div class="text-xs text-zinc-500 dark:text-zinc-400">
-                        {{ __('Status: :status', ['status' => ucfirst($this->nextSession->status)]) }}
-                    </div>
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <section class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
+            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="space-y-4 p-6">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Sesi Terdekat') }}</h2>
+                    <a href="{{ route('student.sessions') }}" wire:navigate class="text-sm font-bold text-deep-violet transition hover:text-aqila-purple">
+                        {{ __('Kelola jadwal') }} &rarr;
+                    </a>
                 </div>
-            @else
-                <flux:text class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('Belum ada jadwal sesi aktif terdekat.') }}
-                </flux:text>
-            @endif
+
+                @if ($this->nextSession !== null)
+                    <div class="space-y-2 rounded-xl border border-muted-border bg-lavender-gray/60 p-4">
+                        <div class="font-bold text-ink-slate">
+                            {{ $this->nextSession->order?->package?->name ?? __('Paket Belajar') }}
+                            ({{ __('Sesi #:num', ['num' => $this->nextSession->session_number]) }})
+                        </div>
+                        <div class="text-sm font-medium text-ink-slate/80">
+                            {{ $this->nextSession->scheduled_at->format('d M Y, H:i') }}
+                        </div>
+                        <span class="inline-flex items-center rounded-full border border-aqila-purple/25 bg-soft-lavender px-2.5 py-0.5 text-xs font-bold text-deep-violet">
+                            {{ __('Status: :status', ['status' => ucfirst($this->nextSession->status)]) }}
+                        </span>
+                    </div>
+                @else
+                    <p class="rounded-xl border border-dashed border-muted-border bg-lavender-gray/40 px-4 py-6 text-center text-sm text-ink-slate/70">
+                        {{ __('Belum ada jadwal sesi aktif terdekat.') }}
+                    </p>
+                @endif
+            </div>
         </section>
 
-        <section class="rounded-xl border border-zinc-200 bg-white p-5 space-y-3 dark:border-zinc-800 dark:bg-zinc-900">
-            <div class="flex items-center justify-between gap-2">
-                <flux:heading size="lg">{{ __('Tagihan Perlu Dibayar') }}</flux:heading>
-                <a href="{{ route('student.invoices') }}" wire:navigate class="text-sm font-medium text-amber-700 hover:underline dark:text-amber-400">
-                    {{ __('Semua tagihan') }}
-                </a>
-            </div>
-
-            @if ($this->openInvoices->isNotEmpty())
-                <div class="space-y-2">
-                    @foreach ($this->openInvoices as $openInvoice)
-                        <div
-                            wire:key="dash-invoice-{{ $openInvoice->id }}"
-                            class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
-                        >
-                            <div>
-                                <div class="font-medium text-sm">{{ $openInvoice->invoice_number }}</div>
-                                <div class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
-                                    Rp {{ number_format((float) $openInvoice->amount, 0, ',', '.') }}
-                                </div>
-                            </div>
-                            <flux:button :href="route('payment.show', $openInvoice)" size="sm" variant="primary" wire:navigate>
-                                {{ __('Bayar / Lihat') }}
-                            </flux:button>
-                        </div>
-                    @endforeach
+        <section class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
+            <div class="h-1.5 w-full bg-gradient-to-r from-persada-green via-aqila-purple to-deep-violet"></div>
+            <div class="space-y-4 p-6">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Tagihan Perlu Dibayar') }}</h2>
+                    <a href="{{ route('student.invoices') }}" wire:navigate class="text-sm font-bold text-deep-violet transition hover:text-aqila-purple">
+                        {{ __('Semua tagihan') }} &rarr;
+                    </a>
                 </div>
-            @else
-                <flux:text class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('Tidak ada tagihan yang menunggu pembayaran saat ini.') }}
-                </flux:text>
-            @endif
+
+                @if ($this->openInvoices->isNotEmpty())
+                    <div class="space-y-2.5">
+                        @foreach ($this->openInvoices as $openInvoice)
+                            <div
+                                wire:key="dash-invoice-{{ $openInvoice->id }}"
+                                class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-muted-border bg-lavender-gray/60 p-3.5 transition hover:border-aqila-purple/35"
+                            >
+                                <div>
+                                    <div class="text-sm font-bold text-ink-slate">{{ $openInvoice->invoice_number }}</div>
+                                    <div class="text-xs font-semibold tabular-nums text-ink-slate/70">
+                                        Rp {{ number_format((float) $openInvoice->amount, 0, ',', '.') }}
+                                    </div>
+                                </div>
+                                <a
+                                    href="{{ route('payment.show', $openInvoice) }}"
+                                    wire:navigate
+                                    class="inline-flex min-h-9 items-center justify-center rounded-xl bg-deep-violet px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-aqila-purple"
+                                >
+                                    {{ __('Bayar / Lihat') }}
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="rounded-xl border border-dashed border-muted-border bg-lavender-gray/40 px-4 py-6 text-center text-sm text-ink-slate/70">
+                        {{ __('Tidak ada tagihan yang menunggu pembayaran saat ini.') }}
+                    </p>
+                @endif
+            </div>
         </section>
     </div>
 </div>

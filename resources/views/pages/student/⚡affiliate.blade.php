@@ -117,152 +117,216 @@ new #[Title('Program Afiliator')] #[Layout('layouts::public')] class extends Com
 ?>
 
 <div class="space-y-6">
-    <div class="space-y-1">
-        <flux:heading size="xl">{{ __('Program Afiliator') }}</flux:heading>
-        <flux:text class="text-zinc-600 dark:text-zinc-400">
-            {{ __('Bagikan kode referral Anda dan pantau riwayat komisi dari pesanan yang sudah lunas.') }}
-        </flux:text>
-    </div>
+    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-7 text-white shadow-lg shadow-deep-violet/15 sm:px-8 sm:py-8">
+        <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-16 size-48 rounded-full bg-light-mint/15 blur-3xl"></div>
+
+        <div class="relative max-w-2xl space-y-2">
+            <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+                Portal Siswa
+            </span>
+            <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                {{ __('Program Afiliator') }}
+            </h1>
+            <p class="text-sm leading-relaxed text-white/90">
+                {{ __('Bagikan kode referral Anda dan pantau riwayat komisi dari pesanan yang sudah lunas.') }}
+            </p>
+        </div>
+    </section>
 
     <x-student-nav />
 
     @if ($successMessage !== null)
-        <flux:callout variant="success" icon="check-circle">
-            <flux:callout.text>{{ $successMessage }}</flux:callout.text>
-        </flux:callout>
+        <div class="flex items-start gap-3 rounded-2xl border border-persada-green/35 bg-light-mint/75 px-5 py-3.5 text-sm font-semibold text-[#2f6e1f] shadow-xs">
+            <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+            <p>{{ $successMessage }}</p>
+        </div>
     @endif
 
-    @php($aff = $this->affiliate)
+    @php
+        $aff = $this->affiliate;
+    @endphp
 
     @if ($aff !== null && $aff->status === 'pending')
-        <flux:callout variant="warning" icon="clock">
-            <flux:callout.heading>{{ __('Menunggu Pemeriksaan Admin Pusat') }}</flux:callout.heading>
-            <flux:callout.text>
-                {{ __('Pengajuan afiliator Anda dengan rekening :bank (:number a.n. :name) sedang diperiksa.', ['bank' => $aff->bank_name, 'number' => $aff->bank_account_number, 'name' => $aff->bank_account_name]) }}
-            </flux:callout.text>
-        </flux:callout>
-    @elseif ($aff !== null && $aff->status === 'blocked')
-        <flux:callout variant="danger" icon="no-symbol">
-            <flux:callout.heading>{{ __('Akun Afiliator Diblokir') }}</flux:callout.heading>
-            <flux:callout.text>
-                {{ __('Hubungi Admin Pusat untuk informasi lebih lanjut.') }}
-            </flux:callout.text>
-        </flux:callout>
-    @elseif ($aff !== null && $aff->status === 'approved')
-        <div class="rounded-xl border border-zinc-200 bg-white p-6 space-y-3 dark:border-zinc-800 dark:bg-zinc-900">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <flux:heading size="lg">{{ __('Kode Referral Anda') }}</flux:heading>
-                <flux:badge color="green">{{ __('Disetujui') }}</flux:badge>
+        <div class="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-900 shadow-xs">
+            <div class="flex items-start gap-3.5">
+                <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <h2 class="font-extrabold text-amber-950">{{ __('Menunggu Pemeriksaan Admin Pusat') }}</h2>
+                    <p class="text-sm leading-relaxed text-amber-900">
+                        {{ __('Pengajuan afiliator Anda dengan rekening :bank (:number a.n. :name) sedang diperiksa.', ['bank' => $aff->bank_name, 'number' => $aff->bank_account_number, 'name' => $aff->bank_account_name]) }}
+                    </p>
+                </div>
             </div>
-            <div class="text-2xl font-bold tracking-wider">{{ $aff->referral_code }}</div>
-            <div class="text-sm text-zinc-600 dark:text-zinc-400">
-                {{ __('Tautan pemesanan: ') }}
-                <a href="{{ route('booking.create', ['ref' => $aff->referral_code]) }}" class="font-medium text-amber-700 hover:underline dark:text-amber-400">
-                    {{ route('booking.create', ['ref' => $aff->referral_code]) }}
-                </a>
+        </div>
+    @elseif ($aff !== null && $aff->status === 'blocked')
+        <div class="rounded-2xl border border-rose-300 bg-rose-50 p-5 text-rose-900 shadow-xs">
+            <div class="flex items-start gap-3.5">
+                <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636" />
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <h2 class="font-extrabold text-rose-950">{{ __('Akun Afiliator Diblokir') }}</h2>
+                    <p class="text-sm leading-relaxed text-rose-800">
+                        {{ __('Hubungi Admin Pusat untuk informasi lebih lanjut.') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    @elseif ($aff !== null && $aff->status === 'approved')
+        <div class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
+            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="space-y-4 p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Kode Referral Anda') }}</h2>
+                    <span class="inline-flex items-center rounded-full border border-persada-green/35 bg-light-mint px-3 py-1 text-xs font-bold text-[#2f6e1f]">
+                        {{ __('Disetujui') }}
+                    </span>
+                </div>
+                <div class="inline-flex rounded-xl border border-aqila-purple/25 bg-soft-lavender/60 px-5 py-3 text-2xl font-extrabold tracking-wider text-deep-violet">
+                    {{ $aff->referral_code }}
+                </div>
+                <div class="text-sm text-ink-slate/75">
+                    {{ __('Tautan pemesanan: ') }}
+                    <a href="{{ route('booking.create', ['ref' => $aff->referral_code]) }}" class="break-all font-bold text-deep-violet transition hover:text-aqila-purple hover:underline">
+                        {{ route('booking.create', ['ref' => $aff->referral_code]) }}
+                    </a>
+                </div>
             </div>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-                <div class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('Komisi Pending') }}</div>
-                <div class="mt-1 text-xl font-semibold tabular-nums">Rp {{ number_format($this->commissionTotals['pending'], 0, ',', '.') }}</div>
+            <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs">
+                <span class="inline-flex items-center rounded-full bg-lavender-gray px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-ink-slate/75">
+                    {{ __('Komisi Pending') }}
+                </span>
+                <div class="mt-3 text-xl font-extrabold tabular-nums text-ink-slate">Rp {{ number_format($this->commissionTotals['pending'], 0, ',', '.') }}</div>
             </div>
-            <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-                <div class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('Komisi Siap Cair (Eligible)') }}</div>
-                <div class="mt-1 text-xl font-semibold tabular-nums text-amber-700 dark:text-amber-400">Rp {{ number_format($this->commissionTotals['eligible'], 0, ',', '.') }}</div>
+            <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs">
+                <span class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-800">
+                    {{ __('Komisi Siap Cair (Eligible)') }}
+                </span>
+                <div class="mt-3 text-xl font-extrabold tabular-nums text-amber-700">Rp {{ number_format($this->commissionTotals['eligible'], 0, ',', '.') }}</div>
             </div>
-            <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-                <div class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('Komisi Dibayar') }}</div>
-                <div class="mt-1 text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">Rp {{ number_format($this->commissionTotals['paid'], 0, ',', '.') }}</div>
+            <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs">
+                <span class="inline-flex items-center rounded-full border border-persada-green/35 bg-light-mint px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[#2f6e1f]">
+                    {{ __('Komisi Dibayar') }}
+                </span>
+                <div class="mt-3 text-xl font-extrabold tabular-nums text-[#2f6e1f]">Rp {{ number_format($this->commissionTotals['paid'], 0, ',', '.') }}</div>
             </div>
         </div>
 
-        <section class="rounded-xl border border-zinc-200 bg-white p-5 space-y-3 dark:border-zinc-800 dark:bg-zinc-900">
-            <flux:heading size="lg">{{ __('Riwayat Komisi') }}</flux:heading>
+        <section class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
+            <div class="h-1.5 w-full bg-gradient-to-r from-persada-green via-aqila-purple to-deep-violet"></div>
+            <div class="space-y-4 p-6">
+                <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Riwayat Komisi') }}</h2>
 
-            @if ($this->commissions->isEmpty())
-                <flux:text class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('Belum ada komisi yang tercatat.') }}
-                </flux:text>
-            @else
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm">
-                        <thead class="border-b border-zinc-200 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                            <tr>
-                                <th class="py-2 pe-4">{{ __('Pesanan') }}</th>
-                                <th class="py-2 pe-4">{{ __('Dasar Hitung') }}</th>
-                                <th class="py-2 pe-4">{{ __('Komisi') }}</th>
-                                <th class="py-2">{{ __('Status') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-zinc-200 dark:divide-zinc-800">
-                            @foreach ($this->commissions as $commission)
-                                <tr wire:key="student-commission-{{ $commission->id }}">
-                                    <td class="py-2.5 pe-4 font-medium">{{ $commission->order?->order_code ?? '-' }}</td>
-                                    <td class="py-2.5 pe-4 tabular-nums">Rp {{ number_format((float) $commission->base_net_profit, 0, ',', '.') }}</td>
-                                    <td class="py-2.5 pe-4 font-semibold tabular-nums">Rp {{ number_format((float) $commission->commission_amount, 0, ',', '.') }}</td>
-                                    <td class="py-2.5">
-                                        <flux:badge size="sm" :color="match ($commission->status) {
-                                            'paid' => 'green',
-                                            'eligible' => 'amber',
-                                            'cancelled' => 'red',
-                                            default => 'zinc',
-                                        }">
-                                            {{ ucfirst($commission->status) }}
-                                        </flux:badge>
-                                    </td>
+                @if ($this->commissions->isEmpty())
+                    <p class="rounded-xl border border-dashed border-muted-border bg-lavender-gray/40 px-4 py-6 text-center text-sm text-ink-slate/70">
+                        {{ __('Belum ada komisi yang tercatat.') }}
+                    </p>
+                @else
+                    <div class="overflow-x-auto rounded-xl border border-muted-border">
+                        <table class="w-full text-left text-sm">
+                            <thead class="border-b border-muted-border bg-lavender-gray/70 text-xs font-bold uppercase tracking-wider text-ink-slate/70">
+                                <tr>
+                                    <th class="px-4 py-3">{{ __('Pesanan') }}</th>
+                                    <th class="px-4 py-3">{{ __('Dasar Hitung') }}</th>
+                                    <th class="px-4 py-3">{{ __('Komisi') }}</th>
+                                    <th class="px-4 py-3">{{ __('Status') }}</th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
+                            </thead>
+                            <tbody class="divide-y divide-muted-border bg-white">
+                                @foreach ($this->commissions as $commission)
+                                    @php
+                                        $commissionBadgeClasses = match ($commission->status) {
+                                            'paid' => 'border-persada-green/35 bg-light-mint text-[#2f6e1f]',
+                                            'eligible' => 'border-amber-200 bg-amber-50 text-amber-800',
+                                            'cancelled' => 'border-rose-200 bg-rose-50 text-rose-800',
+                                            default => 'border-muted-border bg-lavender-gray text-ink-slate/75',
+                                        };
+                                    @endphp
+                                    <tr wire:key="student-commission-{{ $commission->id }}" class="transition hover:bg-lavender-gray/35">
+                                        <td class="px-4 py-3 font-bold text-ink-slate">{{ $commission->order?->order_code ?? '-' }}</td>
+                                        <td class="px-4 py-3 tabular-nums text-ink-slate/80">Rp {{ number_format((float) $commission->base_net_profit, 0, ',', '.') }}</td>
+                                        <td class="px-4 py-3 font-bold tabular-nums text-deep-violet">Rp {{ number_format((float) $commission->commission_amount, 0, ',', '.') }}</td>
+                                        <td class="px-4 py-3">
+                                            <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $commissionBadgeClasses }}">
+                                                {{ ucfirst($commission->status) }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
         </section>
     @else
         @if ($aff !== null && $aff->status === 'rejected')
-            <flux:callout variant="danger" icon="x-circle">
-                <flux:callout.heading>{{ __('Pengajuan Sebelumnya Ditolak') }}</flux:callout.heading>
-                <flux:callout.text>
-                    {{ $aff->rejection_reason ?: __('Silakan perbarui data rekening Anda dan ajukan ulang.') }}
-                </flux:callout.text>
-            </flux:callout>
+            <div class="rounded-2xl border border-rose-300 bg-rose-50 p-5 text-rose-900 shadow-xs">
+                <div class="flex items-start gap-3.5">
+                    <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                    </div>
+                    <div class="space-y-1">
+                        <h2 class="font-extrabold text-rose-950">{{ __('Pengajuan Sebelumnya Ditolak') }}</h2>
+                        <p class="text-sm leading-relaxed text-rose-800">
+                            {{ $aff->rejection_reason ?: __('Silakan perbarui data rekening Anda dan ajukan ulang.') }}
+                        </p>
+                    </div>
+                </div>
+            </div>
         @endif
 
-        <section class="max-w-xl rounded-xl border border-zinc-200 bg-white p-6 space-y-4 dark:border-zinc-800 dark:bg-zinc-900">
-            <flux:heading size="lg">
-                {{ $aff !== null && $aff->status === 'rejected' ? __('Ajukan Ulang Afiliator') : __('Formulir Pendaftaran Afiliator') }}
-            </flux:heading>
+        <section class="max-w-xl overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
+            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="space-y-4 p-6">
+                <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">
+                    {{ $aff !== null && $aff->status === 'rejected' ? __('Ajukan Ulang Afiliator') : __('Formulir Pendaftaran Afiliator') }}
+                </h2>
 
-            <form wire:submit="submit" class="space-y-4">
-                <div>
-                    <flux:input wire:model="phoneWa" type="tel" label="{{ __('Nomor WhatsApp (Opsional)') }}" name="phone_wa" placeholder="081234567890" />
-                    @error('phone_wa') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                </div>
+                <form wire:submit="submit" class="space-y-4">
+                    <div>
+                        <flux:input wire:model="phoneWa" type="tel" label="{{ __('Nomor WhatsApp (Opsional)') }}" name="phone_wa" placeholder="081234567890" />
+                        @error('phone_wa') <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p> @enderror
+                    </div>
 
-                <div>
-                    <flux:input wire:model="bankName" label="{{ __('Nama Bank') }}" name="bank_name" placeholder="{{ __('Contoh: BCA / Mandiri / BRI') }}" />
-                    @error('bank_name') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                </div>
+                    <div>
+                        <flux:input wire:model="bankName" label="{{ __('Nama Bank') }}" name="bank_name" placeholder="{{ __('Contoh: BCA / Mandiri / BRI') }}" />
+                        @error('bank_name') <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p> @enderror
+                    </div>
 
-                <div>
-                    <flux:input wire:model="bankAccountNumber" label="{{ __('Nomor Rekening') }}" name="bank_account_number" placeholder="1234567890" />
-                    @error('bank_account_number') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                </div>
+                    <div>
+                        <flux:input wire:model="bankAccountNumber" label="{{ __('Nomor Rekening') }}" name="bank_account_number" placeholder="1234567890" />
+                        @error('bank_account_number') <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p> @enderror
+                    </div>
 
-                <div>
-                    <flux:input wire:model="bankAccountName" label="{{ __('Nama Pemilik Rekening') }}" name="bank_account_name" />
-                    @error('bank_account_name') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                </div>
+                    <div>
+                        <flux:input wire:model="bankAccountName" label="{{ __('Nama Pemilik Rekening') }}" name="bank_account_name" />
+                        @error('bank_account_name') <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p> @enderror
+                    </div>
 
-                @error('affiliate')
-                    <p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-                @enderror
+                    @error('affiliate')
+                        <p class="text-sm font-medium text-rose-600">{{ $message }}</p>
+                    @enderror
 
-                <flux:button type="submit" variant="primary" wire:loading.attr="disabled">
-                    {{ $aff !== null && $aff->status === 'rejected' ? __('Kirim Pengajuan Ulang') : __('Daftar Afiliator') }}
-                </flux:button>
-            </form>
+                    <flux:button type="submit" variant="primary" wire:loading.attr="disabled" class="min-h-11 cursor-pointer">
+                        {{ $aff !== null && $aff->status === 'rejected' ? __('Kirim Pengajuan Ulang') : __('Daftar Afiliator') }}
+                    </flux:button>
+                </form>
+            </div>
         </section>
     @endif
 </div>

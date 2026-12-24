@@ -46,6 +46,7 @@ class SettingsTable
                         'session' => 'Session',
                         'finance' => 'Finance',
                         'commission' => 'Commission',
+                        'contact' => 'Contact',
                     ]),
                 TernaryFilter::make('is_required_before_launch')
                     ->label('Wajib Sebelum Buka'),

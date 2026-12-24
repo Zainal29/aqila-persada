@@ -1,7 +1,7 @@
-<x-layouts::auth :title="__('Two-factor authentication')">
+<x-layouts::auth :title="__('Verifikasi Dua Faktor')">
     <div class="flex flex-col gap-6">
         <div
-            class="relative w-full h-auto"
+            class="relative h-auto w-full"
             x-cloak
             x-data="{
                 showRecoveryInput: @js($errors->has('recovery_code')),
@@ -31,15 +31,15 @@
         >
             <div x-show="!showRecoveryInput">
                 <x-auth-header
-                    :title="__('Authentication code')"
-                    :description="__('Enter the authentication code provided by your authenticator application.')"
+                    :title="__('Kode autentikasi')"
+                    :description="__('Masukkan 6 digit kode dari aplikasi autentikator Anda.')"
                 />
             </div>
 
             <div x-show="showRecoveryInput">
                 <x-auth-header
-                    :title="__('Recovery code')"
-                    :description="__('Please confirm access to your account by entering one of your emergency recovery codes.')"
+                    :title="__('Kode pemulihan')"
+                    :description="__('Konfirmasi akses akun menggunakan salah satu kode pemulihan darurat Anda.')"
                 />
             </div>
 
@@ -48,15 +48,15 @@
 
                 <div class="space-y-5 text-center">
                     <div x-show="!showRecoveryInput">
-                        <div class="flex items-center justify-center my-5" x-ref="otp">
+                        <div class="my-5 flex items-center justify-center" x-ref="otp">
                             <flux:otp
                                 x-model="code"
                                 length="6"
                                 name="code"
-                                label="OTP Code"
+                                label="Kode OTP"
                                 label:sr-only
                                 class="mx-auto"
-                             />
+                            />
                         </div>
                     </div>
 
@@ -73,27 +73,31 @@
                         </div>
 
                         @error('recovery_code')
-                            <flux:text color="red">
+                            <p class="mt-1 text-sm font-medium text-rose-600">
                                 {{ $message }}
-                            </flux:text>
+                            </p>
                         @enderror
                     </div>
 
                     <flux:button
                         variant="primary"
                         type="submit"
-                        class="w-full"
+                        class="min-h-11 w-full cursor-pointer"
                     >
-                        {{ __('Continue') }}
+                        {{ __('Lanjutkan') }}
                     </flux:button>
                 </div>
 
-                <div class="mt-5 space-x-0.5 text-sm leading-5 text-center">
-                    <span class="opacity-50">{{ __('or you can') }}</span>
-                    <div class="inline font-medium underline cursor-pointer opacity-80">
-                        <span x-show="!showRecoveryInput" @click="toggleInput()">{{ __('login using a recovery code') }}</span>
-                        <span x-show="showRecoveryInput" @click="toggleInput()">{{ __('login using an authentication code') }}</span>
-                    </div>
+                <div class="mt-5 space-x-1 text-center text-sm leading-5 text-ink-slate/70">
+                    <span>{{ __('atau gunakan') }}</span>
+                    <button
+                        type="button"
+                        @click="toggleInput()"
+                        class="cursor-pointer font-semibold text-deep-violet underline underline-offset-2 transition hover:text-aqila-purple"
+                    >
+                        <span x-show="!showRecoveryInput">{{ __('kode pemulihan') }}</span>
+                        <span x-show="showRecoveryInput">{{ __('kode autentikasi') }}</span>
+                    </button>
                 </div>
             </form>
         </div>

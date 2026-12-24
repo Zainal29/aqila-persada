@@ -41,13 +41,13 @@ it('reads correction factor, rate per km, and free radius from settings table', 
 
     $service = new DistanceService;
 
-    // 0.045 deg latitude ~ 5.00 km straight line -> * 1.4 = 7.01 km -> billable 8 km
+    // 0.045 deg latitude ~ 5.00 km straight line -> * 1.4 = 7.01 km -> excess 5.01 km -> billable 6 km
     $result = $service->calculate(-6.2000000, 106.8166667, -6.2450000, 106.8166667);
     $expectedExcess = round($result['distance_km'] - 2.0, 2);
     $expectedFee = round((int) ceil($expectedExcess) * 3000.0, 2);
 
     expect($result['distance_km'])->toBe(round($service->haversineKm(-6.2000000, 106.8166667, -6.2450000, 106.8166667) * 1.4, 2))
-        ->and($result['billable_km'])->toBe((int) ceil($result['distance_km']))
+        ->and($result['billable_km'])->toBe((int) ceil($expectedExcess))
         ->and($result['distance_fee'])->toBe($expectedFee);
 });
 
@@ -64,7 +64,7 @@ it('charges zero fee when corrected distance is within free radius', function ()
     $result = $service->calculate(-6.2000000, 106.8166667, -6.2200000, 106.8166667);
 
     expect($result['distance_km'])->toBeLessThanOrEqual(5.0)
-        ->and($result['billable_km'])->toBe((int) ceil($result['distance_km']))
+        ->and($result['billable_km'])->toBe(0)
         ->and($result['distance_fee'])->toBe(0.0);
 });
 

@@ -9,7 +9,18 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-aqila-purple: #a340bf;
+    --color-deep-violet: #6b2380;
+    --color-soft-lavender: #f4e9f7;
+    --color-persada-green: #5cbf40;
+    --color-light-mint: #e9f7e4;
+    --color-ink-slate: #1e1b24;
+    --color-lavender-gray: #f1eef5;
+    --color-muted-border: #cfc9d8;
 
     --color-zinc-50: #fafafa;
     --color-zinc-100: #f5f5f5;
@@ -23,21 +34,23 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    --color-accent: var(--color-deep-violet);
+    --color-accent-content: var(--color-deep-violet);
     --color-accent-foreground: var(--color-white);
 }
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: #c98ee0;
+        --color-accent-content: #d9aee9;
+        --color-accent-foreground: #1e1b24;
+        --color-lavender-gray: #110e16;
+        --color-muted-border: #3b304a;
+        --color-soft-lavender: #2e1e36;
     }
 }
 
 @layer base {
-
     *,
     ::after,
     ::before,
@@ -47,12 +60,160 @@
     }
 }
 
+.hero-showcase-gradient {
+    background:
+        radial-gradient(circle at 92% 88%, rgb(92 191 64 / 0.55) 0%, transparent 48%),
+        linear-gradient(135deg, #6b2380 0%, #8e2ea8 54%, #3d8b29 100%);
+}
+
+/* aqila-marquee:start */
+@keyframes aqila-marquee-scroll {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-100%);
+    }
+}
+
+.aqila-marquee {
+    display: flex;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+}
+
+.aqila-marquee-group {
+    display: flex;
+    flex: 0 0 auto;
+    min-width: 100%;
+    align-items: center;
+    justify-content: space-around;
+    gap: 3rem;
+    padding-inline: 1.5rem;
+    white-space: nowrap;
+    will-change: transform;
+    animation: aqila-marquee-scroll 22s linear infinite;
+}
+
+.aqila-marquee:hover .aqila-marquee-group,
+.aqila-marquee:focus-within .aqila-marquee-group {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aqila-marquee {
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .aqila-marquee-group {
+        width: 100%;
+        min-width: 0;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem 1.5rem;
+        padding-inline: 0;
+        white-space: normal;
+        will-change: auto;
+        animation: none;
+    }
+
+    .aqila-marquee-group[aria-hidden='true'] {
+        display: none;
+    }
+}
+/* aqila-marquee:end */
+
+/* aqila-motion:start */
+@layer base {
+    html {
+        scroll-padding-top: 6rem;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.aqila-js [data-reveal] {
+        transition:
+            opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+            translate 520ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    html.aqila-js [data-reveal]:not(.is-revealed) {
+        opacity: 0;
+        translate: 0 18px;
+    }
+
+    html.aqila-js [data-reveal].is-revealed {
+        transition-delay: 0ms;
+    }
+}
+
+@media print {
+    html.aqila-js [data-reveal]:not(.is-revealed) {
+        opacity: 1 !important;
+        translate: none !important;
+    }
+}
+
+.aqila-spotlight {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.aqila-spotlight > * {
+    position: relative;
+    z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .aqila-spotlight::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(
+            320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+            rgb(163 64 191 / 0.12),
+            rgb(92 191 64 / 0.06) 45%,
+            transparent 72%
+        );
+        transition: opacity 220ms ease;
+    }
+
+    .dark .aqila-spotlight::before {
+        background: radial-gradient(
+            320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+            rgb(201 142 224 / 0.18),
+            rgb(92 191 64 / 0.1) 45%,
+            transparent 72%
+        );
+    }
+
+    .aqila-spotlight:hover::before {
+        opacity: 1;
+    }
+}
+/* aqila-motion:end */
+
 [data-flux-field]:not(ui-radio, ui-checkbox) {
     @apply grid gap-2;
 }
 
 [data-flux-label] {
-    @apply  !mb-0 !leading-tight;
+    @apply !mb-0 !leading-tight;
 }
 
 input:focus[data-flux-control],
@@ -61,6 +222,361 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
+/* aqila-dark-mode:start */
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+
+    .dark {
+        color-scheme: dark;
+    }
+
+    .dark *,
+    .dark ::after,
+    .dark ::before,
+    .dark ::backdrop,
+    .dark ::file-selector-button {
+        border-color: var(--color-muted-border, currentColor);
+    }
+}
+
+@layer utilities {
+    /* Permukaan putih & sticky bar (kecualikan elemen Flux yang sudah punya dark:bg-*) */
+    :where(.dark) .bg-white:where(:not([class*="dark:bg-"])) {
+        background-color: #1a1522;
+    }
+
+    :where(.dark) .bg-white\/95:where(:not([class*="dark:bg-"])) {
+        background-color: rgb(26 21 34 / 0.95);
+    }
+
+    :where(.dark) .bg-white\/80:where(:not([class*="dark:bg-"])) {
+        background-color: rgb(26 21 34 / 0.8);
+    }
+
+    :where(.dark) .bg-white\/70:where(:not([class*="dark:bg-"])) {
+        background-color: rgb(26 21 34 / 0.7);
+    }
+
+    :where(.dark) .hover\:bg-white:where(:not([class*="dark:hover:bg-"])):hover {
+        background-color: #241d2e;
+    }
+
+    /* Permukaan mint padat (biarkan text-light-mint & bg-light-mint/15..20 di hero tetap terang) */
+    :where(.dark) .bg-light-mint:where(:not([class*="dark:bg-"])) {
+        background-color: #1b3118;
+    }
+
+    :where(.dark) .bg-light-mint\/70:where(:not([class*="dark:bg-"])) {
+        background-color: rgb(27 49 24 / 0.8);
+    }
+
+    :where(.dark) .bg-light-mint\/75:where(:not([class*="dark:bg-"])) {
+        background-color: rgb(27 49 24 / 0.85);
+    }
+
+    :where(.dark) .hover\:bg-light-mint\/30:where(:not([class*="dark:hover:bg-"])):hover {
+        background-color: rgb(27 49 24 / 0.55);
+    }
+
+    :where(.dark) .hover\:bg-light-mint:where(:not([class*="dark:hover:bg-"])):hover {
+        background-color: #243e20;
+    }
+
+    :where(.dark) .bg-persada-green.hover\:bg-light-mint:hover {
+        background-color: #d8f3cf;
+    }
+
+    /* Tipografi utama (bg-ink-slate & tombol bg-persada-green dijaga tetap kontras) */
+    :where(.dark) .text-ink-slate:where(:not(.bg-persada-green):not(.bg-amber-300):not([class*="dark:text-"])) {
+        color: #f1edf7;
+    }
+
+    :where(.dark) .text-ink-slate\/90:where(:not([class*="dark:text-"])) {
+        color: rgb(241 237 247 / 0.9);
+    }
+
+    :where(.dark) .text-ink-slate\/85:where(:not([class*="dark:text-"])) {
+        color: rgb(241 237 247 / 0.85);
+    }
+
+    :where(.dark) .text-ink-slate\/80:where(:not([class*="dark:text-"])) {
+        color: rgb(241 237 247 / 0.8);
+    }
+
+    :where(.dark) .text-ink-slate\/75:where(:not([class*="dark:text-"])) {
+        color: rgb(241 237 247 / 0.75);
+    }
+
+    :where(.dark) .text-ink-slate\/70:where(:not([class*="dark:text-"])) {
+        color: rgb(241 237 247 / 0.7);
+    }
+
+    :where(.dark) .text-ink-slate\/65:where(:not([class*="dark:text-"])) {
+        color: rgb(241 237 247 / 0.65);
+    }
+
+    :where(.dark) .text-ink-slate\/60:where(:not([class*="dark:text-"])) {
+        color: rgb(241 237 247 / 0.6);
+    }
+
+    :where(.dark) .text-ink-slate\/55:where(:not([class*="dark:text-"])) {
+        color: rgb(241 237 247 / 0.55);
+    }
+
+    :where(.dark) .text-ink-slate\/35:where(:not([class*="dark:text-"])) {
+        color: rgb(241 237 247 / 0.35);
+    }
+
+    :where(.dark) .bg-persada-green.text-ink-slate,
+    :where(.dark) .bg-persada-green .text-ink-slate,
+    :where(.dark) .bg-amber-300.text-ink-slate,
+    :where(.dark) .bg-amber-300 .text-ink-slate,
+    :where(.dark) .bg-amber-300.text-amber-950,
+    :where(.dark) .bg-amber-300 .text-amber-950 {
+        color: #1e1b24;
+    }
+
+    /* Aksen ungu & hijau brand untuk teks, link, border, dan ring */
+    :where(.dark) .text-deep-violet:where(:not([class*="dark:text-"])) {
+        color: #d9aee9;
+    }
+
+    :where(.dark) .hover\:text-deep-violet:where(:not([class*="dark:hover:text-"])):hover {
+        color: #e6c8f2;
+    }
+
+    :where(.dark) .selection\:text-deep-violet::selection {
+        color: #e6c8f2;
+    }
+
+    :where(.dark) .text-aqila-purple:where(:not([class*="dark:text-"])) {
+        color: #d492eb;
+    }
+
+    :where(.dark) .hover\:text-aqila-purple:where(:not([class*="dark:hover:text-"])):hover {
+        color: #e2b1f2;
+    }
+
+    :where(.dark) .text-\[\#2f6e1f\]:where(:not([class*="dark:text-"])) {
+        color: #89dc6f;
+    }
+
+    :where(.dark) .hover\:text-\[\#2f6e1f\]:where(:not([class*="dark:hover:text-"])):hover {
+        color: #9ee587;
+    }
+
+    :where(.dark) .text-\[\#235417\]:where(:not([class*="dark:text-"])) {
+        color: #a3e88e;
+    }
+
+    :where(.dark) .border-deep-violet:where(:not([class*="dark:border-"])) {
+        border-color: #b678cc;
+    }
+
+    :where(.dark) .border-deep-violet\/15:where(:not([class*="dark:border-"])) {
+        border-color: rgb(182 120 204 / 0.28);
+    }
+
+    :where(.dark) .ring-deep-violet\/15:where(:not([class*="dark:ring-"])) {
+        --tw-ring-color: rgb(182 120 204 / 0.3);
+    }
+
+    :where(.dark) .ring-deep-violet\/20:where(:not([class*="dark:ring-"])) {
+        --tw-ring-color: rgb(182 120 204 / 0.35);
+    }
+
+    :where(.dark) [class*="[&_a]:text-deep-violet"] a {
+        color: #d9aee9;
+    }
+
+    :where(.dark) [class*="[&_a]:text-deep-violet"] a:hover {
+        color: #e6c8f2;
+    }
+
+    :where(.dark) [class*="file:text-deep-violet"]::file-selector-button {
+        color: #d9aee9;
+    }
+
+    :where(.dark) [class*="file:text-ink-slate"]::file-selector-button {
+        color: #f1edf7;
+    }
+
+    /* Warna status: amber, rose, sky */
+    :where(.dark) .bg-amber-50:where(:not([class*="dark:bg-"])) {
+        background-color: #2b1f0d;
+    }
+
+    :where(.dark) .bg-amber-50\/75:where(:not([class*="dark:bg-"])) {
+        background-color: rgb(43 31 13 / 0.8);
+    }
+
+    :where(.dark) .bg-amber-50\/80:where(:not([class*="dark:bg-"])) {
+        background-color: rgb(43 31 13 / 0.85);
+    }
+
+    :where(.dark) .bg-amber-100:where(:not([class*="dark:bg-"])) {
+        background-color: #3b290f;
+    }
+
+    :where(.dark) .border-amber-200:where(:not([class*="dark:border-"])) {
+        border-color: rgb(217 119 6 / 0.38);
+    }
+
+    :where(.dark) .border-amber-300:where(:not([class*="dark:border-"])) {
+        border-color: rgb(245 158 11 / 0.45);
+    }
+
+    :where(.dark) .text-amber-700:where(:not([class*="dark:text-"])),
+    :where(.dark) .text-amber-800:where(:not([class*="dark:text-"])) {
+        color: #fcd34d;
+    }
+
+    :where(.dark) .text-amber-800\/80:where(:not([class*="dark:text-"])) {
+        color: rgb(252 211 77 / 0.8);
+    }
+
+    :where(.dark) .text-amber-900:where(:not([class*="dark:text-"])),
+    :where(.dark) .text-amber-950:where(:not(.bg-amber-300):not([class*="dark:text-"])) {
+        color: #fde68a;
+    }
+
+    :where(.dark) .bg-rose-50:where(:not([class*="dark:bg-"])) {
+        background-color: #2e1420;
+    }
+
+    :where(.dark) .bg-rose-50\/60:where(:not([class*="dark:bg-"])) {
+        background-color: rgb(46 20 32 / 0.72);
+    }
+
+    :where(.dark) .bg-rose-100:where(:not([class*="dark:bg-"])) {
+        background-color: #3e1929;
+    }
+
+    :where(.dark) .border-rose-200:where(:not([class*="dark:border-"])) {
+        border-color: rgb(244 63 94 / 0.35);
+    }
+
+    :where(.dark) .border-rose-300:where(:not([class*="dark:border-"])) {
+        border-color: rgb(251 113 133 / 0.45);
+    }
+
+    :where(.dark) .text-rose-600:where(:not([class*="dark:text-"])) {
+        color: #fb7185;
+    }
+
+    :where(.dark) .text-rose-700:where(:not([class*="dark:text-"])),
+    :where(.dark) .text-rose-800:where(:not([class*="dark:text-"])) {
+        color: #fda4af;
+    }
+
+    :where(.dark) .text-rose-900:where(:not([class*="dark:text-"])),
+    :where(.dark) .text-rose-950:where(:not([class*="dark:text-"])) {
+        color: #fecdd3;
+    }
+
+    :where(.dark) .text-rose-900\/80:where(:not([class*="dark:text-"])) {
+        color: rgb(254 205 211 / 0.8);
+    }
+
+    :where(.dark) .hover\:bg-rose-50:where(:not([class*="dark:hover:bg-"])):hover {
+        background-color: rgb(136 19 55 / 0.34);
+    }
+
+    :where(.dark) .hover\:border-rose-200:where(:not([class*="dark:hover:border-"])):hover {
+        border-color: rgb(244 63 94 / 0.45);
+    }
+
+    :where(.dark) .hover\:text-rose-700:where(:not([class*="dark:hover:text-"])):hover {
+        color: #fecdd3;
+    }
+
+    :where(.dark) .bg-sky-50:where(:not([class*="dark:bg-"])) {
+        background-color: #12293a;
+    }
+
+    :where(.dark) .border-sky-200:where(:not([class*="dark:border-"])) {
+        border-color: rgb(56 189 248 / 0.35);
+    }
+
+    :where(.dark) .text-sky-800:where(:not([class*="dark:text-"])) {
+        color: #7dd3fc;
+    }
+}
+
+/* Komponen peta MapLibre GL di luar layer agar menimpa CSS vendor */
+.dark .maplibregl-popup-content {
+    background-color: #1a1522;
+    color: #f1edf7;
+}
+
+.dark .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.dark .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.dark .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+    border-bottom-color: #1a1522;
+}
+
+.dark .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.dark .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.dark .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+    border-top-color: #1a1522;
+}
+
+.dark .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+    border-right-color: #1a1522;
+}
+
+.dark .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+    border-left-color: #1a1522;
+}
+
+.dark .maplibregl-ctrl-group {
+    background-color: #1a1522;
+    border: 1px solid #3b304a;
+}
+
+.dark .maplibregl-ctrl-group button + button {
+    border-top-color: #3b304a;
+}
+
+.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+    filter: invert(0.9);
+}
+
+.dark .maplibregl-ctrl-group button:hover {
+    background-color: #261f31;
+}
+/* aqila-dark-mode:end */
+
+/* aqila-autofill:start */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+    -webkit-text-fill-color: #1e1b24;
+    caret-color: #1e1b24;
+    -webkit-box-shadow: 0 0 0 1000px #f7f4fa inset;
+    box-shadow: 0 0 0 1000px #f7f4fa inset;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill,
+.dark textarea:-webkit-autofill:hover,
+.dark textarea:-webkit-autofill:focus,
+.dark select:-webkit-autofill,
+.dark select:-webkit-autofill:hover,
+.dark select:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f1edf7;
+    caret-color: #f1edf7;
+    -webkit-box-shadow: 0 0 0 1000px #241d2e inset;
+    box-shadow: 0 0 0 1000px #241d2e inset;
+}
+/* aqila-autofill:end */

@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $address
  * @property string $lat
  * @property string $lng
+ * @property string|null $google_maps_url
  * @property int $capacity
  * @property string|null $schedule_note
  * @property array<int, string>|null $photos
@@ -32,6 +33,7 @@ class Branch extends Model
         'address',
         'lat',
         'lng',
+        'google_maps_url',
         'capacity',
         'schedule_note',
         'photos',
@@ -68,5 +70,50 @@ class Branch extends Model
     public function classes(): HasMany
     {
         return $this->hasMany(BranchClass::class);
+    }
+
+    public function coordinatesString(): ?string
+    {
+        if ($this->lat === null || $this->lng === null) {
+            return null;
+        }
+
+        return number_format((float) $this->lat, 7, '.', '').','.number_format((float) $this->lng, 7, '.', '');
+    }
+
+    public function googleMapsUrl(): ?string
+    {
+        $customUrl = $this->getAttribute('google_maps_url');
+
+        if (is_string($customUrl) && filled($customUrl)) {
+            $trimmed = trim($customUrl);
+            $scheme = strtolower((string) parse_url($trimmed, PHP_URL_SCHEME));
+
+            if (in_array($scheme, ['http', 'https'], true)) {
+                return $trimmed;
+            }
+        }
+
+        $coords = $this->coordinatesString();
+
+        if ($coords === null) {
+            return null;
+        }
+
+        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($coords);
+    }
+
+    public function googleMapsDirectionsUrl(string $travelMode = 'two-wheeler'): ?string
+    {
+        $coords = $this->coordinatesString();
+
+        if ($coords === null) {
+            return null;
+        }
+
+        $allowedModes = ['driving', 'walking', 'bicycling', 'two-wheeler', 'transit'];
+        $mode = in_array($travelMode, $allowedModes, true) ? $travelMode : 'two-wheeler';
+
+        return 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode($coords).'&travelmode='.rawurlencode($mode);
     }
 }

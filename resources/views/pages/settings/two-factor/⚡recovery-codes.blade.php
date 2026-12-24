@@ -46,27 +46,28 @@ new class extends Component {
 }; ?>
 
 <div
-    class="py-6 space-y-6 border shadow-sm rounded-xl border-zinc-200 dark:border-white/10"
+    class="space-y-5 rounded-2xl border border-muted-border bg-white py-5 shadow-xs"
     wire:cloak
     x-data="{ showRecoveryCodes: false }"
 >
-    <div class="px-6 space-y-2">
+    <div class="space-y-1.5 px-5">
         <div class="flex items-center gap-2">
-            <flux:icon.lock-closed variant="outline" class="size-4"/>
-            <flux:heading size="lg" level="3">{{ __('2FA recovery codes') }}</flux:heading>
+            <flux:icon.lock-closed variant="outline" class="size-4 text-deep-violet" />
+            <h4 class="text-base font-extrabold tracking-tight text-ink-slate">{{ __('2FA recovery codes') }}</h4>
         </div>
-        <flux:text variant="subtle">
+        <p class="text-sm leading-relaxed text-ink-slate/70">
             {{ __('Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.') }}
-        </flux:text>
+        </p>
     </div>
 
-    <div class="px-6">
+    <div class="px-5">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <flux:button
                 x-show="!showRecoveryCodes"
                 icon="eye"
                 icon:variant="outline"
                 variant="primary"
+                class="min-h-10 cursor-pointer"
                 wire:click="viewRecoveryCodes"
                 @click="showRecoveryCodes = true;"
                 aria-expanded="false"
@@ -80,6 +81,7 @@ new class extends Component {
                 icon="eye-slash"
                 icon:variant="outline"
                 variant="primary"
+                class="min-h-10 cursor-pointer"
                 @click="showRecoveryCodes = false"
                 aria-expanded="true"
                 aria-controls="recovery-codes-section"
@@ -92,6 +94,7 @@ new class extends Component {
                     x-show="showRecoveryCodes"
                     icon="arrow-path"
                     variant="filled"
+                    class="min-h-10 cursor-pointer"
                     wire:click="regenerateRecoveryCodes"
                 >
                     {{ __('Regenerate codes') }}
@@ -106,18 +109,18 @@ new class extends Component {
             class="relative overflow-hidden"
             x-bind:aria-hidden="!showRecoveryCodes"
         >
-            <div class="mt-3 space-y-3">
+            <div class="mt-4 space-y-3">
                 @error('recoveryCodes')
-                    <flux:callout variant="danger" icon="x-circle" heading="{{$message}}"/>
+                    <flux:callout variant="danger" icon="x-circle" heading="{{ $message }}" />
                 @enderror
 
                 @if (filled($recoveryCodes))
                     <div
-                        class="grid gap-1 p-4 font-mono text-sm rounded-lg bg-zinc-100 dark:bg-white/5"
+                        class="grid gap-1 rounded-xl border border-muted-border/80 bg-lavender-gray/75 p-4 font-mono text-sm font-semibold text-ink-slate"
                         role="list"
                         aria-label="{{ __('Recovery codes') }}"
                     >
-                        @foreach($recoveryCodes as $code)
+                        @foreach ($recoveryCodes as $code)
                             <div
                                 role="listitem"
                                 class="select-text"
@@ -127,9 +130,9 @@ new class extends Component {
                             </div>
                         @endforeach
                     </div>
-                    <flux:text variant="subtle" class="text-xs">
+                    <p class="text-xs leading-relaxed text-ink-slate/65">
                         {{ __('Each recovery code can be used once to access your account and will be removed after use. If you need more, click Regenerate codes above.') }}
-                    </flux:text>
+                    </p>
                 @endif
             </div>
         </div>

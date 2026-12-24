@@ -31,6 +31,10 @@ class MaterialsTable
                     ->label('Paket')
                     ->placeholder('Semua paket')
                     ->searchable(),
+                TextColumn::make('package.price')
+                    ->label('Harga Paket')
+                    ->money('IDR', decimalPlaces: 0, locale: 'id')
+                    ->placeholder('-'),
                 IconColumn::make('has_file')
                     ->label('Berkas')
                     ->state(fn (Material $record): bool => filled($record->file_path))

@@ -35,8 +35,8 @@ class DistanceService
     }
 
     /**
-     * Hitung distance_km (desimal 2 angka), billable_km (bulat ke atas), dan distance_fee
-     * berdasarkan faktor koreksi, tarif per km, dan radius gratis dari tabel settings.
+     * Hitung distance_km (desimal 2 angka), billable_km (kelebihan di atas radius gratis, bulat ke atas),
+     * dan distance_fee berdasarkan faktor koreksi, tarif per km, dan radius gratis dari tabel settings.
      *
      * @return array{
      *     distance_km: float,
@@ -53,14 +53,30 @@ class DistanceService
         ?float $ratePerKm = null,
         ?float $freeRadiusKm = null,
     ): array {
-        $factor = max(0.0, $correctionFactor ?? $this->getNumericSetting('distance_correction_factor', self::DEFAULT_CORRECTION_FACTOR));
-        $rate = max(0.0, $ratePerKm ?? $this->getNumericSetting('distance_rate_per_km', self::DEFAULT_RATE_PER_KM));
-        $freeRadius = max(0.0, $freeRadiusKm ?? $this->getNumericSetting('distance_free_radius_km', self::DEFAULT_FREE_RADIUS_KM));
+        $defaultsToLoad = [];
+
+        if ($correctionFactor === null) {
+            $defaultsToLoad['distance_correction_factor'] = self::DEFAULT_CORRECTION_FACTOR;
+        }
+
+        if ($ratePerKm === null) {
+            $defaultsToLoad['distance_rate_per_km'] = self::DEFAULT_RATE_PER_KM;
+        }
+
+        if ($freeRadiusKm === null) {
+            $defaultsToLoad['distance_free_radius_km'] = self::DEFAULT_FREE_RADIUS_KM;
+        }
+
+        $settings = $defaultsToLoad === [] ? [] : $this->loadNumericSettings($defaultsToLoad);
+
+        $factor = max(0.0, $correctionFactor ?? $settings['distance_correction_factor']);
+        $rate = max(0.0, $ratePerKm ?? $settings['distance_rate_per_km']);
+        $freeRadius = max(0.0, $freeRadiusKm ?? $settings['distance_free_radius_km']);
 
         $straightLineKm = $this->haversineKm($fromLat, $fromLng, $toLat, $toLng);
         $distanceKm = round($straightLineKm * $factor, 2);
-        $billableKm = $distanceKm <= 0.0 ? 0 : (int) ceil($distanceKm);
-        $distanceFee = $this->calculateFee($distanceKm, $rate, $freeRadius);
+        $billableKm = $this->calculateBillableKm($distanceKm, $freeRadius);
+        $distanceFee = $rate <= 0.0 ? 0.0 : round($billableKm * $rate, 2);
 
         return [
             'distance_km' => $distanceKm,
@@ -77,28 +93,60 @@ class DistanceService
         ?float $ratePerKm = null,
         ?float $freeRadiusKm = null,
     ): float {
-        $rate = max(0.0, $ratePerKm ?? $this->getNumericSetting('distance_rate_per_km', self::DEFAULT_RATE_PER_KM));
-        $freeRadius = max(0.0, $freeRadiusKm ?? $this->getNumericSetting('distance_free_radius_km', self::DEFAULT_FREE_RADIUS_KM));
+        $defaultsToLoad = [];
 
-        $excessKm = round($distanceKm - $freeRadius, 2);
+        if ($ratePerKm === null) {
+            $defaultsToLoad['distance_rate_per_km'] = self::DEFAULT_RATE_PER_KM;
+        }
 
-        if ($excessKm <= 0.0 || $rate <= 0.0) {
+        if ($freeRadiusKm === null) {
+            $defaultsToLoad['distance_free_radius_km'] = self::DEFAULT_FREE_RADIUS_KM;
+        }
+
+        $settings = $defaultsToLoad === [] ? [] : $this->loadNumericSettings($defaultsToLoad);
+
+        $rate = max(0.0, $ratePerKm ?? $settings['distance_rate_per_km']);
+        $freeRadius = max(0.0, $freeRadiusKm ?? $settings['distance_free_radius_km']);
+
+        if ($rate <= 0.0) {
             return 0.0;
         }
 
-        $chargeableKm = (int) ceil($excessKm);
+        $billableKm = $this->calculateBillableKm($distanceKm, $freeRadius);
 
-        return round($chargeableKm * $rate, 2);
+        return round($billableKm * $rate, 2);
     }
 
-    private function getNumericSetting(string $key, float $default): float
+    private function calculateBillableKm(float $distanceKm, float $freeRadiusKm): int
     {
-        $raw = Setting::query()->where('key', $key)->value('value');
+        $excessKm = round($distanceKm - $freeRadiusKm, 2);
 
-        if ($raw === null || $raw === '' || ! is_numeric($raw)) {
-            return $default;
+        if ($excessKm <= 0.0) {
+            return 0;
         }
 
-        return (float) $raw;
+        return (int) ceil($excessKm);
+    }
+
+    /**
+     * @param  array<string, float>  $defaults
+     * @return array<string, float>
+     */
+    private function loadNumericSettings(array $defaults): array
+    {
+        $values = Setting::query()
+            ->whereIn('key', array_keys($defaults))
+            ->pluck('value', 'key');
+
+        $resolved = [];
+
+        foreach ($defaults as $key => $default) {
+            $raw = $values->get($key);
+            $resolved[$key] = ($raw === null || $raw === '' || ! is_numeric($raw))
+                ? $default
+                : (float) $raw;
+        }
+
+        return $resolved;
     }
 }

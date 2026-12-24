@@ -139,112 +139,134 @@ new #[Title('Keluhan & Bantuan')] #[Layout('layouts::public')] class extends Com
 ?>
 
 <div class="space-y-6">
-    <div class="space-y-1">
-        <flux:heading size="xl">{{ __('Keluhan & Bantuan Sesi') }}</flux:heading>
-        <flux:text class="text-zinc-600 dark:text-zinc-400">
-            {{ __('Laporkan kendala jadwal, kehadiran, atau pengajaran. Tindak lanjut ditangani Admin Pusat melalui penjadwalan ulang atau bantuan manual.') }}
-        </flux:text>
-    </div>
+    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-7 text-white shadow-lg shadow-deep-violet/15 sm:px-8 sm:py-8">
+        <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-16 size-48 rounded-full bg-light-mint/15 blur-3xl"></div>
+
+        <div class="relative max-w-2xl space-y-2">
+            <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+                Portal Siswa
+            </span>
+            <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                {{ __('Keluhan & Bantuan Sesi') }}
+            </h1>
+            <p class="text-sm leading-relaxed text-white/90">
+                {{ __('Laporkan kendala jadwal, kehadiran, atau pengajaran. Tindak lanjut ditangani Admin Pusat melalui penjadwalan ulang atau bantuan manual.') }}
+            </p>
+        </div>
+    </section>
 
     <x-student-nav />
 
     @if ($successMessage !== null)
-        <flux:callout variant="success" icon="check-circle">
-            <flux:callout.text>{{ $successMessage }}</flux:callout.text>
-        </flux:callout>
+        <div class="flex items-start gap-3 rounded-2xl border border-persada-green/35 bg-light-mint/75 px-5 py-3.5 text-sm font-semibold text-[#2f6e1f] shadow-xs">
+            <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+            <p>{{ $successMessage }}</p>
+        </div>
     @endif
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section class="rounded-xl border border-zinc-200 bg-white p-5 space-y-4 dark:border-zinc-800 dark:bg-zinc-900">
-            <flux:heading size="lg">{{ __('Kirim Keluhan Baru') }}</flux:heading>
+        <section class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
+            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="space-y-4 p-6">
+                <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Kirim Keluhan Baru') }}</h2>
 
-            @if ($this->orders->isEmpty())
-                <flux:text class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('Anda belum memiliki pesanan untuk dilaporkan.') }}
-                </flux:text>
-            @else
-                <form wire:submit="submit" class="space-y-4">
-                    <div>
-                        <flux:select wire:model.live="orderId" label="{{ __('Pilih Pesanan') }}" name="order_id">
-                            <option value="">{{ __('Pilih pesanan...') }}</option>
-                            @foreach ($this->orders as $order)
-                                <option value="{{ $order->id }}" wire:key="comp-order-{{ $order->id }}">
-                                    {{ $order->order_code }} - {{ $order->package?->name ?? 'Paket' }}
-                                </option>
-                            @endforeach
-                        </flux:select>
-                        @error('order_id') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                        @error('orderId') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                    </div>
+                @if ($this->orders->isEmpty())
+                    <p class="rounded-xl border border-dashed border-muted-border bg-lavender-gray/40 px-4 py-6 text-center text-sm text-ink-slate/70">
+                        {{ __('Anda belum memiliki pesanan untuk dilaporkan.') }}
+                    </p>
+                @else
+                    <form wire:submit="submit" class="space-y-4">
+                        <div>
+                            <flux:select wire:model.live="orderId" label="{{ __('Pilih Pesanan') }}" name="order_id">
+                                <option value="">{{ __('Pilih pesanan...') }}</option>
+                                @foreach ($this->orders as $order)
+                                    <option value="{{ $order->id }}" wire:key="comp-order-{{ $order->id }}">
+                                        {{ $order->order_code }} - {{ $order->package?->name ?? 'Paket' }}
+                                    </option>
+                                @endforeach
+                            </flux:select>
+                            @error('order_id') <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p> @enderror
+                            @error('orderId') <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p> @enderror
+                        </div>
 
-                    <div>
-                        <flux:select wire:model="classSessionId" label="{{ __('Sesi Terkait (Opsional)') }}" name="class_session_id">
-                            <option value="">{{ __('Tidak spesifik sesi') }}</option>
-                            @foreach ($this->orderSessions as $session)
-                                <option value="{{ $session->id }}" wire:key="comp-session-{{ $session->id }}">
-                                    {{ __('Sesi #:num - :date', ['num' => $session->session_number, 'date' => $session->scheduled_at->format('d M Y, H:i')]) }}
-                                </option>
-                            @endforeach
-                        </flux:select>
-                        @error('class_session_id') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                    </div>
+                        <div>
+                            <flux:select wire:model="classSessionId" label="{{ __('Sesi Terkait (Opsional)') }}" name="class_session_id">
+                                <option value="">{{ __('Tidak spesifik sesi') }}</option>
+                                @foreach ($this->orderSessions as $session)
+                                    <option value="{{ $session->id }}" wire:key="comp-session-{{ $session->id }}">
+                                        {{ __('Sesi #:num - :date', ['num' => $session->session_number, 'date' => $session->scheduled_at->format('d M Y, H:i')]) }}
+                                    </option>
+                                @endforeach
+                            </flux:select>
+                            @error('class_session_id') <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p> @enderror
+                        </div>
 
-                    <div>
-                        <flux:input wire:model="subject" label="{{ __('Judul Keluhan') }}" name="subject" placeholder="{{ __('Ringkasan kendala...') }}" />
-                        @error('subject') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                    </div>
+                        <div>
+                            <flux:input wire:model="subject" label="{{ __('Judul Keluhan') }}" name="subject" placeholder="{{ __('Ringkasan kendala...') }}" />
+                            @error('subject') <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p> @enderror
+                        </div>
 
-                    <div>
-                        <flux:textarea wire:model="description" rows="4" label="{{ __('Deskripsi Lengkap') }}" name="description" />
-                        @error('description') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                    </div>
+                        <div>
+                            <flux:textarea wire:model="description" rows="4" label="{{ __('Deskripsi Lengkap') }}" name="description" />
+                            @error('description') <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p> @enderror
+                        </div>
 
-                    <flux:button type="submit" variant="primary" wire:loading.attr="disabled">
-                        {{ __('Kirim Keluhan') }}
-                    </flux:button>
-                </form>
-            @endif
+                        <flux:button type="submit" variant="primary" wire:loading.attr="disabled" class="min-h-11 cursor-pointer">
+                            {{ __('Kirim Keluhan') }}
+                        </flux:button>
+                    </form>
+                @endif
+            </div>
         </section>
 
-        <section class="rounded-xl border border-zinc-200 bg-white p-5 space-y-4 dark:border-zinc-800 dark:bg-zinc-900">
-            <flux:heading size="lg">{{ __('Riwayat Keluhan') }}</flux:heading>
+        <section class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
+            <div class="h-1.5 w-full bg-gradient-to-r from-persada-green via-aqila-purple to-deep-violet"></div>
+            <div class="space-y-4 p-6">
+                <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Riwayat Keluhan') }}</h2>
 
-            @if ($this->complaints->isEmpty())
-                <flux:text class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('Belum ada keluhan yang dikirim.') }}
-                </flux:text>
-            @else
-                <div class="space-y-3">
-                    @foreach ($this->complaints as $complaint)
-                        <div
-                            wire:key="student-complaint-{{ $complaint->id }}"
-                            class="rounded-lg border border-zinc-200 p-4 space-y-2 dark:border-zinc-800"
-                        >
-                            <div class="flex flex-wrap items-start justify-between gap-2">
-                                <span class="font-semibold text-sm">{{ $complaint->subject }}</span>
-                                <flux:badge size="sm" :color="match ($complaint->status) {
-                                    'resolved' => 'green',
-                                    'reviewing' => 'blue',
-                                    default => 'amber',
-                                }">
-                                    {{ ucfirst($complaint->status) }}
-                                </flux:badge>
+                @if ($this->complaints->isEmpty())
+                    <p class="rounded-xl border border-dashed border-muted-border bg-lavender-gray/40 px-4 py-6 text-center text-sm text-ink-slate/70">
+                        {{ __('Belum ada keluhan yang dikirim.') }}
+                    </p>
+                @else
+                    <div class="space-y-3">
+                        @foreach ($this->complaints as $complaint)
+                            @php
+                                $complaintBadgeClasses = match ($complaint->status) {
+                                    'resolved' => 'border-persada-green/35 bg-light-mint text-[#2f6e1f]',
+                                    'reviewing' => 'border-sky-200 bg-sky-50 text-sky-800',
+                                    default => 'border-amber-200 bg-amber-50 text-amber-800',
+                                };
+                            @endphp
+                            <div
+                                wire:key="student-complaint-{{ $complaint->id }}"
+                                class="space-y-2 rounded-xl border border-muted-border bg-lavender-gray/60 p-4"
+                            >
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <span class="text-sm font-extrabold text-ink-slate">{{ $complaint->subject }}</span>
+                                    <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $complaintBadgeClasses }}">
+                                        {{ ucfirst($complaint->status) }}
+                                    </span>
+                                </div>
+                                <p class="text-xs leading-relaxed text-ink-slate/75">{{ $complaint->description }}</p>
+                                @if ($complaint->resolution_action !== null)
+                                    <div class="rounded-lg border border-aqila-purple/20 bg-soft-lavender/60 px-3 py-1.5 text-xs font-bold text-deep-violet">
+                                        {{ __('Tindak lanjut: :action', ['action' => $this->resolutionLabel($complaint->resolution_action)]) }}
+                                    </div>
+                                @endif
+                                @if (filled($complaint->admin_note))
+                                    <div class="text-xs text-ink-slate/75">
+                                        <span class="font-bold text-ink-slate">{{ __('Catatan Admin: :note', ['note' => $complaint->admin_note]) }}</span>
+                                    </div>
+                                @endif
                             </div>
-                            <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ $complaint->description }}</p>
-                            @if ($complaint->resolution_action !== null)
-                                <div class="text-xs font-medium text-zinc-800 dark:text-zinc-200">
-                                    {{ __('Tindak lanjut: :action', ['action' => $this->resolutionLabel($complaint->resolution_action)]) }}
-                                </div>
-                            @endif
-                            @if (filled($complaint->admin_note))
-                                <div class="text-xs text-zinc-600 dark:text-zinc-400">
-                                    {{ __('Catatan Admin: :note', ['note' => $complaint->admin_note]) }}
-                                </div>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
-            @endif
+                        @endforeach
+                    </div>
+                @endif
+            </div>
         </section>
     </div>
 </div>

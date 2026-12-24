@@ -1,27 +1,28 @@
-<x-layouts::auth :title="__('Email verification')">
-    <div class="mt-4 flex flex-col gap-6">
-        <flux:text class="text-center">
-            {{ __('Please verify your email address by clicking on the link we just emailed to you.') }}
-        </flux:text>
+<x-layouts::auth :title="__('Verifikasi Email')">
+    <div class="flex flex-col gap-6">
+        <x-auth-header
+            :title="__('Verifikasi email Anda')"
+            :description="__('Silakan klik tautan verifikasi yang baru saja kami kirimkan ke alamat email Anda.')"
+        />
 
         @if (session('status') == 'verification-link-sent')
-            <flux:text class="text-center font-medium !dark:text-green-400 !text-green-600">
-                {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-            </flux:text>
+            <div class="rounded-xl border border-persada-green/35 bg-light-mint/70 px-4 py-3 text-center text-sm font-semibold text-[#2f6e1f]">
+                {{ __('Tautan verifikasi baru telah dikirim ke alamat email yang Anda daftarkan.') }}
+            </div>
         @endif
 
-        <div class="flex flex-col items-center justify-between space-y-3">
-            <form method="POST" action="{{ route('verification.send') }}">
+        <div class="flex w-full flex-col items-center gap-3">
+            <form method="POST" action="{{ route('verification.send') }}" class="w-full">
                 @csrf
-                <flux:button type="submit" variant="primary" class="w-full">
-                    {{ __('Resend verification email') }}
+                <flux:button type="submit" variant="primary" class="min-h-11 w-full cursor-pointer">
+                    {{ __('Kirim ulang email verifikasi') }}
                 </flux:button>
             </form>
 
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}" class="w-full">
                 @csrf
-                <flux:button variant="ghost" type="submit" class="text-sm cursor-pointer" data-test="logout-button">
-                    {{ __('Log out') }}
+                <flux:button variant="ghost" type="submit" class="min-h-10 w-full cursor-pointer text-sm text-ink-slate/75" data-test="logout-button">
+                    {{ __('Keluar') }}
                 </flux:button>
             </form>
         </div>

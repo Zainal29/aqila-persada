@@ -32,27 +32,71 @@ new #[Title('FAQ & Testimoni')] #[Layout('layouts::public')] class extends Compo
 
 <div class="space-y-12">
     @push('meta')
-        <meta name="description" content="Pertanyaan umum dan testimoni orang tua maupun siswa mengenai layanan bimbingan belajar Aqila Persada.">
+        @php
+            $faqMetaDescription = 'Pertanyaan umum dan testimoni orang tua maupun siswa mengenai layanan bimbingan belajar Aqila Persada di Semarang.';
+            $faqCanonicalUrl = route('faq.index');
+            $faqSchema = null;
+            if ($this->faqs->isNotEmpty()) {
+                $faqSchema = [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'FAQPage',
+                    'mainEntity' => $this->faqs->map(fn ($faq): array => [
+                        '@type' => 'Question',
+                        'name' => $faq->title_or_author,
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => $faq->content,
+                        ],
+                    ])->values()->all(),
+                ];
+            }
+            $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+        @endphp
+        <meta name="description" content="{{ $faqMetaDescription }}">
+        <link rel="canonical" href="{{ $faqCanonicalUrl }}">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="FAQ &amp; Testimoni - Bimbel Aqila Persada">
+        <meta property="og:description" content="{{ $faqMetaDescription }}">
+        <meta property="og:url" content="{{ $faqCanonicalUrl }}">
+        @if ($faqSchema !== null)
+            <script type="application/ld+json">{!! json_encode($faqSchema, $jsonFlags) !!}</script>
+        @endif
     @endpush
 
-    <section class="space-y-6">
-        <div class="space-y-2">
-            <h1 class="text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">Pertanyaan yang Sering Diajukan</h1>
-            <p class="text-sm text-zinc-600 sm:text-base dark:text-zinc-400">Informasi penting seputar kelas reguler, privat, pembayaran, dan laporan belajar.</p>
+    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
+        <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
+        <div class="relative flex flex-wrap items-end justify-between gap-6">
+            <div class="max-w-2xl space-y-3">
+                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+                    Pusat Bantuan &amp; Cerita
+                </span>
+                <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Pertanyaan yang Sering Diajukan</h1>
+                <p class="text-sm leading-relaxed text-white/90 sm:text-base">Informasi penting seputar kelas reguler, privat, pembayaran, dan laporan belajar.</p>
+            </div>
+            <a href="{{ route('booking.create') }}" class="inline-flex items-center justify-center rounded-full bg-persada-green px-5 py-2.5 text-sm font-bold text-ink-slate shadow-sm transition hover:bg-light-mint" wire:navigate>
+                Pesan Kelas
+            </a>
         </div>
+    </section>
 
+    <section class="space-y-5">
         @if ($this->faqs->isEmpty())
-            <div class="rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
+            <div class="rounded-2xl border border-dashed border-muted-border bg-white p-10 text-center text-sm text-ink-slate/70">
                 Daftar FAQ belum dipublikasikan saat ini.
             </div>
         @else
             <div class="space-y-3">
                 @foreach ($this->faqs as $faq)
-                    <details class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-                        <summary class="cursor-pointer list-none font-semibold text-zinc-900 dark:text-white">
-                            {{ $faq->title_or_author }}
+                    <details wire:key="faq-{{ $faq->id }}" class="group rounded-2xl border border-muted-border bg-white p-5 shadow-xs open:border-aqila-purple/40 open:bg-soft-lavender/25">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-ink-slate">
+                            <span>{{ $faq->title_or_author }}</span>
+                            <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-soft-lavender text-deep-violet transition group-open:rotate-180 group-open:bg-deep-violet group-open:text-white">
+                                <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+                                </svg>
+                            </span>
                         </summary>
-                        <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+                        <p class="mt-3 text-sm leading-relaxed text-ink-slate/80">
                             {{ $faq->content }}
                         </p>
                     </details>
@@ -63,32 +107,40 @@ new #[Title('FAQ & Testimoni')] #[Layout('layouts::public')] class extends Compo
 
     <section class="space-y-6">
         <div class="space-y-1">
-            <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Testimoni</h2>
-            <p class="text-sm text-zinc-600 dark:text-zinc-400">Cerita pengalaman dari siswa dan orang tua yang telah bergabung.</p>
+            <span class="inline-flex items-center rounded-full bg-light-mint px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-[#2f6e1f]">
+                Cerita Mereka
+            </span>
+            <h2 class="text-2xl font-extrabold tracking-tight text-ink-slate sm:text-3xl">Testimoni</h2>
+            <p class="text-sm text-ink-slate/70">Cerita pengalaman dari siswa dan orang tua yang telah bergabung.</p>
         </div>
 
         @if ($this->testimonials->isEmpty())
-            <div class="rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
+            <div class="rounded-2xl border border-dashed border-muted-border bg-white p-10 text-center text-sm text-ink-slate/70">
                 Belum ada testimoni yang ditayangkan saat ini.
             </div>
         @else
             <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($this->testimonials as $testimonial)
-                    <blockquote class="flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+                    <blockquote wire:key="testimonial-{{ $testimonial->id }}" class="flex flex-col justify-between rounded-2xl border border-muted-border bg-white p-6 shadow-xs transition duration-200 hover:border-aqila-purple/35 hover:shadow-sm">
                         <div class="space-y-3">
                             @if ($testimonial->rating !== null && $testimonial->rating > 0)
-                                <p class="text-sm font-medium text-amber-500" aria-label="Rating {{ $testimonial->rating }} dari 5">
-                                    {{ str_repeat('★', min(5, $testimonial->rating)) }}{{ str_repeat('☆', max(0, 5 - $testimonial->rating)) }}
-                                </p>
+                                @php($starCount = min(5, max(0, (int) $testimonial->rating)))
+                                <div class="flex items-center gap-0.5" aria-label="Rating {{ $testimonial->rating }} dari 5">
+                                    @for ($i = 1; $i <= 5; $i++)
+                                        <svg class="size-4 {{ $i <= $starCount ? 'text-persada-green' : 'text-muted-border' }}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" clip-rule="evenodd" />
+                                        </svg>
+                                    @endfor
+                                </div>
                             @endif
-                            <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+                            <p class="text-sm leading-relaxed text-ink-slate/85">
                                 &ldquo;{{ $testimonial->content }}&rdquo;
                             </p>
                         </div>
-                        <footer class="mt-4 border-t border-zinc-100 pt-4 text-sm dark:border-zinc-800">
-                            <p class="font-semibold text-zinc-900 dark:text-white">{{ $testimonial->title_or_author }}</p>
+                        <footer class="mt-5 border-t border-muted-border pt-4 text-sm">
+                            <p class="font-bold text-ink-slate">{{ $testimonial->title_or_author }}</p>
                             @if (filled($testimonial->role_label))
-                                <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $testimonial->role_label }}</p>
+                                <p class="text-xs font-medium text-deep-violet">{{ $testimonial->role_label }}</p>
                             @endif
                         </footer>
                     </blockquote>

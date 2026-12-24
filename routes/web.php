@@ -7,6 +7,7 @@ use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\PayoutProofController;
 use App\Http\Controllers\ReportVerificationController;
 use App\Http\Controllers\SessionNoShowPhotoController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Webhooks\XenditWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,7 @@ Route::livewire('/blog/{slug}', 'pages::blog.show')->name('blog.show');
 Route::livewire('/cabang', 'pages::branches.index')->name('branches.index');
 Route::livewire('/faq', 'pages::faq.index')->name('faq.index');
 Route::livewire('/halaman/{slug}', 'pages::page.show')->name('page.show');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::livewire('/pesan', 'pages::booking.create')->name('booking.create');
 

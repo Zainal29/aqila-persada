@@ -1,36 +1,44 @@
-<x-layouts::auth :title="__('Confirm password')">
+<x-layouts::auth :title="__('Konfirmasi Kata Sandi')">
     <div class="flex flex-col gap-6">
-        <x-auth-header
-            :title="__('Confirm password')"
-            :description="__('This is a secure area of the application. Please confirm your password before continuing.')"
-        />
+        <div class="space-y-3 text-center">
+            <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-xs font-bold uppercase tracking-wider text-deep-violet">
+                {{ __('Keamanan Akun') }}
+            </span>
+
+            <x-auth-header
+                :title="__('Konfirmasi kata sandi')"
+                :description="__('Area ini dilindungi. Mohon konfirmasi kata sandi Anda sebelum melanjutkan.')"
+            />
+        </div>
 
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        <x-passkey-verify
-            options-route="passkey.confirm-options"
-            submit-route="passkey.confirm"
-            :label="__('Confirm with passkey')"
-            :loading-label="__('Confirming...')"
-            :separator="__('Or confirm with password')"
-        />
-
-        <form method="POST" action="{{ route('password.confirm.store') }}" class="flex flex-col gap-6">
-            @csrf
-
-            <flux:input
-                name="password"
-                :label="__('Password')"
-                type="password"
-                required
-                autocomplete="current-password"
-                :placeholder="__('Password')"
-                viewable
+        <div class="flex flex-col gap-5 rounded-2xl border border-muted-border/80 bg-lavender-gray/45 p-5">
+            <x-passkey-verify
+                options-route="passkey.confirm-options"
+                submit-route="passkey.confirm"
+                :label="__('Konfirmasi dengan passkey')"
+                :loading-label="__('Memverifikasi...')"
+                :separator="__('Atau konfirmasi dengan kata sandi')"
             />
 
-            <flux:button variant="primary" type="submit" class="w-full" data-test="confirm-password-button">
-                {{ __('Confirm') }}
-            </flux:button>
-        </form>
+            <form method="POST" action="{{ route('password.confirm.store') }}" class="flex flex-col gap-5">
+                @csrf
+
+                <flux:input
+                    name="password"
+                    :label="__('Kata sandi')"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                    :placeholder="__('Kata sandi')"
+                    viewable
+                />
+
+                <flux:button variant="primary" type="submit" class="min-h-11 w-full cursor-pointer" data-test="confirm-password-button">
+                    {{ __('Konfirmasi') }}
+                </flux:button>
+            </form>
+        </div>
     </div>
 </x-layouts::auth>

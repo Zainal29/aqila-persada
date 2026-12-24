@@ -66,7 +66,9 @@
     }"
 >
     <template x-if="!supported">
-        <flux:text>{{ __('Passkeys are not supported in this browser.') }}</flux:text>
+        <p class="rounded-xl border border-dashed border-muted-border bg-lavender-gray/45 px-4 py-3 text-sm text-ink-slate/70">
+            {{ __('Passkeys are not supported in this browser.') }}
+        </p>
     </template>
 
     <template x-if="supported && !showForm">
@@ -74,6 +76,7 @@
             <flux:button
                 variant="primary"
                 icon="plus"
+                class="min-h-10 cursor-pointer"
                 x-on:click="showForm = true"
             >
                 {{ __('Add passkey') }}
@@ -82,7 +85,7 @@
     </template>
 
     <template x-if="supported && showForm">
-        <div class="space-y-4 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4">
+        <div class="space-y-4 rounded-2xl border border-muted-border bg-lavender-gray/60 p-4">
             <flux:input
                 label="{{ __('Passkey name') }}"
                 x-model="name"
@@ -91,13 +94,16 @@
                 x-ref="passkeyNameInput"
                 x-init="$nextTick(() => $refs.passkeyNameInput?.focus())"
             />
-            <flux:text class="!mt-1">{{ __('Give this passkey a name to help you identify it later.') }}</flux:text>
+            <p class="!mt-1.5 text-xs leading-relaxed text-ink-slate/65">
+                {{ __('Give this passkey a name to help you identify it later.') }}
+            </p>
 
-            <p x-show="error" x-text="error" x-cloak class="text-sm text-red-600 dark:text-red-400"></p>
+            <p x-show="error" x-text="error" x-cloak class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-700"></p>
 
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
                 <flux:button
                     variant="primary"
+                    class="min-h-10 cursor-pointer"
                     x-on:click="register()"
                     x-bind:disabled="loading || !name.trim()"
                 >
@@ -106,6 +112,7 @@
                 </flux:button>
                 <flux:button
                     variant="ghost"
+                    class="min-h-10 cursor-pointer text-ink-slate/80 hover:bg-soft-lavender/60 hover:text-deep-violet"
                     x-on:click="cancel()"
                 >
                     {{ __('Cancel') }}

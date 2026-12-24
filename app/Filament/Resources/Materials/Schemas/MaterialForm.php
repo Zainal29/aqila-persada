@@ -8,6 +8,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -25,11 +26,16 @@ class MaterialForm
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
-                        TextInput::make('grade_level')
+                        ToggleButtons::make('grade_level')
                             ->label('Jenjang')
-                            ->required()
-                            ->maxLength(30)
-                            ->placeholder('Contoh: SD, SMP, SMA'),
+                            ->options([
+                                'TK' => 'TK',
+                                'SD' => 'SD',
+                                'SMP' => 'SMP',
+                                'SMA' => 'SMA',
+                            ])
+                            ->inline()
+                            ->required(),
                         Select::make('package_id')
                             ->label('Paket Terkait')
                             ->options(fn (): array => Package::query()

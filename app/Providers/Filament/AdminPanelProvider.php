@@ -10,7 +10,6 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -28,9 +27,14 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('Aqila Persada Admin')
+            ->brandLogo(fn () => view('components.filament-brand-logo'))
+            ->brandLogoHeight('2.5rem')
+            ->favicon(asset('favicon.png?v=2'))
             ->login()
+            ->font('Plus Jakarta Sans')
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => '#6B2380',
+                'success' => '#5CBF40',
             ])
             ->navigationGroups([
                 NavigationGroup::make('Operasional Harian'),

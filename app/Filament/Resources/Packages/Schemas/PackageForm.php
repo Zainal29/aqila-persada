@@ -40,6 +40,7 @@ class PackageForm
                                 'TK' => 'TK',
                                 'SD' => 'SD',
                                 'SMP' => 'SMP',
+                                'SMA' => 'SMA',
                             ])
                             ->required(),
                         TextInput::make('session_count')

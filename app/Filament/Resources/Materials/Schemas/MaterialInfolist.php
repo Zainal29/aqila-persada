@@ -27,6 +27,10 @@ class MaterialInfolist
                         TextEntry::make('package.name')
                             ->label('Paket Terkait')
                             ->placeholder('Semua paket sesuai jenjang'),
+                        TextEntry::make('package.price')
+                            ->label('Harga Paket')
+                            ->money('IDR', decimalPlaces: 0, locale: 'id')
+                            ->placeholder('-'),
                         IconEntry::make('is_published')
                             ->label('Status Terbit')
                             ->boolean()

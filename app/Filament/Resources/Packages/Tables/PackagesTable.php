@@ -59,6 +59,7 @@ class PackagesTable
                         'TK' => 'TK',
                         'SD' => 'SD',
                         'SMP' => 'SMP',
+                        'SMA' => 'SMA',
                     ]),
                 TernaryFilter::make('is_active')
                     ->label('Status Aktif'),

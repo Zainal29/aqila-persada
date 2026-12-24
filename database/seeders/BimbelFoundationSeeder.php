@@ -29,6 +29,10 @@ class BimbelFoundationSeeder extends Seeder
             ['key' => 'tax_percent', 'group' => 'finance', 'value' => '0', 'value_type' => 'float', 'is_required_before_launch' => true],
             ['key' => 'affiliate_commission_percent', 'group' => 'commission', 'value' => '0', 'value_type' => 'float', 'is_required_before_launch' => true],
             ['key' => 'branch_commission_percent', 'group' => 'commission', 'value' => '0', 'value_type' => 'float', 'is_required_before_launch' => true],
+            ['key' => 'contact_whatsapp', 'group' => 'contact', 'value' => '', 'value_type' => 'string', 'is_required_before_launch' => false],
+            ['key' => 'contact_address', 'group' => 'contact', 'value' => '', 'value_type' => 'string', 'is_required_before_launch' => false],
+            ['key' => 'contact_hours', 'group' => 'contact', 'value' => '', 'value_type' => 'string', 'is_required_before_launch' => false],
+            ['key' => 'service_areas', 'group' => 'contact', 'value' => '', 'value_type' => 'string', 'is_required_before_launch' => false],
         ];
 
         // insertOrIgnore mencegah nilai yang sudah diubah Admin Pusat tertimpa saat seeder dijalankan ulang

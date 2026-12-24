@@ -42,8 +42,15 @@ class BookingService
     {
         $validated = $this->validateBaseInput($input);
         $normalizedPhoneWa = self::normalizeIndonesianPhone((string) $validated['phone_wa']);
+        $firstSessionAt = CarbonImmutable::parse((string) $validated['scheduled_at']);
 
-        $invoice = DB::transaction(function () use ($user, $validated, $normalizedPhoneWa): Invoice {
+        if ($firstSessionAt->lte(now())) {
+            throw ValidationException::withMessages([
+                'scheduled_at' => 'Jadwal sesi pertama harus di waktu yang akan datang.',
+            ]);
+        }
+
+        $invoice = DB::transaction(function () use ($user, $validated, $normalizedPhoneWa, $firstSessionAt): Invoice {
             /** @var User $lockedUser */
             $lockedUser = User::query()
                 ->lockForUpdate()
@@ -55,7 +62,13 @@ class BookingService
                 ]);
             }
 
-            $maxOpenInvoices = max(1, (int) $this->getNumericSetting('max_open_invoices_per_account', self::DEFAULT_MAX_OPEN_INVOICES));
+            $settings = $this->loadNumericSettings([
+                'max_open_invoices_per_account' => self::DEFAULT_MAX_OPEN_INVOICES,
+                'tax_percent' => 0.0,
+                'payment_deadline_hours' => self::DEFAULT_PAYMENT_DEADLINE_HOURS,
+            ]);
+
+            $maxOpenInvoices = max(1, (int) $settings['max_open_invoices_per_account']);
 
             $openInvoicesCount = Invoice::query()
                 ->where('student_id', $lockedUser->id)
@@ -117,13 +130,12 @@ class BookingService
             $basePrice = round((float) $package->price, 2);
             $discountAmount = 0.0;
             $subtotal = max(0.0, round($basePrice + $distanceFee - $discountAmount, 2));
-            $taxPercent = max(0.0, $this->getNumericSetting('tax_percent', 0.0));
+            $taxPercent = max(0.0, $settings['tax_percent']);
             $taxAmount = round($subtotal * ($taxPercent / 100), 2);
             $totalAmount = round($subtotal + $taxAmount, 2);
 
-            $firstSessionAt = CarbonImmutable::parse((string) $validated['scheduled_at']);
             $sessionCount = max(1, (int) $package->session_count);
-            $deadlineHours = max(1, (int) $this->getNumericSetting('payment_deadline_hours', self::DEFAULT_PAYMENT_DEADLINE_HOURS));
+            $deadlineHours = max(1, (int) $settings['payment_deadline_hours']);
 
             $lockedUser->phone_wa = $normalizedPhoneWa;
             $lockedUser->save();
@@ -178,10 +190,14 @@ class BookingService
             return $invoice->load(['order.sessions', 'order.package', 'order.branch', 'order.branchClass', 'order.mentor', 'order.affiliate', 'student']);
         });
 
-        $this->notificationTemplateService->sendInvoiceEmail(
-            NotificationTemplateService::INVOICE_CREATED_EMAIL,
-            $invoice,
-        );
+        try {
+            $this->notificationTemplateService->sendInvoiceEmail(
+                NotificationTemplateService::INVOICE_CREATED_EMAIL,
+                $invoice,
+            );
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
 
         return $invoice;
     }
@@ -361,9 +377,13 @@ class BookingService
                 ->where('status', 'approved')
                 ->first();
 
-            if (! $centralBranch instanceof Branch) {
+            if (
+                ! $centralBranch instanceof Branch
+                || $centralBranch->lat === null
+                || $centralBranch->lng === null
+            ) {
                 throw ValidationException::withMessages([
-                    'branch_id' => 'Cabang pusat aktif belum tersedia sebagai titik asal perhitungan jarak kelas Privat.',
+                    'student_address' => 'Cabang pusat aktif atau koordinatnya belum tersedia sebagai titik asal perhitungan jarak kelas Privat.',
                 ]);
             }
 
@@ -442,14 +462,25 @@ class BookingService
         return $number;
     }
 
-    private function getNumericSetting(string $key, float $default): float
+    /**
+     * @param  array<string, float>  $defaults
+     * @return array<string, float>
+     */
+    private function loadNumericSettings(array $defaults): array
     {
-        $raw = Setting::query()->where('key', $key)->value('value');
+        $values = Setting::query()
+            ->whereIn('key', array_keys($defaults))
+            ->pluck('value', 'key');
 
-        if ($raw === null || $raw === '' || ! is_numeric($raw)) {
-            return $default;
+        $resolved = [];
+
+        foreach ($defaults as $key => $default) {
+            $raw = $values->get($key);
+            $resolved[$key] = ($raw === null || $raw === '' || ! is_numeric($raw))
+                ? $default
+                : (float) $raw;
         }
 
-        return (float) $raw;
+        return $resolved;
     }
 }

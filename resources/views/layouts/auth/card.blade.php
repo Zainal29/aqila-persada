@@ -1,23 +1,27 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-neutral-100 antialiased dark:bg-linear-to-b dark:from-neutral-950 dark:to-neutral-900">
-        <div class="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div class="flex w-full max-w-md flex-col gap-6">
-                <a href="{{ route('home') }}" class="flex flex-col items-center gap-2 font-medium" wire:navigate>
-                    <span class="flex h-9 w-9 items-center justify-center rounded-md">
-                        <x-app-logo-icon class="size-9 fill-current text-black dark:text-white" />
-                    </span>
+    <body class="min-h-screen bg-lavender-gray font-sans text-ink-slate antialiased">
+        <div class="relative flex min-h-svh flex-col items-center justify-center overflow-hidden gap-6 p-6 md:p-10">
+            <div class="fixed top-4 right-4 z-30">
+                <x-theme-toggle />
+            </div>
+            <div class="pointer-events-none absolute -top-32 -left-32 size-96 rounded-full bg-aqila-purple/12 blur-3xl"></div>
+            <div class="pointer-events-none absolute -right-28 -bottom-28 size-96 rounded-full bg-persada-green/15 blur-3xl"></div>
 
-                    <span class="sr-only">{{ config('app.name', 'Laravel') }}</span>
+            <div class="relative flex w-full max-w-md flex-col gap-6">
+                <a href="{{ route('home') }}" class="mx-auto inline-flex items-center gap-3 font-extrabold text-ink-slate transition hover:opacity-90" wire:navigate>
+                    <span class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-md shadow-deep-violet/15 ring-1 ring-deep-violet/15">
+                        <x-app-logo-icon class="size-full object-contain" />
+                    </span>
+                    <span class="text-lg tracking-tight text-deep-violet">{{ config('app.name', 'Aqila Persada') }}</span>
                 </a>
 
-                <div class="flex flex-col gap-6">
-                    <div class="rounded-xl border bg-white dark:bg-stone-950 dark:border-stone-800 text-stone-800 shadow-xs">
-                        <div class="px-10 py-8">{{ $slot }}</div>
-                    </div>
+                <div class="overflow-hidden rounded-3xl border border-muted-border bg-white shadow-lg shadow-deep-violet/8 dark:shadow-black/40">
+                    <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+                    <div class="px-8 py-8 sm:px-10">{{ $slot }}</div>
                 </div>
             </div>
         </div>
