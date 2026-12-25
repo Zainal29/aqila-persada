@@ -75,7 +75,7 @@ new #[Title('Blog & Artikel')] #[Layout('layouts::public')] class extends Compon
         <script type="application/ld+json">{!! json_encode($blogBreadcrumb, $jsonFlags) !!}</script>
     @endpush
 
-    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
+    <section class="aqila-enter hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
         <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
         <div class="relative max-w-2xl space-y-3">
             <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
@@ -91,7 +91,8 @@ new #[Title('Blog & Artikel')] #[Layout('layouts::public')] class extends Compon
             <button
                 type="button"
                 wire:click="selectCategory('')"
-                class="rounded-full border px-4 py-1.5 text-sm font-bold transition {{ $category === '' ? 'border-deep-violet bg-deep-violet text-white shadow-xs' : 'border-muted-border bg-white text-ink-slate/80 hover:border-aqila-purple/40 hover:text-deep-violet' }}"
+                aria-pressed="{{ $category === '' ? 'true' : 'false' }}"
+                class="cursor-pointer rounded-full border px-4 py-1.5 text-sm font-bold transition duration-200 active:scale-[0.97] {{ $category === '' ? 'border-deep-violet bg-deep-violet text-white shadow-xs' : 'border-muted-border bg-white text-ink-slate/80 hover:-translate-y-px hover:border-aqila-purple/40 hover:text-deep-violet' }}"
             >
                 Semua
             </button>
@@ -99,7 +100,8 @@ new #[Title('Blog & Artikel')] #[Layout('layouts::public')] class extends Compon
                 <button
                     type="button"
                     wire:click="selectCategory(@js($itemCategory))"
-                    class="rounded-full border px-4 py-1.5 text-sm font-bold transition {{ $category === $itemCategory ? 'border-deep-violet bg-deep-violet text-white shadow-xs' : 'border-muted-border bg-white text-ink-slate/80 hover:border-aqila-purple/40 hover:text-deep-violet' }}"
+                    aria-pressed="{{ $category === $itemCategory ? 'true' : 'false' }}"
+                    class="cursor-pointer rounded-full border px-4 py-1.5 text-sm font-bold transition duration-200 active:scale-[0.97] {{ $category === $itemCategory ? 'border-deep-violet bg-deep-violet text-white shadow-xs' : 'border-muted-border bg-white text-ink-slate/80 hover:-translate-y-px hover:border-aqila-purple/40 hover:text-deep-violet' }}"
                 >
                     {{ $itemCategory }}
                 </button>
@@ -112,12 +114,14 @@ new #[Title('Blog & Artikel')] #[Layout('layouts::public')] class extends Compon
             Belum ada artikel yang ditayangkan pada kategori ini.
         </div>
     @else
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div wire:key="posts-grid-{{ md5($category.'|'.$this->posts->currentPage()) }}" wire:loading.class="opacity-65" wire:target="selectCategory,gotoPage,nextPage,previousPage,setPage" class="grid gap-6 transition-opacity duration-150 md:grid-cols-2 lg:grid-cols-3">
             @foreach ($this->posts as $post)
                 @php($thumbUrl = app(\App\Services\PublicContentService::class)->resolvePublicImageUrl($post->thumbnail_path))
-                <article wire:key="post-{{ $post->id }}" class="flex flex-col overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-aqila-purple/45 hover:shadow-md">
+                <article wire:key="post-{{ $post->id }}" style="--enter-i: {{ $loop->index }}" class="group aqila-card-lift aqila-enter flex flex-col overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs transition duration-200 hover:border-aqila-purple/45 hover:shadow-md">
                     @if ($thumbUrl !== null)
-                        <img src="{{ $thumbUrl }}" alt="{{ $post->title }}" class="aspect-video w-full object-cover" loading="lazy" />
+                        <div class="overflow-hidden">
+                            <img src="{{ $thumbUrl }}" alt="{{ $post->title }}" class="aspect-video w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transform-none" loading="lazy" />
+                        </div>
                     @else
                         <div class="hero-showcase-gradient flex aspect-video w-full items-end p-5 text-white">
                             <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-sm">
@@ -146,8 +150,9 @@ new #[Title('Blog & Artikel')] #[Layout('layouts::public')] class extends Compon
                             @endif
                         </div>
 
-                        <a href="{{ route('blog.show', $post->slug) }}" class="mt-4 inline-flex items-center text-sm font-bold text-deep-violet transition hover:text-aqila-purple" wire:navigate>
-                            Baca artikel &rarr;
+                        <a href="{{ route('blog.show', $post->slug) }}" class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-deep-violet transition hover:text-aqila-purple" wire:navigate>
+                            <span>Baca artikel</span>
+                            <span aria-hidden="true" class="inline-block transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none">&rarr;</span>
                         </a>
                     </div>
                 </article>

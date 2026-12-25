@@ -79,11 +79,12 @@ new #[Title('Artikel')] #[Layout('layouts::public')] class extends Component
         <script type="application/ld+json">{!! json_encode($postSchema, $jsonFlags) !!}</script>
     @endpush
 
-    <a href="{{ route('blog.index') }}" class="inline-flex items-center gap-1.5 rounded-full border border-muted-border bg-white px-4 py-1.5 text-sm font-bold text-deep-violet shadow-xs transition hover:border-aqila-purple/40 hover:bg-soft-lavender/40" wire:navigate>
-        &larr; Kembali ke Blog
+    <a href="{{ route('blog.index') }}" class="group inline-flex items-center gap-1.5 rounded-full border border-muted-border bg-white px-4 py-1.5 text-sm font-bold text-deep-violet shadow-xs transition duration-200 hover:border-aqila-purple/40 hover:bg-soft-lavender/40 active:scale-[0.98]" wire:navigate>
+        <span aria-hidden="true" class="inline-block transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none">&larr;</span>
+        <span>Kembali ke Blog</span>
     </a>
 
-    <header class="space-y-4 rounded-2xl border border-muted-border bg-white p-6 shadow-xs sm:p-8">
+    <header class="aqila-enter space-y-4 rounded-2xl border border-muted-border bg-white p-6 shadow-xs sm:p-8">
         <div class="flex flex-wrap items-center gap-2.5 text-xs text-ink-slate/65">
             @if (filled($this->post->category))
                 <span class="rounded-full bg-soft-lavender px-3 py-1 font-bold text-deep-violet">
@@ -113,10 +114,10 @@ new #[Title('Artikel')] #[Layout('layouts::public')] class extends Component
 
     @php($thumbUrl = app(\App\Services\PublicContentService::class)->resolvePublicImageUrl($this->post->thumbnail_path))
     @if ($thumbUrl !== null)
-        <img src="{{ $thumbUrl }}" alt="{{ $this->post->title }}" class="w-full rounded-2xl border border-muted-border object-cover shadow-xs" />
+        <img src="{{ $thumbUrl }}" alt="{{ $this->post->title }}" style="--enter-i: 1" class="aqila-enter w-full rounded-2xl border border-muted-border object-cover shadow-xs" />
     @endif
 
-    <div class="space-y-4 rounded-2xl border border-muted-border bg-white p-6 text-ink-slate/90 shadow-xs sm:p-10 [&_a]:font-semibold [&_a]:text-deep-violet [&_a]:underline [&_a:hover]:text-aqila-purple [&_blockquote]:rounded-r-xl [&_blockquote]:border-l-4 [&_blockquote]:border-aqila-purple/50 [&_blockquote]:bg-soft-lavender/35 [&_blockquote]:px-4 [&_blockquote]:py-2 [&_blockquote]:italic [&_code]:rounded [&_code]:bg-soft-lavender/60 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-deep-violet [&_h2]:mt-7 [&_h2]:text-xl [&_h2]:font-extrabold [&_h2]:text-ink-slate [&_h3]:mt-5 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-ink-slate [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6 [&_p]:leading-7 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink-slate [&_pre]:p-4 [&_pre]:text-white [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6">
+    <div style="--enter-i: 2" class="aqila-enter space-y-4 rounded-2xl border border-muted-border bg-white p-6 text-ink-slate/90 shadow-xs sm:p-10 [&_a]:font-semibold [&_a]:text-deep-violet [&_a]:underline [&_a:hover]:text-aqila-purple [&_blockquote]:rounded-r-xl [&_blockquote]:border-l-4 [&_blockquote]:border-aqila-purple/50 [&_blockquote]:bg-soft-lavender/35 [&_blockquote]:px-4 [&_blockquote]:py-2 [&_blockquote]:italic [&_code]:rounded [&_code]:bg-soft-lavender/60 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-deep-violet [&_h2]:mt-7 [&_h2]:text-xl [&_h2]:font-extrabold [&_h2]:text-ink-slate [&_h3]:mt-5 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-ink-slate [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6 [&_p]:leading-7 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink-slate [&_pre]:p-4 [&_pre]:text-white [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6">
         {!! \App\Support\SafeHtmlRenderer::render($this->post->body) !!}
     </div>
 </article>

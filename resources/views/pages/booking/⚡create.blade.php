@@ -1019,7 +1019,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
         $lockedPackage = $this->selectedPackage;
     @endphp
 
-    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
+    <section class="aqila-enter hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
         <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
         <div class="relative max-w-2xl space-y-3">
             <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
@@ -1036,7 +1036,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
 
     @if ($this->catalogPackages->isNotEmpty())
         <section aria-labelledby="daftar-paket-heading" class="space-y-4">
-            <div class="flex flex-wrap items-end justify-between gap-2">
+            <div style="--enter-i: 1" class="aqila-enter flex flex-wrap items-end justify-between gap-2">
                 <div class="space-y-1">
                     <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-deep-violet">
                         Katalog Program
@@ -1056,10 +1056,11 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                         type="button"
                         wire:key="catalog-package-{{ $catalogPackage->id }}"
                         wire:click="selectPackage({{ $catalogPackage->id }})"
+                        style="--enter-i: {{ $loop->index + 1 }}"
                         @class([
-                            'cursor-pointer rounded-2xl border p-5 text-left transition focus:outline-hidden focus:ring-2 focus:ring-deep-violet/40',
+                            'aqila-enter cursor-pointer rounded-2xl border p-5 text-left transition duration-200 active:scale-[0.99] focus:outline-hidden focus:ring-2 focus:ring-deep-violet/40',
                             'border-deep-violet bg-soft-lavender/45 shadow-sm ring-2 ring-deep-violet/15' => $packageId === $catalogPackage->id,
-                            'border-muted-border bg-white shadow-xs hover:-translate-y-0.5 hover:border-aqila-purple/45 hover:shadow-md' => $packageId !== $catalogPackage->id,
+                            'aqila-card-lift border-muted-border bg-white shadow-xs hover:border-aqila-purple/45 hover:shadow-md' => $packageId !== $catalogPackage->id,
                         ])
                     >
                         <div class="flex items-start justify-between gap-2">
@@ -1104,7 +1105,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
         <div class="space-y-6 lg:col-span-2">
-            <section class="overflow-hidden rounded-2xl border border-deep-violet/25 bg-white shadow-md shadow-deep-violet/10 dark:border-muted-border dark:shadow-black/30">
+            <section style="--enter-i: 2" class="aqila-enter overflow-hidden rounded-2xl border border-deep-violet/25 bg-white shadow-md shadow-deep-violet/10 dark:border-muted-border dark:shadow-black/30">
                 <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
                 <div class="space-y-5 p-6 sm:p-8">
                     <h2 class="text-xl font-extrabold text-ink-slate">{{ __('Detail Pemesanan') }}</h2>
@@ -1112,7 +1113,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                     @if ($lockedPackage !== null)
                         <div
                             wire:key="locked-package-{{ $lockedPackage->id }}"
-                            class="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-aqila-purple/30 bg-soft-lavender/35 p-4 sm:p-5"
+                            class="aqila-enter flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-aqila-purple/30 bg-soft-lavender/35 p-4 sm:p-5"
                         >
                             <div class="space-y-2">
                                 <div class="text-xs font-bold uppercase tracking-wider text-deep-violet">
@@ -1155,7 +1156,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                             <p class="text-sm font-medium text-rose-600">{{ $message }}</p>
                         @enderror
                     @else
-                        <div wire:key="package-filter-controls" class="space-y-5">
+                        <div wire:key="package-filter-controls" class="aqila-enter space-y-5">
                             <p class="text-sm text-ink-slate/70">
                                 {{ __('Pilih salah satu kartu paket di atas, atau gunakan filter di bawah untuk memilih paket.') }}
                             </p>
@@ -1195,7 +1196,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                             {{ __('Pilih paket belajar terlebih dahulu untuk mengatur jadwal kelas reguler atau lokasi kelas privat.') }}
                         </div>
                     @elseif ($classType === 'reguler')
-                        <div wire:key="reguler-section" class="space-y-4 border-t border-muted-border pt-5">
+                        <div wire:key="reguler-section" class="aqila-enter space-y-4 border-t border-muted-border pt-5">
                             <flux:select wire:model.live="branchId" label="{{ __('Cabang Aktif') }}" name="branch_id">
                                 <option value="">{{ __('Pilih cabang...') }}</option>
                                 @foreach ($this->activeBranches as $branch)
@@ -1231,7 +1232,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                             </div>
                         </div>
                     @else
-                        <div wire:key="private-section" class="space-y-4 border-t border-muted-border pt-5">
+                        <div wire:key="private-section" class="aqila-enter space-y-4 border-t border-muted-border pt-5">
                             <div>
                                 <flux:select wire:model.live="mentorId" label="{{ __('Mentor Privat (Opsional)') }}" name="mentor_id">
                                     <option value="">{{ __('Otomatis (hitung jarak dari Cabang Pusat)') }}</option>
@@ -1301,22 +1302,31 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                                             wire:click="applyGoogleMapsLink"
                                             wire:loading.attr="disabled"
                                             wire:target="applyGoogleMapsLink"
-                                            class="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-deep-violet px-4 text-xs font-bold text-white transition hover:bg-aqila-purple disabled:cursor-wait disabled:opacity-60"
+                                            class="aqila-morph-btn min-h-10 shrink-0 cursor-pointer rounded-xl bg-deep-violet px-4 text-xs font-bold text-white transition duration-200 hover:bg-aqila-purple active:scale-[0.98] disabled:cursor-wait disabled:opacity-80"
                                         >
-                                            <span wire:loading.remove wire:target="applyGoogleMapsLink">{{ __('Ambil Titik') }}</span>
-                                            <span wire:loading wire:target="applyGoogleMapsLink">{{ __('Mencari...') }}</span>
+                                            <span class="aqila-morph-idle">
+                                                <flux:icon.map-pin class="size-3.5" />
+                                                <span>{{ __('Ambil Titik') }}</span>
+                                            </span>
+                                            <span class="aqila-morph-busy" aria-hidden="true">
+                                                <svg class="size-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
+                                                    <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z" />
+                                                </svg>
+                                                <span>{{ __('Mencari...') }}</span>
+                                            </span>
                                         </button>
                                     </div>
                                     <p class="text-[11px] leading-relaxed text-ink-slate/65">
                                         {{ __('Di aplikasi Google Maps, cari rumah/warung patokan → tekan Bagikan → Salin link, lalu tempel di sini. Pin bakal pindah otomatis.') }}
                                     </p>
                                     @if ($googleMapsStatus !== '')
-                                        <p class="rounded-lg border border-persada-green/35 bg-light-mint/70 px-3 py-1.5 text-xs font-semibold text-[#2f6e1f]">
+                                        <p class="aqila-enter rounded-lg border border-persada-green/35 bg-light-mint/70 px-3 py-1.5 text-xs font-semibold text-[#2f6e1f]">
                                             {{ $googleMapsStatus }}
                                         </p>
                                     @endif
                                     @if ($googleMapsError !== '')
-                                        <p class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
+                                        <p class="aqila-enter rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
                                             {{ $googleMapsError }}
                                         </p>
                                     @endif
@@ -1351,7 +1361,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                                                     :class="mapStyle === 'satellite'
                                                         ? 'bg-deep-violet text-white shadow-xs'
                                                         : 'text-ink-slate/75 hover:text-ink-slate'"
-                                                    class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition"
+                                                    class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition duration-200 active:scale-[0.97]"
                                                 >
                                                     {{ __('Satelit') }}
                                                 </button>
@@ -1361,7 +1371,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                                                     :class="mapStyle === 'street'
                                                         ? 'bg-deep-violet text-white shadow-xs'
                                                         : 'text-ink-slate/75 hover:text-ink-slate'"
-                                                    class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition"
+                                                    class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition duration-200 active:scale-[0.97]"
                                                 >
                                                     {{ __('Peta Jalan') }}
                                                 </button>
@@ -1371,7 +1381,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                                                 type="button"
                                                 @click="useCurrentLocation()"
                                                 :disabled="locating"
-                                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-aqila-purple/35 bg-soft-lavender px-3 py-1.5 text-xs font-bold text-deep-violet transition hover:bg-deep-violet hover:text-white disabled:cursor-wait disabled:opacity-60"
+                                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-aqila-purple/35 bg-soft-lavender px-3 py-1.5 text-xs font-bold text-deep-violet transition duration-200 hover:bg-deep-violet hover:text-white active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
                                             >
                                                 <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364 0a6.364 6.364 0 1 1-12.728 0 6.364 6.364 0 0 1 12.728 0Z" />
@@ -1539,7 +1549,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
             </section>
         </div>
 
-        <aside class="space-y-4 lg:sticky lg:top-24">
+        <aside style="--enter-i: 3" class="aqila-enter space-y-4 lg:sticky lg:top-24">
             <div class="overflow-hidden rounded-2xl border border-deep-violet/25 bg-white shadow-md shadow-deep-violet/10 dark:border-muted-border dark:shadow-black/30">
                 <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet to-persada-green"></div>
                 <div class="space-y-4 p-6">
@@ -1578,7 +1588,14 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
 
                         <div class="flex items-center justify-between gap-2 rounded-xl border border-aqila-purple/25 bg-soft-lavender/40 px-4 py-3">
                             <dt class="text-sm font-bold text-deep-violet">{{ __('Estimasi Total') }}</dt>
-                            <dd class="text-lg font-extrabold tabular-nums text-deep-violet">Rp {{ number_format($this->pricePreview['total_amount'], 0, ',', '.') }}</dd>
+                            <dd
+                                data-roll-currency="{{ (int) round($this->pricePreview['total_amount']) }}"
+                                wire:loading.class="opacity-50"
+                                wire:target="selectPackage,clearSelectedPackage,classType,gradeLevel,packageId,mentorId,studentLat,studentLng,setCoordinates,applyGoogleMapsLink"
+                                class="font-display text-xl font-extrabold tabular-nums text-deep-violet transition-opacity duration-150"
+                            >
+                                <span wire:ignore>Rp {{ number_format($this->pricePreview['total_amount'], 0, ',', '.') }}</span>
+                            </dd>
                         </div>
                     </dl>
 
@@ -1599,10 +1616,21 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                             <flux:button
                                 wire:click="saveDraft"
                                 variant="primary"
-                                class="min-h-11 w-full cursor-pointer"
+                                class="min-h-11 w-full cursor-pointer data-loading:cursor-wait data-loading:opacity-90"
+                                :loading="false"
                                 wire:loading.attr="disabled"
+                                wire:target="saveDraft"
                             >
-                                {{ __('Simpan Draft & Lanjutkan') }}
+                                <span class="aqila-morph-btn">
+                                    <span class="aqila-morph-idle">{{ __('Simpan Draft & Lanjutkan') }}</span>
+                                    <span class="aqila-morph-busy" aria-hidden="true">
+                                        <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
+                                            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z" />
+                                        </svg>
+                                        <span>{{ __('Menyimpan Draft...') }}</span>
+                                    </span>
+                                </span>
                             </flux:button>
 
                             <flux:button
@@ -1659,7 +1687,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                                                 <a
                                                     href="{{ route('payment.show', $openInvoice) }}"
                                                     wire:navigate
-                                                    class="flex items-center justify-between gap-2 text-xs font-semibold text-amber-800 underline-offset-2 hover:text-deep-violet hover:underline"
+                                                    class="flex items-center justify-between gap-2 text-xs font-semibold text-amber-800 underline-offset-2 transition-colors duration-150 hover:text-deep-violet hover:underline"
                                                 >
                                                     <span class="font-mono">{{ $openInvoice->invoice_number }}</span>
                                                     <span class="tabular-nums">Rp {{ number_format((float) $openInvoice->amount, 0, ',', '.') }}</span>
@@ -1680,11 +1708,22 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                             <flux:button
                                 wire:click="submitBooking"
                                 variant="primary"
-                                class="min-h-11 w-full cursor-pointer"
+                                class="min-h-11 w-full cursor-pointer data-loading:cursor-wait data-loading:opacity-90"
+                                :loading="false"
                                 :disabled="$this->isAccountBlocked || $this->isOnInvoiceLimitHold"
                                 wire:loading.attr="disabled"
+                                wire:target="submitBooking"
                             >
-                                {{ __('Terbitkan Tagihan') }}
+                                <span class="aqila-morph-btn">
+                                    <span class="aqila-morph-idle">{{ __('Terbitkan Tagihan') }}</span>
+                                    <span class="aqila-morph-busy" aria-hidden="true">
+                                        <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
+                                            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z" />
+                                        </svg>
+                                        <span>{{ __('Menerbitkan Tagihan...') }}</span>
+                                    </span>
+                                </span>
                             </flux:button>
                         </div>
                     @endguest

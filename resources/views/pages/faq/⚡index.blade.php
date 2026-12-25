@@ -63,7 +63,7 @@ new #[Title('FAQ & Testimoni')] #[Layout('layouts::public')] class extends Compo
         @endif
     @endpush
 
-    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
+    <section class="aqila-enter hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
         <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
         <div class="relative flex flex-wrap items-end justify-between gap-6">
             <div class="max-w-2xl space-y-3">
@@ -73,7 +73,7 @@ new #[Title('FAQ & Testimoni')] #[Layout('layouts::public')] class extends Compo
                 <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Pertanyaan yang Sering Diajukan</h1>
                 <p class="text-sm leading-relaxed text-white/90 sm:text-base">Informasi penting seputar kelas reguler, privat, pembayaran, dan laporan belajar.</p>
             </div>
-            <a href="{{ route('booking.create') }}" class="inline-flex items-center justify-center rounded-full bg-persada-green px-5 py-2.5 text-sm font-bold text-ink-slate shadow-sm transition hover:bg-light-mint" wire:navigate>
+            <a href="{{ route('booking.create') }}" class="inline-flex items-center justify-center rounded-full bg-persada-green px-5 py-2.5 text-sm font-bold text-ink-slate shadow-sm transition duration-200 hover:bg-light-mint active:scale-[0.98]" wire:navigate>
                 Pesan Kelas
             </a>
         </div>
@@ -87,10 +87,10 @@ new #[Title('FAQ & Testimoni')] #[Layout('layouts::public')] class extends Compo
         @else
             <div class="space-y-3">
                 @foreach ($this->faqs as $faq)
-                    <details wire:key="faq-{{ $faq->id }}" class="group rounded-2xl border border-muted-border bg-white p-5 shadow-xs open:border-aqila-purple/40 open:bg-soft-lavender/25">
+                    <details wire:key="faq-{{ $faq->id }}" style="--enter-i: {{ $loop->index }}" class="aqila-faq-item aqila-enter group rounded-2xl border border-muted-border bg-white p-5 shadow-xs transition-colors duration-200 hover:border-aqila-purple/35 open:border-aqila-purple/40 open:bg-soft-lavender/25">
                         <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-ink-slate">
                             <span>{{ $faq->title_or_author }}</span>
-                            <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-soft-lavender text-deep-violet transition group-open:rotate-180 group-open:bg-deep-violet group-open:text-white">
+                            <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-soft-lavender text-deep-violet transition duration-300 ease-out group-open:rotate-180 group-open:bg-deep-violet group-open:text-white motion-reduce:transition-none">
                                 <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
                                 </svg>
@@ -121,7 +121,7 @@ new #[Title('FAQ & Testimoni')] #[Layout('layouts::public')] class extends Compo
         @else
             <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($this->testimonials as $testimonial)
-                    <blockquote wire:key="testimonial-{{ $testimonial->id }}" class="flex flex-col justify-between rounded-2xl border border-muted-border bg-white p-6 shadow-xs transition duration-200 hover:border-aqila-purple/35 hover:shadow-sm">
+                    <blockquote wire:key="testimonial-{{ $testimonial->id }}" style="--enter-i: {{ $loop->index }}" class="aqila-card-lift aqila-enter flex flex-col justify-between rounded-2xl border border-muted-border bg-white p-6 shadow-xs transition duration-200 hover:border-aqila-purple/40 hover:shadow-md">
                         <div class="space-y-3">
                             @if ($testimonial->rating !== null && $testimonial->rating > 0)
                                 @php($starCount = min(5, max(0, (int) $testimonial->rating)))

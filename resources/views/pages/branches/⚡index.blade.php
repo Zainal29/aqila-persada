@@ -55,7 +55,7 @@ new #[Title('Cabang & Jadwal')] #[Layout('layouts::public')] class extends Compo
         <script type="application/ld+json">{!! json_encode($branchesBreadcrumb, $jsonFlags) !!}</script>
     @endpush
 
-    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
+    <section class="aqila-enter hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
         <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
         <div class="relative flex flex-wrap items-end justify-between gap-6">
             <div class="max-w-2xl space-y-3">
@@ -65,9 +65,9 @@ new #[Title('Cabang & Jadwal')] #[Layout('layouts::public')] class extends Compo
                 <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Cabang &amp; Jadwal Kelas</h1>
                 <p class="text-sm leading-relaxed text-white/90 sm:text-base">Hanya menampilkan cabang dan jadwal kelas reguler yang telah disetujui pusat.</p>
             </div>
-            <a href="{{ route('booking.create') }}" class="inline-flex items-center justify-center gap-1.5 rounded-full bg-persada-green px-5 py-2.5 text-sm font-bold text-ink-slate shadow-sm transition hover:bg-light-mint" wire:navigate>
+            <a href="{{ route('booking.create') }}" class="group inline-flex items-center justify-center gap-1.5 rounded-full bg-persada-green px-5 py-2.5 text-sm font-bold text-ink-slate shadow-sm transition duration-200 hover:bg-light-mint active:scale-[0.98]" wire:navigate>
                 Pesan Kelas
-                <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <svg class="size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
                 </svg>
             </a>
@@ -86,7 +86,7 @@ new #[Title('Cabang & Jadwal')] #[Layout('layouts::public')] class extends Compo
                         ? 'bg-gradient-to-r from-aqila-purple to-persada-green'
                         : ($branch->is_central ? 'bg-deep-violet' : 'bg-aqila-purple/70');
                 @endphp
-                <article wire:key="branch-{{ $branch->id }}" class="flex flex-col justify-between overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-aqila-purple/45 hover:shadow-md">
+                <article wire:key="branch-{{ $branch->id }}" style="--enter-i: {{ $loop->index }}" class="aqila-card-lift aqila-enter flex flex-col justify-between overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs transition duration-200 hover:border-aqila-purple/45 hover:shadow-md">
                     <div class="h-1.5 w-full {{ $barClass }}"></div>
 
                     <div class="flex flex-1 flex-col justify-between p-6">
@@ -122,7 +122,7 @@ new #[Title('Cabang & Jadwal')] #[Layout('layouts::public')] class extends Compo
                                     <ul class="space-y-2">
                                         @foreach ($branch->classes as $branchClass)
                                             @php($remainingSeats = max(0, $branchClass->seat_capacity - $branchClass->seats_taken))
-                                            <li wire:key="branch-class-{{ $branchClass->id }}" class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-muted-border/80 bg-lavender-gray px-3.5 py-2.5 text-sm">
+                                            <li wire:key="branch-class-{{ $branchClass->id }}" class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-muted-border/80 bg-lavender-gray px-3.5 py-2.5 text-sm transition duration-200 hover:border-aqila-purple/35 hover:bg-soft-lavender/35">
                                                 <div>
                                                     <p class="font-bold text-ink-slate">{{ $branchClass->title }}</p>
                                                     <p class="text-xs text-ink-slate/65">
@@ -143,8 +143,9 @@ new #[Title('Cabang & Jadwal')] #[Layout('layouts::public')] class extends Compo
                         </div>
 
                         <div class="mt-5 border-t border-muted-border pt-4">
-                            <a href="{{ route('booking.create') }}" class="inline-flex items-center text-sm font-bold text-deep-violet transition hover:text-aqila-purple" wire:navigate>
-                                Daftar di cabang ini &rarr;
+                            <a href="{{ route('booking.create') }}" class="group inline-flex items-center gap-1.5 text-sm font-bold text-deep-violet transition hover:text-aqila-purple" wire:navigate>
+                                <span>Daftar di cabang ini</span>
+                                <span aria-hidden="true" class="inline-block transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none">&rarr;</span>
                             </a>
                         </div>
                     </div>

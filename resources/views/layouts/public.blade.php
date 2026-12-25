@@ -26,7 +26,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="flex min-h-screen flex-col bg-lavender-gray font-sans text-ink-slate antialiased selection:bg-soft-lavender selection:text-deep-violet">
+    <body class="aqila-public flex min-h-screen flex-col bg-lavender-gray font-sans text-ink-slate antialiased selection:bg-soft-lavender selection:text-deep-violet">
         @php
             $marqueeItems = $activeAnnouncements->isNotEmpty()
                 ? $activeAnnouncements->map(fn ($announcement): array => [
@@ -372,32 +372,13 @@
             </div>
         </header>
 
-        <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+        <main wire:transition.navigate class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
             {{ $slot }}
         </main>
 
         <footer class="mt-8 border-t border-deep-violet/15 bg-ink-slate text-white">
             <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
                 <div class="space-y-3 sm:col-span-2">
-
-                @if ($footerAddress !== null || $footerWhatsappUrl !== null || $footerHours !== null)
-    <div class="space-y-1.5 pt-2 text-sm text-white/80">
-        @if ($footerAddress !== null)
-            <p><span class="font-semibold text-light-mint">Alamat:</span> {{ $footerAddress }}</p>
-        @endif
-        @if ($footerHours !== null)
-            <p><span class="font-semibold text-light-mint">Jam layanan:</span> {{ $footerHours }}</p>
-        @endif
-        @if ($footerWhatsappUrl !== null)
-            <p>
-                <span class="font-semibold text-light-mint">WhatsApp:</span>
-                <a href="{{ $footerWhatsappUrl }}" target="_blank" rel="noopener noreferrer" class="underline decoration-light-mint/60 underline-offset-4 transition hover:text-light-mint">
-                    +{{ $footerWhatsappDigits }}
-                </a>
-            </p>
-        @endif
-    </div>
-@endif
                     <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 text-white" wire:navigate>
                         <span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-white/25">
                             <x-app-logo-icon class="size-full object-contain" />
@@ -410,6 +391,25 @@
                     <p class="max-w-md text-sm leading-relaxed text-white/75">
                         Layanan bimbingan belajar tatap muka kelas reguler di cabang resmi dan privat ke rumah, dilengkapi pemantauan jadwal, kehadiran mentor, serta rapor digital ber-QR.
                     </p>
+
+                    @if ($footerAddress !== null || $footerWhatsappUrl !== null || $footerHours !== null)
+                        <div class="space-y-1.5 pt-2 text-sm text-white/80">
+                            @if ($footerAddress !== null)
+                                <p><span class="font-semibold text-light-mint">Alamat:</span> {{ $footerAddress }}</p>
+                            @endif
+                            @if ($footerHours !== null)
+                                <p><span class="font-semibold text-light-mint">Jam layanan:</span> {{ $footerHours }}</p>
+                            @endif
+                            @if ($footerWhatsappUrl !== null)
+                                <p>
+                                    <span class="font-semibold text-light-mint">WhatsApp:</span>
+                                    <a href="{{ $footerWhatsappUrl }}" target="_blank" rel="noopener noreferrer" class="underline decoration-light-mint/60 underline-offset-4 transition hover:text-light-mint">
+                                        +{{ $footerWhatsappDigits }}
+                                    </a>
+                                </p>
+                            @endif
+                        </div>
+                    @endif
                 </div>
 
                 <div class="space-y-3">
