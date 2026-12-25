@@ -197,7 +197,7 @@ new #[Title('Keluhan & Bantuan')] #[Layout('layouts::public')] class extends Com
                                 <option value="">{{ __('Tidak spesifik sesi') }}</option>
                                 @foreach ($this->orderSessions as $session)
                                     <option value="{{ $session->id }}" wire:key="comp-session-{{ $session->id }}">
-                                        {{ __('Sesi #:num - :date', ['num' => $session->session_number, 'date' => $session->scheduled_at->format('d M Y, H:i')]) }}
+                                        {{ __('Sesi #:num - :date', ['num' => $session->session_number, 'date' => $session->scheduled_at->translatedFormat('d M Y, H:i')]) }}
                                     </option>
                                 @endforeach
                             </flux:select>

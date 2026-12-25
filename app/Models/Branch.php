@@ -74,7 +74,7 @@ class Branch extends Model
 
     public function coordinatesString(): ?string
     {
-        if ($this->lat === null || $this->lng === null) {
+        if (! is_numeric($this->lat) || ! is_numeric($this->lng)) {
             return null;
         }
 

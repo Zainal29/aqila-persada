@@ -501,7 +501,7 @@ new #[Title('Jadwal & Sesi Mentor')] #[Layout('layouts::public')] class extends 
                                         &bull; {{ __('Sesi #:num', ['num' => $session->session_number]) }}
                                     </div>
                                     <div class="text-sm font-medium text-ink-slate/75">
-                                        {{ $session->scheduled_at->format('d M Y, H:i') }}
+                                        {{ $session->scheduled_at->translatedFormat('d M Y, H:i') }}
                                         &bull; {{ $order instanceof Order && $order->student !== null ? $order->student->name : '-' }}
                                         @if ($order instanceof Order)
                                             &bull; {{ ucfirst($order->class_type) }} ({{ $order->grade_level }})
@@ -525,7 +525,7 @@ new #[Title('Jadwal & Sesi Mentor')] #[Layout('layouts::public')] class extends 
                                         <div class="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-ink-slate/65">
                                             <span class="tabular-nums">
                                                 {{ __('GPS terakhir: :lat, :lng', ['lat' => $latestTracking->lat, 'lng' => $latestTracking->lng]) }}
-                                                &bull; {{ $latestTracking->recorded_at->format('d M Y, H:i') }}
+                                                &bull; {{ $latestTracking->recorded_at->translatedFormat('d M Y, H:i') }}
                                             </span>
                                             @if ($latestTracking->is_out_of_radius)
                                                 <span class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-800">

@@ -92,7 +92,7 @@ new #[Title('Artikel')] #[Layout('layouts::public')] class extends Component
             @endif
             @if ($this->post->published_at !== null)
                 <time datetime="{{ $this->post->published_at->toDateString() }}">
-                    {{ $this->post->published_at->format('d M Y') }}
+                    {{ $this->post->published_at->translatedFormat('d M Y') }}
                 </time>
             @endif
             @if ($this->post->author !== null)

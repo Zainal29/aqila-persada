@@ -243,7 +243,7 @@ new #[Title('Jadwal & Sesi')] #[Layout('layouts::public')] class extends Compone
                                 - {{ __('Sesi #:num', ['num' => $session->session_number]) }}
                             </div>
                             <div class="text-sm font-medium text-ink-slate/75">
-                                {{ $session->scheduled_at->format('d M Y, H:i') }}
+                                {{ $session->scheduled_at->translatedFormat('d M Y, H:i') }}
                                 &bull; {{ ucfirst($session->order?->class_type ?? '-') }}
                                 @if ($session->mentor?->user)
                                     &bull; {{ __('Mentor: :name', ['name' => $session->mentor->user->name]) }}

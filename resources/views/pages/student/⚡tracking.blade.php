@@ -139,7 +139,7 @@ new #[Title('Lacak Mentor Privat')] #[Layout('layouts::public')] class extends C
                                 {{ $tracking->lat }}, {{ $tracking->lng }}
                             </div>
                             <div class="mt-0.5 text-xs text-ink-slate/65">
-                                {{ __('Diperbarui: :time', ['time' => $tracking->recorded_at->format('d M Y, H:i:s')]) }}
+                                {{ __('Diperbarui: :time', ['time' => $tracking->recorded_at->translatedFormat('d M Y, H:i:s')]) }}
                             </div>
                         @else
                             <div class="mt-1.5 text-ink-slate/70">{{ __('Menunggu titik lokasi pertama dari mentor...') }}</div>

@@ -208,7 +208,7 @@ new #[Title('Materi & Rapor QR')] #[Layout('layouts::public')] class extends Com
                                     {{ $report->order?->package?->name ?? __('Rapor Belajar') }}
                                 </div>
                                 <div class="text-xs font-medium text-ink-slate/65">
-                                    {{ __('Diterbitkan: :date', ['date' => $report->issued_at->format('d M Y, H:i')]) }}
+                                    {{ __('Diterbitkan: :date', ['date' => $report->issued_at->translatedFormat('d M Y, H:i')]) }}
                                     &bull; {{ __('Mentor: :name', ['name' => $report->mentor?->user?->name ?? '-']) }}
                                 </div>
                                 <p class="text-sm leading-relaxed text-ink-slate/85">{{ $report->summary }}</p>

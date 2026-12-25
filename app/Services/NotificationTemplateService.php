@@ -256,7 +256,7 @@ class NotificationTemplateService
             'order_code' => $order instanceof Order ? $order->order_code : '-',
             'package_name' => $package instanceof Package ? $package->name : '-',
             'nominal' => 'Rp '.number_format((float) $invoice->amount, 2, ',', '.'),
-            'deadline' => $invoice->payment_deadline_at->copy()->setTimezone('Asia/Jakarta')->format('d M Y, H:i').' WIB',
+            'deadline' => $invoice->payment_deadline_at->copy()->setTimezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB',
             'payment_url' => route('payment.show', $invoice),
         ];
     }

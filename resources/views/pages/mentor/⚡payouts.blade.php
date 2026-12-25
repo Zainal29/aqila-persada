@@ -185,7 +185,7 @@ new #[Title('Pencairan Honor Mentor')] #[Layout('layouts::public')] class extend
                                             {{ $payout->hold_reason ?: '-' }}
                                         </td>
                                         <td class="px-4 py-3 text-xs text-ink-slate/65">
-                                            {{ $payout->paid_at !== null ? $payout->paid_at->format('d M Y, H:i') : '-' }}
+                                            {{ $payout->paid_at !== null ? $payout->paid_at->translatedFormat('d M Y, H:i') : '-' }}
                                         </td>
                                     </tr>
                                 @endforeach

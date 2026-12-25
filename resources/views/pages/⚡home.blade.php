@@ -547,7 +547,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                         <span class="rounded-full bg-soft-lavender px-2.5 py-0.5 font-bold text-deep-violet">{{ $post->category }}</span>
                                     @endif
                                     @if ($post->published_at !== null)
-                                        <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('d M Y') }}</time>
+                                        <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->translatedFormat('d M Y') }}</time>
                                     @endif
                                 </div>
                                 <h3 class="text-lg font-extrabold leading-snug text-ink-slate">

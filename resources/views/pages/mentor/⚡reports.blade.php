@@ -257,7 +257,7 @@ new #[Title('Rapor QR Siswa')] #[Layout('layouts::public')] class extends Compon
                                     </div>
                                     <div class="text-xs font-medium text-ink-slate/65">
                                         {{ $report->order?->package?->name ?? '-' }}
-                                        &bull; {{ __('Diterbitkan: :date', ['date' => $report->issued_at->format('d M Y, H:i')]) }}
+                                        &bull; {{ __('Diterbitkan: :date', ['date' => $report->issued_at->translatedFormat('d M Y, H:i')]) }}
                                     </div>
                                     <p class="whitespace-pre-line text-sm leading-relaxed text-ink-slate/85">{{ $report->summary }}</p>
                                     <div class="flex flex-wrap gap-2.5 pt-1">

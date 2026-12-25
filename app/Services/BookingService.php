@@ -379,8 +379,8 @@ class BookingService
 
             if (
                 ! $centralBranch instanceof Branch
-                || $centralBranch->lat === null
-                || $centralBranch->lng === null
+                || ! is_numeric($centralBranch->lat)
+                || ! is_numeric($centralBranch->lng)
             ) {
                 throw ValidationException::withMessages([
                     'student_address' => 'Cabang pusat aktif atau koordinatnya belum tersedia sebagai titik asal perhitungan jarak kelas Privat.',

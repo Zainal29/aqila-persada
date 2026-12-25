@@ -92,7 +92,7 @@ class MentorPayoutActions
                                 $orderCode = $session->order instanceof Order ? $session->order->order_code : '-';
 
                                 return [
-                                    $session->id => $orderCode.' — Sesi #'.$session->session_number.' ('.$session->scheduled_at->format('d M Y').')',
+                                    $session->id => $orderCode.' — Sesi #'.$session->session_number.' ('.$session->scheduled_at->translatedFormat('d M Y').')',
                                 ];
                             })
                             ->all();

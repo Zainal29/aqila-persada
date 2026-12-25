@@ -128,7 +128,7 @@ it('sends manual_proof_underpaid_email after commit with proof amounts, note, an
         ])
         ->assertHasNoActionErrors();
 
-    $shiftedDeadline = $invoice->fresh()->payment_deadline_at->copy()->setTimezone('Asia/Jakarta')->format('d M Y, H:i').' WIB';
+    $shiftedDeadline = $invoice->fresh()->payment_deadline_at->copy()->setTimezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB';
 
     Mail::assertQueued(TemplateNotificationMail::class, function (TemplateNotificationMail $mail) use ($invoice, $shiftedDeadline): bool {
         return $mail->hasTo('dina@example.com')
@@ -229,7 +229,7 @@ it('sends manual_proof_rejected_email and skips sending when payment validation 
         ->callAction('reject', ['admin_note' => 'Nominal pada struk terpotong.'])
         ->assertHasNoActionErrors();
 
-    $shiftedDeadline = $invoice->fresh()->payment_deadline_at->copy()->setTimezone('Asia/Jakarta')->format('d M Y, H:i').' WIB';
+    $shiftedDeadline = $invoice->fresh()->payment_deadline_at->copy()->setTimezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB';
 
     Mail::assertQueuedCount(1);
     Mail::assertQueued(TemplateNotificationMail::class, function (TemplateNotificationMail $mail) use ($invoice, $shiftedDeadline): bool {

@@ -323,7 +323,7 @@ new #[Title('Portal Mentor')] #[Layout('layouts::public')] class extends Compone
                                         &bull; {{ __('Sesi #:num', ['num' => $session->session_number]) }}
                                     </div>
                                     <div class="text-sm font-medium text-ink-slate/75">
-                                        {{ $session->scheduled_at->format('d M Y, H:i') }}
+                                        {{ $session->scheduled_at->translatedFormat('d M Y, H:i') }}
                                         &bull; {{ $order instanceof Order && $order->student !== null ? $order->student->name : '-' }}
                                     </div>
                                     @if ($order instanceof Order && $order->class_type === 'privat' && $user instanceof User && $user->can('viewPrivateAddress', $order))

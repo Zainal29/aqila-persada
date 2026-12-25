@@ -34,7 +34,7 @@
                     </div>
                     <div class="rounded-xl border border-muted-border/70 bg-lavender-gray p-4">
                         <dt class="text-xs font-bold uppercase tracking-wider text-ink-slate/60">{{ __('Tanggal Terbit') }}</dt>
-                        <dd class="mt-1 text-sm font-bold text-ink-slate">{{ $issuedAt->format('d M Y, H:i') }}</dd>
+                        <dd class="mt-1 text-sm font-bold text-ink-slate">{{ $issuedAt->translatedFormat('d M Y, H:i') }}</dd>
                     </div>
                     <div class="rounded-xl border border-muted-border/70 bg-lavender-gray p-4">
                         <dt class="text-xs font-bold uppercase tracking-wider text-ink-slate/60">{{ __('Status Pesanan') }}</dt>

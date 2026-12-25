@@ -230,7 +230,7 @@ new #[Title('Dashboard Siswa')] #[Layout('layouts::public')] class extends Compo
                             ({{ __('Sesi #:num', ['num' => $this->nextSession->session_number]) }})
                         </div>
                         <div class="text-sm font-medium text-ink-slate/80">
-                            {{ $this->nextSession->scheduled_at->format('d M Y, H:i') }}
+                            {{ $this->nextSession->scheduled_at->translatedFormat('d M Y, H:i') }}
                         </div>
                         <span class="inline-flex items-center rounded-full border border-aqila-purple/25 bg-soft-lavender px-2.5 py-0.5 text-xs font-bold text-deep-violet">
                             {{ __('Status: :status', ['status' => ucfirst($this->nextSession->status)]) }}

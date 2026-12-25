@@ -49,7 +49,7 @@ class AdminOperationsOverviewWidget extends StatsOverviewWidget
                 ->color($awaitingOrders > 0 ? 'warning' : 'gray')
                 ->url(OrderResource::getUrl('index')),
             Stat::make('Sesi Hari Ini', $todaySessions)
-                ->description('Terjadwal tanggal '.today()->format('d M Y'))
+                ->description('Terjadwal tanggal '.today()->translatedFormat('d M Y'))
                 ->descriptionIcon(Heroicon::OutlinedCalendarDays)
                 ->color('info')
                 ->url(ClassSessionResource::getUrl('index')),

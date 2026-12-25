@@ -128,7 +128,7 @@ new #[Title('Tagihan Saya')] #[Layout('layouts::public')] class extends Componen
                             </div>
                         @else
                             <div class="text-xs text-ink-slate/65">
-                                {{ __('Batas bayar: :date', ['date' => $invoice->payment_deadline_at->format('d M Y, H:i')]) }}
+                                {{ __('Batas bayar: :date', ['date' => $invoice->payment_deadline_at->translatedFormat('d M Y, H:i')]) }}
                             </div>
                         @endif
                     </div>
