@@ -1,5 +1,5 @@
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 @stack('meta')
 
 @php
@@ -29,4 +29,19 @@
         window.localStorage.removeItem('flux.appearance');
         window.localStorage.removeItem('aqila.appearance.initialized');
     } catch {}
+</script>
+
+<meta name="theme-color" content="#6b2380">
+<link rel="manifest" href="/manifest.webmanifest">
+<script>
+    if ('serviceWorker' in navigator && !window.__aqilaSwRegistered) {
+        window.__aqilaSwRegistered = true;
+        window.addEventListener('load', () => {
+            navigator.serviceWorker
+                .register('/sw.js', { scope: '/' })
+                .catch((error) => {
+                    console.error('Registrasi service worker gagal:', error);
+                });
+        }, { once: true });
+    }
 </script>

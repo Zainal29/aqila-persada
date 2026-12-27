@@ -571,3 +571,13 @@ select:-webkit-autofill:focus {
     --solar-secondary-color: #6b2380;
     --solar-secondary-opacity: 0.72;
 }
+
+[x-cloak] {
+    display: none !important;
+}
+
+@media (max-width: 1023px) {
+    body:has([data-mobile-bottom-nav]) {
+        padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+}
