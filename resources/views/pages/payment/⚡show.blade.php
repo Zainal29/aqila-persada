@@ -173,6 +173,14 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
         $this->manualError = null;
         $this->manualSuccess = null;
         $this->xenditError = null;
+        $this->refreshInvoiceState();
+        unset($this->canUploadManualProof, $this->remainingAmount, $this->hasPendingManualProof, $this->hasUnderpaidHistory, $this->isXenditDisabled);
+
+        if (! $this->canUploadManualProof) {
+            $this->manualError = 'Tagihan ini sedang tidak dapat menerima bukti transfer baru.';
+
+            return;
+        }
 
         $this->validate([
             'proofFile' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
@@ -210,8 +218,14 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                     ->lockForUpdate()
                     ->findOrFail($this->invoice->id);
 
-                if ($lockedInvoice->status !== InvoiceStatus::Pending || $lockedInvoice->payment_deadline_at->isPast()) {
-                    throw new RuntimeException('Tagihan sudah tidak dapat menerima bukti transfer baru karena status berubah atau batas waktu telah berakhir.');
+                if (
+                    $lockedInvoice->status !== InvoiceStatus::Pending
+                    || $lockedInvoice->deadline_paused_at !== null
+                    || $lockedInvoice->payment_deadline_at->isPast()
+                    || $settlementService->hasPendingManualProof($lockedInvoice)
+                    || $settlementService->remainingAmount($lockedInvoice) <= 0
+                ) {
+                    throw new RuntimeException('Tagihan sudah tidak dapat menerima bukti transfer baru karena status berubah, sedang diverifikasi, atau batas waktu telah berakhir.');
                 }
 
                 $payment = Payment::query()->create([
@@ -232,9 +246,15 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
 
                 $settlementService->pauseDeadlineForProof($lockedInvoice);
             });
-        } catch (Throwable $exception) {
+        } catch (RuntimeException $exception) {
             Storage::disk('local')->delete($storedPath);
             $this->manualError = $exception->getMessage();
+
+            return;
+        } catch (Throwable $exception) {
+            Storage::disk('local')->delete($storedPath);
+            report($exception);
+            $this->manualError = 'Terjadi gangguan saat mengirim bukti transfer. Silakan coba lagi.';
 
             return;
         }
@@ -273,7 +293,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
             'approved' => 'Disetujui Lunas',
             'underpaid' => 'Kurang Bayar',
             'rejected' => 'Ditolak',
-            default => ucfirst($status),
+            default => \App\Support\StatusLabel::paymentProof($status),
         };
     }
 
@@ -373,8 +393,8 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
             </div>
             <div>
                 <dt class="text-xs font-medium uppercase tracking-wide text-ink-slate/60">{{ __('Jenis & Jenjang') }}</dt>
-                <dd class="mt-1 text-sm font-semibold capitalize text-ink-slate">
-                    {{ $invoice->order?->class_type ?? '-' }} ({{ $invoice->order?->grade_level ?? '-' }})
+                <dd class="mt-1 text-sm font-semibold text-ink-slate">
+                    {{ \App\Support\StatusLabel::classType($invoice->order?->class_type) }} ({{ $invoice->order?->grade_level ?? '-' }})
                 </dd>
             </div>
             <div>

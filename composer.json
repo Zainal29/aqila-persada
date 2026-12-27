@@ -16,6 +16,7 @@
         "livewire/blaze": "^1.0",
         "livewire/flux": "^2.13.1",
         "livewire/livewire": "^4.4.12",
+        "solar-icons/blade": "^2.3",
         "spatie/laravel-permission": "^8.6"
     },
     "require-dev": {
@@ -67,13 +68,13 @@
             "@test"
         ],
         "types:check": [
-            "phpstan analyse"
+            "@php -d memory_limit=1G vendor/bin/phpstan analyse --memory-limit=1G"
         ],
         "test": [
             "@php artisan config:clear --ansi",
             "@lint:check",
             "@types:check",
-            "@php artisan test"
+            "@php -d memory_limit=1G vendor/bin/pest"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

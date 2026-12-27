@@ -150,7 +150,7 @@ class AdminVerificationService
                     || $mentorUser->isBlocked()
                 ) {
                     throw ValidationException::withMessages([
-                        'branch' => 'Mentor pemilik cabang harus berstatus approved dan akunnya aktif sebelum cabang disetujui.',
+                        'branch' => 'Mentor pemilik cabang harus berstatus disetujui dan akunnya aktif sebelum cabang disetujui.',
                     ]);
                 }
             }

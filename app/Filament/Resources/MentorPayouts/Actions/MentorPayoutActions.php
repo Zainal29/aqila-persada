@@ -186,7 +186,7 @@ class MentorPayoutActions
 
                 Notification::make()
                     ->title('Pencairan Ditahan')
-                    ->body('Status pencairan diubah menjadi ditahan (held).')
+                    ->body('Status pencairan diubah menjadi ditahan.')
                     ->success()
                     ->send();
             });
@@ -200,7 +200,7 @@ class MentorPayoutActions
             ->color('info')
             ->requiresConfirmation()
             ->modalHeading('Lepas Status Tahan Pencairan')
-            ->modalDescription('Status pencairan akan kembali menunggu (pending) agar dapat dibayarkan.')
+            ->modalDescription('Status pencairan akan kembali menunggu agar dapat dibayarkan.')
             ->visible(fn (MentorPayout $record): bool => self::isOwner() && $record->status === 'held')
             ->action(function (MentorPayout $record): void {
                 $actor = self::currentUser();

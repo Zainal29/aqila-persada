@@ -9,10 +9,11 @@ use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 use Livewire\Component;
 use Laravel\Passkeys\Actions\DeletePasskey;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 
-new class extends Component {
+new #[Layout('layouts::public')] class extends Component {
     use PasswordValidationRules;
 
     public string $current_password = '';

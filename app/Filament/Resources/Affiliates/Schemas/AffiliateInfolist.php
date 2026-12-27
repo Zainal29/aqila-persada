@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Affiliates\Schemas;
 use App\Models\Affiliate;
 use App\Models\User;
 use App\Services\StudentOperationsService;
+use App\Support\StatusLabel;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -33,13 +34,7 @@ class AffiliateInfolist
                         TextEntry::make('status')
                             ->label('Status')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'pending' => 'Menunggu',
-                                'approved' => 'Disetujui',
-                                'rejected' => 'Ditolak',
-                                'blocked' => 'Diblokir',
-                                default => ucfirst($state),
-                            })
+                            ->formatStateUsing(fn (string $state): string => StatusLabel::affiliate($state))
                             ->color(fn (string $state): string => match ($state) {
                                 'approved' => 'success',
                                 'rejected' => 'danger',

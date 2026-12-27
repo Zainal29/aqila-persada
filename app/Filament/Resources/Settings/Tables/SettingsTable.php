@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Settings\Tables;
 
+use App\Support\StatusLabel;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -18,12 +19,13 @@ class SettingsTable
         return $table
             ->columns([
                 TextColumn::make('key')
-                    ->label('Key')
+                    ->label('Kunci')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('group')
                     ->label('Grup')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::settingGroup($state))
                     ->sortable(),
                 TextColumn::make('value')
                     ->label('Nilai')
@@ -41,12 +43,12 @@ class SettingsTable
                 SelectFilter::make('group')
                     ->label('Grup')
                     ->options([
-                        'distance' => 'Distance',
-                        'payment' => 'Payment',
-                        'session' => 'Session',
-                        'finance' => 'Finance',
-                        'commission' => 'Commission',
-                        'contact' => 'Contact',
+                        'distance' => 'Jarak',
+                        'payment' => 'Pembayaran',
+                        'session' => 'Sesi',
+                        'finance' => 'Keuangan',
+                        'commission' => 'Komisi',
+                        'contact' => 'Kontak',
                     ]),
                 TernaryFilter::make('is_required_before_launch')
                     ->label('Wajib Sebelum Buka'),

@@ -1,7 +1,15 @@
 @php
     $user = auth()->user();
-    $isMentor = $user !== null && ($user->hasRole('mentor') || $user->mentorProfile()->exists());
-    $isAdmin = $user !== null && ! $user->isBlocked() && $user->hasAnyRole(['pemilik', 'staf_jaga', 'staf_konten']);
+    $isBlocked = $user !== null && $user->isBlocked();
+    $isAdmin = $user !== null && ! $isBlocked && $user->hasAnyRole(['pemilik', 'staf_jaga', 'staf_konten']);
+    $showWebPortal = $user !== null && ! $isBlocked && ! $isAdmin;
+    $isMentor = $showWebPortal && $user->hasRole('mentor');
+    $isAffiliateOnly = $showWebPortal
+        && ! $isMentor
+        && $user->hasRole('afiliator')
+        && ! $user->hasRole('siswa')
+        && ! $user->studentOrders()->exists();
+    $isStudent = $showWebPortal && ! $isMentor && ! $isAffiliateOnly;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -12,22 +20,32 @@
         <flux:header container class="border-b border-muted-border bg-white/95 backdrop-blur-md">
             <flux:sidebar.toggle class="lg:hidden mr-2" icon="bars-2" inset="left" />
 
-            <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
+            @if ($isAdmin)
+                <x-app-logo href="{{ url('/admin') }}" />
+            @else
+                <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
+            @endif
 
             <flux:navbar class="-mb-px max-lg:hidden">
-                <flux:navbar.item icon="layout-grid" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                    {{ __('Dashboard') }}
-                </flux:navbar.item>
-                <flux:navbar.item icon="plus-circle" :href="route('booking.create')" :current="request()->routeIs('booking.create')" wire:navigate>
-                    {{ __('Pesan Kelas') }}
-                </flux:navbar.item>
-                <flux:navbar.item icon="academic-cap" :href="route('student.dashboard')" :current="request()->routeIs('student.*')" wire:navigate>
-                    {{ __('Area Siswa') }}
-                </flux:navbar.item>
-                @if ($isMentor)
-                    <flux:navbar.item icon="user-circle" :href="route('mentor.dashboard')" :current="request()->routeIs('mentor.*')" wire:navigate>
-                        {{ __('Portal Mentor') }}
+                @if ($showWebPortal)
+                    <flux:navbar.item icon="plus-circle" :href="route('booking.create')" :current="request()->routeIs('booking.create')" wire:navigate>
+                        {{ __('Pesan Kelas') }}
                     </flux:navbar.item>
+                    @if ($isStudent)
+                        <flux:navbar.item icon="academic-cap" :href="route('student.dashboard')" :current="request()->routeIs('student.*')" wire:navigate>
+                            {{ __('Area Siswa') }}
+                        </flux:navbar.item>
+                    @endif
+                    @if ($isAffiliateOnly)
+                        <flux:navbar.item icon="users" :href="route('student.affiliate')" :current="request()->routeIs('student.affiliate')" wire:navigate>
+                            {{ __('Portal Afiliator') }}
+                        </flux:navbar.item>
+                    @endif
+                    @if ($isMentor)
+                        <flux:navbar.item icon="user-circle" :href="route('mentor.dashboard')" :current="request()->routeIs('mentor.*')" wire:navigate>
+                            {{ __('Portal Mentor') }}
+                        </flux:navbar.item>
+                    @endif
                 @endif
                 @if ($isAdmin)
                     <flux:navbar.item icon="shield-check" :href="url('/admin')">
@@ -55,25 +73,35 @@
         <!-- Mobile Menu -->
         <flux:sidebar collapsible="mobile" sticky class="lg:hidden border-e border-muted-border bg-white shadow-xs">
             <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                @if ($isAdmin)
+                    <x-app-logo :sidebar="true" href="{{ url('/admin') }}" />
+                @else
+                    <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                @endif
                 <flux:sidebar.collapse class="in-data-flux-sidebar-on-desktop:not-in-data-flux-sidebar-collapsed-desktop:-mr-2" />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
                 <flux:sidebar.group :heading="__('Utama')">
-                    <flux:sidebar.item icon="layout-grid" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="plus-circle" :href="route('booking.create')" :current="request()->routeIs('booking.create')" wire:navigate>
-                        {{ __('Pesan Kelas') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="academic-cap" :href="route('student.dashboard')" :current="request()->routeIs('student.*')" wire:navigate>
-                        {{ __('Area Siswa') }}
-                    </flux:sidebar.item>
-                    @if ($isMentor)
-                        <flux:sidebar.item icon="user-circle" :href="route('mentor.dashboard')" :current="request()->routeIs('mentor.*')" wire:navigate>
-                            {{ __('Portal Mentor') }}
+                    @if ($showWebPortal)
+                        <flux:sidebar.item icon="plus-circle" :href="route('booking.create')" :current="request()->routeIs('booking.create')" wire:navigate>
+                            {{ __('Pesan Kelas') }}
                         </flux:sidebar.item>
+                        @if ($isStudent)
+                            <flux:sidebar.item icon="academic-cap" :href="route('student.dashboard')" :current="request()->routeIs('student.*')" wire:navigate>
+                                {{ __('Area Siswa') }}
+                            </flux:sidebar.item>
+                        @endif
+                        @if ($isAffiliateOnly)
+                            <flux:sidebar.item icon="users" :href="route('student.affiliate')" :current="request()->routeIs('student.affiliate')" wire:navigate>
+                                {{ __('Portal Afiliator') }}
+                            </flux:sidebar.item>
+                        @endif
+                        @if ($isMentor)
+                            <flux:sidebar.item icon="user-circle" :href="route('mentor.dashboard')" :current="request()->routeIs('mentor.*')" wire:navigate>
+                                {{ __('Portal Mentor') }}
+                            </flux:sidebar.item>
+                        @endif
                     @endif
                     @if ($isAdmin)
                         <flux:sidebar.item icon="shield-check" :href="url('/admin')">

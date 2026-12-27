@@ -4,6 +4,7 @@ namespace App\Filament\Resources\MentorProfiles\Schemas;
 
 use App\Models\MentorProfile;
 use App\Models\User;
+use App\Support\StatusLabel;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -28,21 +29,11 @@ class MentorProfileInfolist
                         TextEntry::make('service_type')
                             ->label('Jenis Layanan')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'reguler' => 'Reguler',
-                                'privat' => 'Privat',
-                                'keduanya' => 'Keduanya',
-                                default => ucfirst($state),
-                            }),
+                            ->formatStateUsing(fn (string $state): string => StatusLabel::classType($state)),
                         TextEntry::make('status')
                             ->label('Status Verifikasi')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'pending' => 'Menunggu',
-                                'approved' => 'Disetujui',
-                                'rejected' => 'Ditolak',
-                                default => ucfirst($state),
-                            })
+                            ->formatStateUsing(fn (string $state): string => StatusLabel::mentorProfile($state))
                             ->color(fn (string $state): string => match ($state) {
                                 'approved' => 'success',
                                 'rejected' => 'danger',

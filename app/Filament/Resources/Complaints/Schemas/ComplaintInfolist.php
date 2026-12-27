@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Complaints\Schemas;
 
+use App\Support\StatusLabel;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -48,11 +49,7 @@ class ComplaintInfolist
                         TextEntry::make('status')
                             ->label('Status Keluhan')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'reviewing' => 'Ditinjau',
-                                'resolved' => 'Selesai',
-                                default => 'Baru',
-                            })
+                            ->formatStateUsing(fn (string $state): string => StatusLabel::complaint($state))
                             ->color(fn (string $state): string => match ($state) {
                                 'reviewing' => 'info',
                                 'resolved' => 'success',

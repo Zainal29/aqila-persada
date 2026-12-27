@@ -1,4 +1,10 @@
 @php
+    $navUser = auth()->user();
+    $isAffiliateOnly = $navUser instanceof \App\Models\User
+        && $navUser->hasRole('afiliator')
+        && ! $navUser->hasRole('siswa')
+        && ! $navUser->studentOrders()->exists();
+
     $links = [
         ['label' => 'Ringkasan', 'route' => 'student.dashboard'],
         ['label' => 'Jadwal & Sesi', 'route' => 'student.sessions'],
@@ -10,6 +16,7 @@
     ];
 @endphp
 
+@unless ($isAffiliateOnly)
 <nav aria-label="{{ __('Menu Dashboard Siswa') }}" class="flex flex-wrap gap-2 rounded-2xl border border-muted-border bg-white p-2 shadow-xs">
     @foreach ($links as $link)
         @php
@@ -29,3 +36,4 @@
         </a>
     @endforeach
 </nav>
+@endunless

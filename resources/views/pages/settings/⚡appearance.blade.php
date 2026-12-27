@@ -1,10 +1,9 @@
 <?php
 
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-new class extends Component {
-    //
-
+new #[Layout('layouts::public')] class extends Component {
     public function render()
     {
         return $this->view()->title(__('Appearance settings'));
@@ -16,15 +15,11 @@ new class extends Component {
 
     <flux:heading level="2" class="sr-only">{{ __('Appearance settings') }}</flux:heading>
 
-    <x-pages::settings.layout :heading="__('Appearance')" :subheading="__('Update the appearance settings for your account')">
-        <div class="rounded-2xl border border-muted-border bg-lavender-gray/55 p-4">
-            <flux:radio.group x-data variant="segmented" x-model="$flux.appearance">
-                <flux:radio value="light" icon="sun">{{ __('Light') }}</flux:radio>
-                <flux:radio value="dark" icon="moon">{{ __('Dark') }}</flux:radio>
-                <flux:radio value="system" icon="computer-desktop">{{ __('System') }}</flux:radio>
-            </flux:radio.group>
-            <p class="mt-3 text-xs leading-relaxed text-ink-slate/65">
-                {{ __('Choose your preferred interface theme.') }}
+    <x-pages::settings.layout :heading="__('Tampilan')" :subheading="__('Informasi tema antarmuka akun Anda')">
+        <div class="rounded-xl border border-muted-border bg-[#faf8fc] p-4">
+            <p class="text-sm font-semibold text-ink-slate">{{ __('Mode terang aktif') }}</p>
+            <p class="mt-1 text-xs leading-relaxed text-ink-slate/70">
+                {{ __('Seluruh halaman Aqila Persada memakai tampilan terang resmi agar konsisten di semua perangkat.') }}
             </p>
         </div>
     </x-pages::settings.layout>

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\MentorPayouts\Schemas;
 use App\Models\ClassSession;
 use App\Models\MentorPayout;
 use App\Models\Order;
+use App\Support\StatusLabel;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -38,11 +39,7 @@ class MentorPayoutInfolist
                         TextEntry::make('status')
                             ->label('Status')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'paid' => 'Dibayar',
-                                'held' => 'Ditahan',
-                                default => 'Menunggu',
-                            })
+                            ->formatStateUsing(fn (string $state): string => StatusLabel::payout($state))
                             ->color(fn (string $state): string => match ($state) {
                                 'paid' => 'success',
                                 'held' => 'danger',

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\BranchClasses\Tables;
 
 use App\Models\BranchClass;
+use App\Support\StatusLabel;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -34,13 +35,7 @@ class BranchClassesTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'pending' => 'Menunggu',
-                        'approved' => 'Disetujui',
-                        'rejected' => 'Ditolak',
-                        'closed' => 'Ditutup',
-                        default => ucfirst($state),
-                    })
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::branchClass($state))
                     ->color(fn (string $state): string => match ($state) {
                         'approved' => 'success',
                         'rejected' => 'danger',

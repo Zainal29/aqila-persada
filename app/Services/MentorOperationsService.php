@@ -18,8 +18,10 @@ use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class MentorOperationsService
 {
@@ -85,7 +87,7 @@ class MentorOperationsService
         if (in_array($serviceType, ['privat', 'keduanya'], true)) {
             if ($validated['home_lat'] === null || $validated['home_lat'] === '' || $validated['home_lng'] === null || $validated['home_lng'] === '') {
                 throw ValidationException::withMessages([
-                    'home_lat' => 'Koordinat domisili (latitude dan longitude) wajib diisi untuk layanan privat.',
+                    'home_lat' => 'Koordinat domisili (garis lintang dan garis bujur) wajib diisi untuk layanan privat.',
                 ]);
             }
         }
@@ -106,62 +108,77 @@ class MentorOperationsService
             ]);
         }
 
-        $cvPath = $cvFile instanceof UploadedFile
-            ? $this->storePrivateFile($cvFile, 'mentors/cv', 'cv')
-            : $existingBefore?->cv_path;
+        $newCvPath = null;
+        $newCertificatePath = null;
 
-        $certificatePath = $certificateFile instanceof UploadedFile
-            ? $this->storePrivateFile($certificateFile, 'mentors/certificates', 'certificate')
-            : $existingBefore?->certificate_path;
+        try {
+            if ($cvFile instanceof UploadedFile) {
+                $newCvPath = $this->storePrivateFile($cvFile, 'mentors/cv', 'cv');
+            }
 
-        return DB::transaction(function () use ($user, $validated, $serviceType, $normalizedPhone, $cvPath, $certificatePath): MentorProfile {
-            $lockedUser = User::query()
-                ->whereKey($user->id)
-                ->lockForUpdate()
-                ->firstOrFail();
+            if ($certificateFile instanceof UploadedFile) {
+                $newCertificatePath = $this->storePrivateFile($certificateFile, 'mentors/certificates', 'certificate');
+            }
 
-            $existing = MentorProfile::query()
-                ->where('user_id', $lockedUser->id)
-                ->lockForUpdate()
-                ->first();
+            $cvPath = $newCvPath ?? $existingBefore?->cv_path;
+            $certificatePath = $newCertificatePath ?? $existingBefore?->certificate_path;
 
-            if ($existing instanceof MentorProfile && $existing->status !== 'rejected') {
-                throw ValidationException::withMessages([
-                    'profile' => 'Pengajuan mentor sudah ada dan tidak dapat diajukan ulang saat ini.',
+            return DB::transaction(function () use ($user, $validated, $serviceType, $normalizedPhone, $cvPath, $certificatePath): MentorProfile {
+                $lockedUser = User::query()
+                    ->whereKey($user->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $existing = MentorProfile::query()
+                    ->where('user_id', $lockedUser->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($existing instanceof MentorProfile && $existing->status !== 'rejected') {
+                    throw ValidationException::withMessages([
+                        'profile' => 'Pengajuan mentor sudah ada dan tidak dapat diajukan ulang saat ini.',
+                    ]);
+                }
+
+                if ($normalizedPhone !== null) {
+                    $lockedUser->phone_wa = $normalizedPhone;
+                    $lockedUser->save();
+                }
+
+                $payload = [
+                    'service_type' => $serviceType,
+                    'bio' => ($validated['bio'] ?? '') !== '' ? (string) $validated['bio'] : null,
+                    'address' => ($validated['address'] ?? '') !== '' ? (string) $validated['address'] : null,
+                    'home_lat' => filled($validated['home_lat'] ?? null) ? number_format((float) $validated['home_lat'], 7, '.', '') : null,
+                    'home_lng' => filled($validated['home_lng'] ?? null) ? number_format((float) $validated['home_lng'], 7, '.', '') : null,
+                    'service_radius_km' => (int) $validated['service_radius_km'],
+                    'cv_path' => $cvPath,
+                    'certificate_path' => $certificatePath,
+                    'status' => 'pending',
+                    'rejection_reason' => null,
+                    'verified_by' => null,
+                    'verified_at' => null,
+                ];
+
+                if ($existing instanceof MentorProfile) {
+                    $existing->fill($payload)->save();
+
+                    return $existing;
+                }
+
+                return MentorProfile::query()->create([
+                    'user_id' => $lockedUser->id,
+                    ...$payload,
                 ]);
+            });
+        } catch (Throwable $exception) {
+            $toDelete = array_values(array_filter([$newCvPath, $newCertificatePath]));
+            if ($toDelete !== []) {
+                Storage::disk('local')->delete($toDelete);
             }
 
-            if ($normalizedPhone !== null) {
-                $lockedUser->phone_wa = $normalizedPhone;
-                $lockedUser->save();
-            }
-
-            $payload = [
-                'service_type' => $serviceType,
-                'bio' => ($validated['bio'] ?? '') !== '' ? (string) $validated['bio'] : null,
-                'address' => ($validated['address'] ?? '') !== '' ? (string) $validated['address'] : null,
-                'home_lat' => filled($validated['home_lat'] ?? null) ? number_format((float) $validated['home_lat'], 7, '.', '') : null,
-                'home_lng' => filled($validated['home_lng'] ?? null) ? number_format((float) $validated['home_lng'], 7, '.', '') : null,
-                'service_radius_km' => (int) $validated['service_radius_km'],
-                'cv_path' => $cvPath,
-                'certificate_path' => $certificatePath,
-                'status' => 'pending',
-                'rejection_reason' => null,
-                'verified_by' => null,
-                'verified_at' => null,
-            ];
-
-            if ($existing instanceof MentorProfile) {
-                $existing->fill($payload)->save();
-
-                return $existing;
-            }
-
-            return MentorProfile::query()->create([
-                'user_id' => $lockedUser->id,
-                ...$payload,
-            ]);
-        });
+            throw $exception;
+        }
     }
 
     /**
@@ -223,55 +240,86 @@ class MentorOperationsService
         }
 
         $storedPhotos = [];
-        foreach ($photos as $photo) {
-            $stored = $photo->store('branches/photos', 'public');
-            if ($stored === false) {
-                throw ValidationException::withMessages([
-                    'photos' => 'Gagal menyimpan foto cabang.',
-                ]);
+
+        try {
+            foreach ($photos as $photo) {
+                $stored = $photo->store('branches/photos', 'public');
+                if ($stored === false) {
+                    throw ValidationException::withMessages([
+                        'photos' => 'Gagal menyimpan foto cabang.',
+                    ]);
+                }
+                $storedPhotos[] = $stored;
             }
-            $storedPhotos[] = $stored;
+
+            /** @var array{branch: Branch, replaced_photos: list<string>} $result */
+            $result = DB::transaction(function () use ($profile, $validated, $storedPhotos): array {
+                $existing = Branch::query()
+                    ->where('mentor_id', $profile->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($existing instanceof Branch && $existing->status !== 'rejected') {
+                    throw ValidationException::withMessages([
+                        'branch' => 'Satu mentor maksimal memiliki satu cabang mandiri.',
+                    ]);
+                }
+
+                $replacedPhotos = [];
+                if ($storedPhotos !== [] && $existing instanceof Branch && is_array($existing->photos)) {
+                    foreach ($existing->photos as $oldPath) {
+                        if ($oldPath !== '' && ! in_array($oldPath, $storedPhotos, true)) {
+                            $replacedPhotos[] = $oldPath;
+                        }
+                    }
+                }
+
+                $payload = [
+                    'name' => (string) $validated['name'],
+                    'is_central' => false,
+                    'address' => (string) $validated['address'],
+                    'lat' => number_format((float) $validated['lat'], 7, '.', ''),
+                    'lng' => number_format((float) $validated['lng'], 7, '.', ''),
+                    'capacity' => (int) $validated['capacity'],
+                    'schedule_note' => ($validated['schedule_note'] ?? '') !== '' ? (string) $validated['schedule_note'] : null,
+                    'photos' => $storedPhotos !== [] ? $storedPhotos : ($existing instanceof Branch ? $existing->photos : null),
+                    'status' => 'pending',
+                    'rejection_reason' => null,
+                    'agreement_accepted_at' => now(),
+                    'purple_verified_at' => null,
+                    'verified_by' => null,
+                ];
+
+                if ($existing instanceof Branch) {
+                    $existing->fill($payload)->save();
+
+                    return [
+                        'branch' => $existing,
+                        'replaced_photos' => $replacedPhotos,
+                    ];
+                }
+
+                return [
+                    'branch' => Branch::query()->create([
+                        'mentor_id' => $profile->id,
+                        ...$payload,
+                    ]),
+                    'replaced_photos' => $replacedPhotos,
+                ];
+            });
+        } catch (Throwable $exception) {
+            if ($storedPhotos !== []) {
+                Storage::disk('public')->delete($storedPhotos);
+            }
+
+            throw $exception;
         }
 
-        return DB::transaction(function () use ($profile, $validated, $storedPhotos): Branch {
-            $existing = Branch::query()
-                ->where('mentor_id', $profile->id)
-                ->lockForUpdate()
-                ->first();
+        if ($result['replaced_photos'] !== []) {
+            Storage::disk('public')->delete($result['replaced_photos']);
+        }
 
-            if ($existing instanceof Branch && $existing->status !== 'rejected') {
-                throw ValidationException::withMessages([
-                    'branch' => 'Satu mentor maksimal memiliki satu cabang mandiri.',
-                ]);
-            }
-
-            $payload = [
-                'name' => (string) $validated['name'],
-                'is_central' => false,
-                'address' => (string) $validated['address'],
-                'lat' => number_format((float) $validated['lat'], 7, '.', ''),
-                'lng' => number_format((float) $validated['lng'], 7, '.', ''),
-                'capacity' => (int) $validated['capacity'],
-                'schedule_note' => ($validated['schedule_note'] ?? '') !== '' ? (string) $validated['schedule_note'] : null,
-                'photos' => $storedPhotos !== [] ? $storedPhotos : ($existing instanceof Branch ? $existing->photos : null),
-                'status' => 'pending',
-                'rejection_reason' => null,
-                'agreement_accepted_at' => now(),
-                'purple_verified_at' => null,
-                'verified_by' => null,
-            ];
-
-            if ($existing instanceof Branch) {
-                $existing->fill($payload)->save();
-
-                return $existing;
-            }
-
-            return Branch::query()->create([
-                'mentor_id' => $profile->id,
-                ...$payload,
-            ]);
-        });
+        return $result['branch'];
     }
 
     /**
@@ -398,7 +446,7 @@ class MentorOperationsService
 
         if (($lat === null) !== ($lng === null)) {
             throw ValidationException::withMessages([
-                'coordinates' => 'Latitude dan longitude harus diisi keduanya atau dikosongkan.',
+                'coordinates' => 'Garis lintang dan garis bujur harus diisi keduanya atau dikosongkan.',
             ]);
         }
 
@@ -577,62 +625,70 @@ class MentorOperationsService
             $photoPath = $this->storePrivateFile($noShowPhoto, 'sessions/no-show', 'no_show_photo');
         }
 
-        return DB::transaction(function () use ($profile, $session, $studentPresent, $earlyFinishApprovedByParent, $attendanceNote, $photoPath): ClassSession {
-            $lockedSession = ClassSession::query()
-                ->whereKey($session->id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        try {
+            return DB::transaction(function () use ($profile, $session, $studentPresent, $earlyFinishApprovedByParent, $attendanceNote, $photoPath): ClassSession {
+                $lockedSession = ClassSession::query()
+                    ->whereKey($session->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            $order = $this->assertMentorOwnsPaidSession($profile, $lockedSession);
+                $order = $this->assertMentorOwnsPaidSession($profile, $lockedSession);
 
-            $allowedStatuses = $studentPresent ? ['ongoing'] : ['arrived', 'ongoing'];
-            if (! in_array($lockedSession->status, $allowedStatuses, true)) {
-                throw ValidationException::withMessages([
-                    'session' => $studentPresent
-                        ? 'Mulai sesi terlebih dahulu sebelum menyelesaikan sesi.'
-                        : 'Catat kedatangan terlebih dahulu sebelum menandai siswa tidak hadir.',
-                ]);
+                $allowedStatuses = $studentPresent ? ['ongoing'] : ['arrived', 'ongoing'];
+                if (! in_array($lockedSession->status, $allowedStatuses, true)) {
+                    throw ValidationException::withMessages([
+                        'session' => $studentPresent
+                            ? 'Mulai sesi terlebih dahulu sebelum menyelesaikan sesi.'
+                            : 'Catat kedatangan terlebih dahulu sebelum menandai siswa tidak hadir.',
+                    ]);
+                }
+
+                $now = now();
+                $actualMinutes = $lockedSession->started_at !== null
+                    ? max(0, (int) round($lockedSession->started_at->diffInMinutes($now)))
+                    : 0;
+
+                $warningPercent = $this->getDurationWarningPercent();
+                $packageDuration = $order->package instanceof Package ? max(1, (int) $order->package->duration_minutes) : 90;
+                $minRequiredMinutes = ($packageDuration * $warningPercent) / 100;
+
+                $durationFlagged = $studentPresent
+                    && ! $earlyFinishApprovedByParent
+                    && $actualMinutes < $minRequiredMinutes;
+
+                $lockedSession->status = 'completed';
+                $lockedSession->student_present = $studentPresent;
+                $lockedSession->early_finish_approved_by_parent = $studentPresent && $earlyFinishApprovedByParent;
+                $lockedSession->no_show_photo_path = $photoPath;
+                $lockedSession->ended_at = $now;
+                $lockedSession->actual_minutes = $actualMinutes;
+                $lockedSession->duration_flagged = $durationFlagged;
+
+                $cleanNote = trim((string) ($attendanceNote ?? ''));
+                if ($cleanNote !== '') {
+                    $lockedSession->attendance_note = $cleanNote;
+                }
+
+                $lockedSession->save();
+
+                $remaining = max(0, (int) $order->remaining_sessions - 1);
+                $order->remaining_sessions = $remaining;
+
+                if ($remaining === 0) {
+                    $order->status = 'completed';
+                }
+
+                $order->save();
+
+                return $lockedSession;
+            });
+        } catch (Throwable $exception) {
+            if ($photoPath !== null) {
+                Storage::disk('local')->delete($photoPath);
             }
 
-            $now = now();
-            $actualMinutes = $lockedSession->started_at !== null
-                ? max(0, (int) round($lockedSession->started_at->diffInMinutes($now)))
-                : 0;
-
-            $warningPercent = $this->getDurationWarningPercent();
-            $packageDuration = $order->package instanceof Package ? max(1, (int) $order->package->duration_minutes) : 90;
-            $minRequiredMinutes = ($packageDuration * $warningPercent) / 100;
-
-            $durationFlagged = $studentPresent
-                && ! $earlyFinishApprovedByParent
-                && $actualMinutes < $minRequiredMinutes;
-
-            $lockedSession->status = 'completed';
-            $lockedSession->student_present = $studentPresent;
-            $lockedSession->early_finish_approved_by_parent = $studentPresent && $earlyFinishApprovedByParent;
-            $lockedSession->no_show_photo_path = $photoPath;
-            $lockedSession->ended_at = $now;
-            $lockedSession->actual_minutes = $actualMinutes;
-            $lockedSession->duration_flagged = $durationFlagged;
-
-            $cleanNote = trim((string) ($attendanceNote ?? ''));
-            if ($cleanNote !== '') {
-                $lockedSession->attendance_note = $cleanNote;
-            }
-
-            $lockedSession->save();
-
-            $remaining = max(0, (int) $order->remaining_sessions - 1);
-            $order->remaining_sessions = $remaining;
-
-            if ($remaining === 0) {
-                $order->status = 'completed';
-            }
-
-            $order->save();
-
-            return $lockedSession;
-        });
+            throw $exception;
+        }
     }
 
     /**

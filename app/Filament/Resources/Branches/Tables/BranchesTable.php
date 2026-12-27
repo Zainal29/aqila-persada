@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Branches\Tables;
 
 use App\Models\Branch;
+use App\Support\StatusLabel;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -39,14 +40,7 @@ class BranchesTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'pending' => 'Menunggu',
-                        'survey' => 'Survei',
-                        'approved' => 'Disetujui',
-                        'rejected' => 'Ditolak',
-                        'revoked' => 'Dicabut',
-                        default => ucfirst($state),
-                    })
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::branch($state))
                     ->color(fn (string $state): string => match ($state) {
                         'approved' => 'success',
                         'survey' => 'info',

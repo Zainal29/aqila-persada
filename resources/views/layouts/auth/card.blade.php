@@ -3,25 +3,21 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-lavender-gray font-sans text-ink-slate antialiased">
-        <div class="relative flex min-h-svh flex-col items-center justify-center overflow-hidden gap-6 p-6 md:p-10">
-            <div class="fixed top-4 right-4 z-30">
-                <x-theme-toggle />
-            </div>
-            <div class="pointer-events-none absolute -top-32 -left-32 size-96 rounded-full bg-aqila-purple/12 blur-3xl"></div>
-            <div class="pointer-events-none absolute -right-28 -bottom-28 size-96 rounded-full bg-persada-green/15 blur-3xl"></div>
-
-            <div class="relative flex w-full max-w-md flex-col gap-6">
-                <a href="{{ route('home') }}" class="mx-auto inline-flex items-center gap-3 font-extrabold text-ink-slate transition hover:opacity-90" wire:navigate>
-                    <span class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-md shadow-deep-violet/15 ring-1 ring-deep-violet/15">
-                        <x-app-logo-icon class="size-full object-contain" />
+    <body class="min-h-screen bg-[#f6f4f8] font-sans text-ink-slate antialiased selection:bg-soft-lavender selection:text-deep-violet">
+        <div
+            class="relative flex min-h-svh flex-col items-center justify-center px-5 py-10 sm:px-8"
+            style="background-image: linear-gradient(to right, rgba(107,35,128,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(107,35,128,0.04) 1px, transparent 1px); background-size: 36px 36px;"
+        >
+            <div class="relative flex w-full max-w-[440px] flex-col gap-6">
+                <a href="{{ route('home') }}" class="mx-auto inline-flex items-center gap-3 text-ink-slate transition hover:opacity-85" wire:navigate>
+                    <span class="flex size-11 shrink-0 items-center justify-center">
+                        <x-app-logo-icon class="size-full scale-[1.1] object-contain" />
                     </span>
-                    <span class="text-lg tracking-tight text-deep-violet">{{ config('app.name', 'Aqila Persada') }}</span>
+                    <span class="font-display text-lg font-bold tracking-tight text-ink-slate">{{ config('app.name', 'Aqila Persada') }}</span>
                 </a>
 
-                <div class="overflow-hidden rounded-3xl border border-muted-border bg-white shadow-lg shadow-deep-violet/8 dark:shadow-black/40">
-                    <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
-                    <div class="px-8 py-8 sm:px-10">{{ $slot }}</div>
+                <div class="overflow-hidden rounded-2xl border border-muted-border border-t-2 border-t-deep-violet bg-white shadow-[0_1px_2px_rgba(30,27,36,0.04),0_14px_34px_-14px_rgba(43,19,53,0.14)]">
+                    <div class="px-7 py-8 sm:px-9">{{ $slot }}</div>
                 </div>
             </div>
         </div>

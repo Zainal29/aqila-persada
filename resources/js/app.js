@@ -188,19 +188,25 @@ function animateCounter(element) {
     const startedAt = performance.now();
     element.dataset.counterDone = '1';
 
+    let frameId = null;
+
     const tick = (now) => {
+        if (frameId !== null) {
+            activeCounterFrames.delete(frameId);
+        }
+
         const elapsed = Math.min((now - startedAt) / duration, 1);
         const eased = 1 - Math.pow(1 - elapsed, 3);
         const current = Math.round(target * eased);
         element.textContent = `${prefix}${idNumberFormat.format(current)}${suffix}`;
 
         if (elapsed < 1) {
-            const frameId = requestAnimationFrame(tick);
+            frameId = requestAnimationFrame(tick);
             activeCounterFrames.add(frameId);
         }
     };
 
-    const frameId = requestAnimationFrame(tick);
+    frameId = requestAnimationFrame(tick);
     activeCounterFrames.add(frameId);
 }
 
@@ -393,84 +399,115 @@ function formatRupiah(amount) {
 }
 
 function initRollCurrency() {
-    const elements = Array.from(document.querySelectorAll('[data-roll-currency]'));
-    if (elements.length === 0 || !('MutationObserver' in window)) {
+    if (!('MutationObserver' in window)) {
         return;
     }
 
     const getTargetEl = (el) => el.querySelector('span') ?? el;
 
-    elements.forEach((el) => {
-        const nextVal = Number(el.dataset.rollCurrency);
+    const syncInitial = (el) => {
+        if (el.dataset.rollCurrent !== undefined) {
+            return;
+        }
+        const raw = el.dataset.rollCurrency;
+        if (raw === undefined || raw.trim() === '') {
+            return;
+        }
+        const nextVal = Number(raw);
         if (!Number.isFinite(nextVal)) {
             return;
         }
         el.dataset.rollCurrent = String(Math.round(nextVal));
         getTargetEl(el).textContent = formatRupiah(nextVal);
-    });
+    };
+
+    const animateTo = (el) => {
+        const raw = el.dataset.rollCurrency;
+        if (raw === undefined || raw.trim() === '') {
+            return;
+        }
+        const targetVal = Number(raw);
+        if (!Number.isFinite(targetVal)) {
+            return;
+        }
+
+        const target = Math.round(targetVal);
+        const prevRaw = Number(el.dataset.rollCurrent);
+        const startVal = Number.isFinite(prevRaw) ? prevRaw : target;
+
+        if (startVal === target) {
+            return;
+        }
+
+        const prevCtrl = activeRollControls.get(el);
+        if (prevCtrl) {
+            if (typeof prevCtrl.stop === 'function') {
+                prevCtrl.stop();
+            } else if (typeof prevCtrl.cancel === 'function') {
+                prevCtrl.cancel();
+            }
+            activeRollControls.delete(el);
+        }
+
+        const displayEl = getTargetEl(el);
+
+        if (prefersReducedMotion()) {
+            el.dataset.rollCurrent = String(target);
+            displayEl.textContent = formatRupiah(target);
+            return;
+        }
+
+        const controls = animate(startVal, target, {
+            duration: 0.42,
+            ease: [0.22, 1, 0.36, 1],
+            onUpdate: (latest) => {
+                const rounded = Math.round(latest);
+                el.dataset.rollCurrent = String(rounded);
+                displayEl.textContent = formatRupiah(rounded);
+            },
+            onComplete: () => {
+                el.dataset.rollCurrent = String(target);
+                displayEl.textContent = formatRupiah(target);
+                activeRollControls.delete(el);
+            },
+        });
+
+        activeRollControls.set(el, controls);
+    };
+
+    document.querySelectorAll('[data-roll-currency]').forEach(syncInitial);
 
     rollCurrencyObserver = new MutationObserver((mutations) => {
         mutations.forEach((mutation) => {
-            if (mutation.type !== 'attributes' || mutation.attributeName !== 'data-roll-currency') {
+            if (mutation.type === 'childList') {
+                mutation.addedNodes.forEach((node) => {
+                    if (!(node instanceof Element)) {
+                        return;
+                    }
+                    if (node.hasAttribute('data-roll-currency')) {
+                        syncInitial(node);
+                    }
+                    node.querySelectorAll('[data-roll-currency]').forEach(syncInitial);
+                });
                 return;
             }
 
-            const el = mutation.target;
-            const targetVal = Number(el.dataset.rollCurrency);
-            if (!Number.isFinite(targetVal)) {
-                return;
+            if (
+                mutation.type === 'attributes'
+                && mutation.attributeName === 'data-roll-currency'
+                && mutation.target instanceof Element
+                && mutation.target.hasAttribute('data-roll-currency')
+            ) {
+                animateTo(mutation.target);
             }
-
-            const target = Math.round(targetVal);
-            const prevRaw = Number(el.dataset.rollCurrent);
-            const startVal = Number.isFinite(prevRaw) ? prevRaw : target;
-
-            if (startVal === target) {
-                return;
-            }
-
-            const prevCtrl = activeRollControls.get(el);
-            if (prevCtrl) {
-                if (typeof prevCtrl.stop === 'function') {
-                    prevCtrl.stop();
-                } else if (typeof prevCtrl.cancel === 'function') {
-                    prevCtrl.cancel();
-                }
-                activeRollControls.delete(el);
-            }
-
-            const displayEl = getTargetEl(el);
-
-            if (prefersReducedMotion()) {
-                el.dataset.rollCurrent = String(target);
-                displayEl.textContent = formatRupiah(target);
-                return;
-            }
-
-            const controls = animate(startVal, target, {
-                duration: 0.42,
-                ease: [0.22, 1, 0.36, 1],
-                onUpdate: (latest) => {
-                    const rounded = Math.round(latest);
-                    el.dataset.rollCurrent = String(rounded);
-                    displayEl.textContent = formatRupiah(rounded);
-                },
-                onComplete: () => {
-                    el.dataset.rollCurrent = String(target);
-                    displayEl.textContent = formatRupiah(target);
-                    activeRollControls.delete(el);
-                },
-            });
-
-            activeRollControls.set(el, controls);
         });
     });
 
-    elements.forEach((el) => {
-        rollCurrencyObserver.observe(el, {
-            attributes: true,
-            attributeFilter: ['data-roll-currency'],
-        });
+    rollCurrencyObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-roll-currency'],
     });
 }
 

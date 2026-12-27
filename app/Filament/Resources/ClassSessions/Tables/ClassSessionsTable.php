@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ClassSessions\Tables;
 
+use App\Support\StatusLabel;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -36,12 +37,7 @@ class ClassSessionsTable
                 TextColumn::make('mentor_response')
                     ->label('Respons')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'accepted' => 'Diterima',
-                        'rejected' => 'Ditolak',
-                        'timeout' => 'Timeout',
-                        default => 'Menunggu',
-                    })
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::mentorResponse($state))
                     ->color(fn (string $state): string => match ($state) {
                         'accepted' => 'success',
                         'rejected', 'timeout' => 'danger',
@@ -50,15 +46,7 @@ class ClassSessionsTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'departing' => 'Berangkat',
-                        'arrived' => 'Tiba',
-                        'ongoing' => 'Berlangsung',
-                        'completed' => 'Selesai',
-                        'rescheduled' => 'Dijadwal Ulang',
-                        'cancelled' => 'Dibatalkan',
-                        default => 'Terjadwal',
-                    })
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::classSession($state))
                     ->color(fn (string $state): string => match ($state) {
                         'completed' => 'success',
                         'ongoing', 'departing', 'arrived' => 'info',
@@ -71,7 +59,7 @@ class ClassSessionsTable
                     ->formatStateUsing(fn (mixed $state): string => is_numeric($state) ? $state.' mnt' : '-')
                     ->placeholder('-'),
                 IconColumn::make('duration_flagged')
-                    ->label('Flag')
+                    ->label('Penanda Durasi')
                     ->boolean()
                     ->trueIcon(Heroicon::OutlinedExclamationTriangle)
                     ->trueColor('danger')
@@ -87,7 +75,7 @@ class ClassSessionsTable
                         'arrived' => 'Tiba',
                         'ongoing' => 'Berlangsung',
                         'completed' => 'Selesai',
-                        'rescheduled' => 'Dijadwal Ulang',
+                        'rescheduled' => 'Dijadwalkan Ulang',
                         'cancelled' => 'Dibatalkan',
                     ]),
                 SelectFilter::make('mentor_response')

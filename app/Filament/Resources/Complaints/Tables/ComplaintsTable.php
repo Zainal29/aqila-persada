@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Complaints\Tables;
 
+use App\Support\StatusLabel;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -28,11 +29,7 @@ class ComplaintsTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'reviewing' => 'Ditinjau',
-                        'resolved' => 'Selesai',
-                        default => 'Baru',
-                    })
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::complaint($state))
                     ->color(fn (string $state): string => match ($state) {
                         'reviewing' => 'info',
                         'resolved' => 'success',

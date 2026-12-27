@@ -380,7 +380,11 @@ window.bookingDistanceMap = (config = {}) => ({
                 this.locationError = '';
                 this.locationStatus = 'Pin rumah ditempatkan. Geser pin oranye jika perlu penyesuaian.';
                 this.updateStudentPin(lat, lng, false);
-                this.$wire.setCoordinates(lat, lng);
+                Promise.resolve(this.$wire.setCoordinates(lat, lng)).catch(() => {
+                    if (!this._destroyed) {
+                        this.locationError = 'Gagal mengirim koordinat ke server. Coba lagi.';
+                    }
+                });
             });
         } catch {
             this.mapError = true;
@@ -428,7 +432,11 @@ window.bookingDistanceMap = (config = {}) => ({
 
                 this.renderUserLocationMarker(lat, lng);
                 this.updateStudentPin(lat, lng, true, 16);
-                this.$wire.setCoordinates(lat, lng);
+                Promise.resolve(this.$wire.setCoordinates(lat, lng)).catch(() => {
+                    if (!this._destroyed) {
+                        this.locationError = 'Gagal mengirim koordinat ke server. Coba lagi.';
+                    }
+                });
 
                 this.locationStatus = accuracy !== null
                     ? `Lokasi terdeteksi (±${accuracy} m). Geser pin oranye jika titik rumah perlu disesuaikan.`
@@ -700,7 +708,7 @@ window.bookingDistanceMap = (config = {}) => ({
             return byWire;
         }
 
-        const token = axis === 'lat' ? /lat/i : /(lng|lon)/i;
+        const token = axis === 'lat' ? /(?:^|[_-])(lat|latitude)(?:$|[_-])|Lat(?:$|[_-])/ : /(?:^|[_-])(lng|lon|longitude)(?:$|[_-])|(Lng|Lon|Longitude)(?:$|[_-])/;
 
         return inputs.find((input) =>
             (input.type === 'number' || input.type === 'text') &&
@@ -1235,6 +1243,8 @@ window.bookingDistanceMap = (config = {}) => ({
 
         if (!this.hasOrigin) {
             this.clearOriginMarker();
+            this.clearRouteLine();
+            this.updateCoordHud();
 
             return;
         }
@@ -1366,7 +1376,11 @@ window.bookingDistanceMap = (config = {}) => ({
                         { routeFromOrigin: true },
                     ),
                 );
-                this.$wire.setCoordinates(nextLat, nextLng);
+                Promise.resolve(this.$wire.setCoordinates(nextLat, nextLng)).catch(() => {
+                    if (!this._destroyed) {
+                        this.locationError = 'Gagal mengirim koordinat ke server. Coba lagi.';
+                    }
+                });
             });
         } else {
             this.studentMarker.setLngLat(lngLat);

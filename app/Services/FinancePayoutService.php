@@ -39,7 +39,7 @@ class FinancePayoutService
 
             if ($locked->status !== 'pending') {
                 throw ValidationException::withMessages([
-                    'status' => 'Hanya komisi berstatus menunggu (pending) yang dapat ditandai siap cair.',
+                    'status' => 'Hanya komisi berstatus menunggu yang dapat ditandai siap cair.',
                 ]);
             }
 
@@ -72,7 +72,7 @@ class FinancePayoutService
         $commission->loadMissing('affiliate');
         if ($commission->status !== 'eligible') {
             throw ValidationException::withMessages([
-                'status' => 'Komisi harus berstatus siap cair (eligible) sebelum dibayar.',
+                'status' => 'Komisi harus berstatus siap cair sebelum dibayar.',
             ]);
         }
 
@@ -94,7 +94,7 @@ class FinancePayoutService
 
                 if ($locked->status !== 'eligible') {
                     throw ValidationException::withMessages([
-                        'status' => 'Komisi harus berstatus siap cair (eligible) sebelum dibayar.',
+                        'status' => 'Komisi harus berstatus siap cair sebelum dibayar.',
                     ]);
                 }
 
@@ -258,7 +258,7 @@ class FinancePayoutService
 
             if ($locked->status !== 'pending') {
                 throw ValidationException::withMessages([
-                    'status' => 'Hanya pencairan berstatus menunggu (pending) yang dapat ditahan.',
+                    'status' => 'Hanya pencairan berstatus menunggu yang dapat ditahan.',
                 ]);
             }
 
@@ -288,7 +288,7 @@ class FinancePayoutService
 
             if ($locked->status !== 'held') {
                 throw ValidationException::withMessages([
-                    'status' => 'Hanya pencairan berstatus ditahan (held) yang dapat dilepas.',
+                    'status' => 'Hanya pencairan berstatus ditahan yang dapat dilepas.',
                 ]);
             }
 
@@ -316,7 +316,7 @@ class FinancePayoutService
         if ($payout->status !== 'pending') {
             throw ValidationException::withMessages([
                 'status' => $payout->status === 'held'
-                    ? 'Lepas status tahan (hold) terlebih dahulu sebelum membayar pencairan ini.'
+                    ? 'Lepas status tahan terlebih dahulu sebelum membayar pencairan ini.'
                     : 'Pencairan ini sudah dibayar.',
             ]);
         }
@@ -333,7 +333,7 @@ class FinancePayoutService
                 if ($locked->status !== 'pending') {
                     throw ValidationException::withMessages([
                         'status' => $locked->status === 'held'
-                            ? 'Lepas status tahan (hold) terlebih dahulu sebelum membayar pencairan ini.'
+                            ? 'Lepas status tahan terlebih dahulu sebelum membayar pencairan ini.'
                             : 'Pencairan ini sudah dibayar.',
                     ]);
                 }

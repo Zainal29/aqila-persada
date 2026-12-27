@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Affiliates\Tables;
 
+use App\Support\StatusLabel;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -42,13 +43,7 @@ class AffiliatesTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'pending' => 'Menunggu',
-                        'approved' => 'Disetujui',
-                        'rejected' => 'Ditolak',
-                        'blocked' => 'Diblokir',
-                        default => ucfirst($state),
-                    })
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::affiliate($state))
                     ->color(fn (string $state): string => match ($state) {
                         'approved' => 'success',
                         'rejected' => 'danger',

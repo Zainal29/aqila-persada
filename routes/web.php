@@ -9,6 +9,8 @@ use App\Http\Controllers\ReportVerificationController;
 use App\Http\Controllers\SessionNoShowPhotoController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Webhooks\XenditWebhookController;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', 'pages::home')->name('home');
@@ -49,13 +51,13 @@ Route::get('/pencairan/mentor/{payout}/bukti', [PayoutProofController::class, 's
     ->name('payouts.mentor.proof.show');
 
 Route::get('/afiliator', fn () => redirect()->route('student.affiliate'))
-    ->middleware('auth')
+    ->middleware(['auth', 'portal.web', 'portal.student'])
     ->name('affiliate.portal');
 
 Route::post('/webhooks/xendit', XenditWebhookController::class)
     ->name('webhooks.xendit');
 
-Route::middleware('auth')->prefix('siswa')->group(function () {
+Route::middleware(['auth', 'portal.web', 'portal.student'])->prefix('siswa')->group(function () {
     Route::livewire('/', 'pages::student.index')->name('student.dashboard');
     Route::livewire('/jadwal', 'pages::student.sessions')->name('student.sessions');
     Route::livewire('/lacak', 'pages::student.tracking')->name('student.tracking');
@@ -67,16 +69,20 @@ Route::middleware('auth')->prefix('siswa')->group(function () {
     Route::get('/materi/{material}/unduh', [MaterialFileController::class, 'download'])
         ->name('student.materials.download');
     Route::get('/rapor/{report}/qr', [ReportVerificationController::class, 'downloadQr'])
+        ->withoutMiddleware('portal.student')
         ->name('student.reports.qr');
 });
 
-Route::middleware('auth')->prefix('mentor')->group(function () {
-    Route::livewire('/', 'pages::mentor.index')->name('mentor.dashboard');
+Route::middleware(['auth', 'portal.web'])->prefix('mentor')->group(function () {
     Route::livewire('/profil', 'pages::mentor.profile')->name('mentor.profile');
-    Route::livewire('/jadwal', 'pages::mentor.sessions')->name('mentor.sessions');
-    Route::livewire('/cabang', 'pages::mentor.branch')->name('mentor.branch');
-    Route::livewire('/rapor', 'pages::mentor.reports')->name('mentor.reports');
-    Route::livewire('/pencairan', 'pages::mentor.payouts')->name('mentor.payouts');
+
+    Route::middleware('portal.mentor')->group(function () {
+        Route::livewire('/', 'pages::mentor.index')->name('mentor.dashboard');
+        Route::livewire('/jadwal', 'pages::mentor.sessions')->name('mentor.sessions');
+        Route::livewire('/cabang', 'pages::mentor.branch')->name('mentor.branch');
+        Route::livewire('/rapor', 'pages::mentor.reports')->name('mentor.reports');
+        Route::livewire('/pencairan', 'pages::mentor.payouts')->name('mentor.payouts');
+    });
 });
 
 Route::middleware('guest')->group(function () {
@@ -84,8 +90,30 @@ Route::middleware('guest')->group(function () {
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
-});
+Route::middleware(['auth', 'verified'])->get('dashboard', function (Request $request) {
+    $user = $request->user();
+
+    if (! $user instanceof User) {
+        return redirect()->route('login');
+    }
+
+    if ($user->isBlocked()) {
+        return view('dashboard');
+    }
+
+    if ($user->hasAnyRole(['pemilik', 'staf_jaga', 'staf_konten'])) {
+        return redirect()->to('/admin');
+    }
+
+    if ($user->hasRole('mentor') || $user->mentorProfile()->exists()) {
+        return redirect()->route('mentor.dashboard');
+    }
+
+    if ($user->hasRole('afiliator') && ! $user->hasRole('siswa') && ! $user->studentOrders()->exists()) {
+        return redirect()->route('student.affiliate');
+    }
+
+    return redirect()->route('student.dashboard');
+})->name('dashboard');
 
 require __DIR__.'/settings.php';

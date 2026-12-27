@@ -1,32 +1,34 @@
-{{-- Credit: Lucide (https://lucide.dev) --}}
+{{-- Solar Icons bold-duotone: shield-check --}}
 
 @props([
     'variant' => 'outline',
 ])
 
 @php
-    if ($variant === 'solid') {
-        throw new \Exception('The "solid" variant is not supported in Lucide.');
-    }
-
     $classes = Flux::classes('shrink-0')->add(
         match ($variant) {
             'outline' => '[:where(&)]:size-6',
             'solid' => '[:where(&)]:size-6',
             'mini' => '[:where(&)]:size-5',
             'micro' => '[:where(&)]:size-4',
+            default => '[:where(&)]:size-6',
         },
     );
 
-    $strokeWidth = match ($variant) {
-        'outline' => 2,
-        'mini' => 2.25,
-        'micro' => 2.5,
-    };
+    $bag = $attributes->class((string) $classes)->merge([
+        'aria-hidden' => 'true',
+        'data-flux-icon' => '',
+        'data-slot' => 'icon',
+    ]);
+
+    $svgClass = (string) ($bag->get('class') ?? '');
+    $svgAttrs = [];
+
+    foreach ($bag->except('class')->getAttributes() as $key => $value) {
+        if ($value !== null && $value !== false) {
+            $svgAttrs[$key] = $value === true ? $key : (string) $value;
+        }
+    }
 @endphp
 
-<svg
-    {{ $attributes->
-    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-      <path d="m9 12 2 2 4-4" />
-</svg>
+{!! svg('solar-bold-duotone-shield-check', $svgClass, $svgAttrs)->toHtml() !!}

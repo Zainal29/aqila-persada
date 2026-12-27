@@ -1,7 +1,16 @@
 @php
     $user = auth()->user();
-    $isMentor = $user !== null && ($user->hasRole('mentor') || $user->mentorProfile()->exists());
-    $isAdmin = $user !== null && ! $user->isBlocked() && $user->hasAnyRole(['pemilik', 'staf_jaga', 'staf_konten']);
+    $isBlocked = $user !== null && $user->isBlocked();
+    $isAdmin = $user !== null && ! $isBlocked && $user->hasAnyRole(['pemilik', 'staf_jaga', 'staf_konten']);
+    $showWebPortal = $user !== null && ! $isBlocked && ! $isAdmin;
+    $isMentor = $showWebPortal && $user->hasRole('mentor');
+    $isAffiliateOnly = $showWebPortal
+        && ! $isMentor
+        && $user->hasRole('afiliator')
+        && ! $user->hasRole('siswa')
+        && ! $user->studentOrders()->exists();
+    $isStudent = $showWebPortal && ! $isMentor && ! $isAffiliateOnly;
+    $hasMentorApplication = $isStudent && $user->mentorProfile()->exists();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -11,65 +20,83 @@
     <body class="min-h-screen bg-lavender-gray font-sans text-ink-slate antialiased">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-muted-border bg-white shadow-xs">
             <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                @if ($isAdmin)
+                    <x-app-logo :sidebar="true" href="{{ url('/admin') }}" />
+                @else
+                    <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                @endif
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Utama')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="plus-circle" :href="route('booking.create')" :current="request()->routeIs('booking.create')" wire:navigate>
-                        {{ __('Pesan Kelas') }}
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
-
-                <flux:sidebar.group :heading="__('Area Siswa')" class="grid">
-                    <flux:sidebar.item icon="academic-cap" :href="route('student.dashboard')" :current="request()->routeIs('student.dashboard')" wire:navigate>
-                        {{ __('Ringkasan Siswa') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="calendar-days" :href="route('student.sessions')" :current="request()->routeIs('student.sessions')" wire:navigate>
-                        {{ __('Jadwal & Sesi') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="document-text" :href="route('student.invoices')" :current="request()->routeIs('student.invoices')" wire:navigate>
-                        {{ __('Tagihan Saya') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="book-open" :href="route('student.materials')" :current="request()->routeIs('student.materials')" wire:navigate>
-                        {{ __('Materi & Rapor QR') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="map-pin" :href="route('student.tracking')" :current="request()->routeIs('student.tracking')" wire:navigate>
-                        {{ __('Lacak Mentor') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="chat-bubble-left-right" :href="route('student.complaints')" :current="request()->routeIs('student.complaints')" wire:navigate>
-                        {{ __('Keluhan & Bantuan') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="users" :href="route('student.affiliate')" :current="request()->routeIs('student.affiliate')" wire:navigate>
-                        {{ __('Program Afiliator') }}
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
-
-                @if ($isMentor)
-                    <flux:sidebar.group :heading="__('Portal Mentor')" class="grid">
-                        <flux:sidebar.item icon="home" :href="route('mentor.dashboard')" :current="request()->routeIs('mentor.dashboard')" wire:navigate>
-                            {{ __('Ringkasan Mentor') }}
-                        </flux:sidebar.item>
-                        <flux:sidebar.item icon="user-circle" :href="route('mentor.profile')" :current="request()->routeIs('mentor.profile')" wire:navigate>
-                            {{ __('Profil & Dokumen') }}
-                        </flux:sidebar.item>
-                        <flux:sidebar.item icon="calendar-days" :href="route('mentor.sessions')" :current="request()->routeIs('mentor.sessions')" wire:navigate>
-                            {{ __('Jadwal & Sesi') }}
-                        </flux:sidebar.item>
-                        <flux:sidebar.item icon="building-office-2" :href="route('mentor.branch')" :current="request()->routeIs('mentor.branch')" wire:navigate>
-                            {{ __('Cabang Mandiri') }}
-                        </flux:sidebar.item>
-                        <flux:sidebar.item icon="qr-code" :href="route('mentor.reports')" :current="request()->routeIs('mentor.reports')" wire:navigate>
-                            {{ __('Rapor QR Siswa') }}
-                        </flux:sidebar.item>
-                        <flux:sidebar.item icon="banknotes" :href="route('mentor.payouts')" :current="request()->routeIs('mentor.payouts')" wire:navigate>
-                            {{ __('Pencairan Honor') }}
+                @if ($showWebPortal)
+                    <flux:sidebar.group :heading="__('Utama')" class="grid">
+                        <flux:sidebar.item icon="plus-circle" :href="route('booking.create')" :current="request()->routeIs('booking.create')" wire:navigate>
+                            {{ __('Pesan Kelas') }}
                         </flux:sidebar.item>
                     </flux:sidebar.group>
+
+                    @if ($isStudent)
+                        <flux:sidebar.group :heading="__('Area Siswa')" class="grid">
+                            <flux:sidebar.item icon="academic-cap" :href="route('student.dashboard')" :current="request()->routeIs('student.dashboard')" wire:navigate>
+                                {{ __('Ringkasan Siswa') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="calendar-days" :href="route('student.sessions')" :current="request()->routeIs('student.sessions')" wire:navigate>
+                                {{ __('Jadwal & Sesi') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="document-text" :href="route('student.invoices')" :current="request()->routeIs('student.invoices')" wire:navigate>
+                                {{ __('Tagihan Saya') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="book-open" :href="route('student.materials')" :current="request()->routeIs('student.materials')" wire:navigate>
+                                {{ __('Materi & Rapor QR') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="map-pin" :href="route('student.tracking')" :current="request()->routeIs('student.tracking')" wire:navigate>
+                                {{ __('Lacak Mentor') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="chat-bubble-left-right" :href="route('student.complaints')" :current="request()->routeIs('student.complaints')" wire:navigate>
+                                {{ __('Keluhan & Bantuan') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="users" :href="route('student.affiliate')" :current="request()->routeIs('student.affiliate')" wire:navigate>
+                                {{ __('Program Afiliator') }}
+                            </flux:sidebar.item>
+                            @if ($hasMentorApplication)
+                                <flux:sidebar.item icon="clock" :href="route('mentor.profile')" :current="request()->routeIs('mentor.profile')" wire:navigate>
+                                    {{ __('Status Pengajuan Mentor') }}
+                                </flux:sidebar.item>
+                            @endif
+                        </flux:sidebar.group>
+                    @endif
+
+                    @if ($isAffiliateOnly)
+                        <flux:sidebar.group :heading="__('Program Afiliator')" class="grid">
+                            <flux:sidebar.item icon="users" :href="route('student.affiliate')" :current="request()->routeIs('student.affiliate')" wire:navigate>
+                                {{ __('Portal Afiliator') }}
+                            </flux:sidebar.item>
+                        </flux:sidebar.group>
+                    @endif
+
+                    @if ($isMentor)
+                        <flux:sidebar.group :heading="__('Portal Mentor')" class="grid">
+                            <flux:sidebar.item icon="home" :href="route('mentor.dashboard')" :current="request()->routeIs('mentor.dashboard')" wire:navigate>
+                                {{ __('Ringkasan Mentor') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="user-circle" :href="route('mentor.profile')" :current="request()->routeIs('mentor.profile')" wire:navigate>
+                                {{ __('Profil & Dokumen') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="calendar-days" :href="route('mentor.sessions')" :current="request()->routeIs('mentor.sessions')" wire:navigate>
+                                {{ __('Jadwal & Sesi') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="building-office-2" :href="route('mentor.branch')" :current="request()->routeIs('mentor.branch')" wire:navigate>
+                                {{ __('Cabang Mandiri') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="qr-code" :href="route('mentor.reports')" :current="request()->routeIs('mentor.reports')" wire:navigate>
+                                {{ __('Rapor QR Siswa') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="banknotes" :href="route('mentor.payouts')" :current="request()->routeIs('mentor.payouts')" wire:navigate>
+                                {{ __('Pencairan Honor') }}
+                            </flux:sidebar.item>
+                        </flux:sidebar.group>
+                    @endif
                 @endif
 
                 @if ($isAdmin)
@@ -130,13 +157,15 @@
                         </div>
                     </flux:menu.radio.group>
 
-                    <flux:menu.separator />
+                    @if ($showWebPortal)
+                        <flux:menu.separator />
 
-                    <flux:menu.radio.group>
-                        <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                            {{ __('Pengaturan') }}
-                        </flux:menu.item>
-                    </flux:menu.radio.group>
+                        <flux:menu.radio.group>
+                            <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
+                                {{ __('Pengaturan') }}
+                            </flux:menu.item>
+                        </flux:menu.radio.group>
+                    @endif
 
                     <flux:menu.separator />
 

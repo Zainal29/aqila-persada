@@ -13,7 +13,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Title('Dashboard Siswa')] #[Layout('layouts::public')] class extends Component
+new #[Title('Dasbor Siswa')] #[Layout('layouts::public')] class extends Component
 {
     #[Computed]
     public function remainingSessions(): int
@@ -202,7 +202,7 @@ new #[Title('Dashboard Siswa')] #[Layout('layouts::public')] class extends Compo
                     </span>
                 @else
                     <span class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-800">
-                        {{ ucfirst($aff->status) }}
+                        {{ \App\Support\StatusLabel::affiliate($aff->status) }}
                     </span>
                 @endif
             </div>
@@ -233,7 +233,7 @@ new #[Title('Dashboard Siswa')] #[Layout('layouts::public')] class extends Compo
                             {{ $this->nextSession->scheduled_at->translatedFormat('d M Y, H:i') }}
                         </div>
                         <span class="inline-flex items-center rounded-full border border-aqila-purple/25 bg-soft-lavender px-2.5 py-0.5 text-xs font-bold text-deep-violet">
-                            {{ __('Status: :status', ['status' => ucfirst($this->nextSession->status)]) }}
+                            {{ __('Status: :status', ['status' => \App\Support\StatusLabel::classSession($this->nextSession->status)]) }}
                         </span>
                     </div>
                 @else

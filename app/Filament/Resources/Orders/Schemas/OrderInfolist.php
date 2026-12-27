@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Models\Order;
+use App\Support\StatusLabel;
 use BackedEnum;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -25,14 +26,7 @@ class OrderInfolist
                         TextEntry::make('status')
                             ->label('Status Pesanan')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'awaiting_payment' => 'Menunggu Pembayaran',
-                                'active' => 'Aktif',
-                                'completed' => 'Selesai',
-                                'cancelled' => 'Dibatalkan',
-                                'expired' => 'Kedaluwarsa',
-                                default => $state,
-                            })
+                            ->formatStateUsing(fn (string $state): string => StatusLabel::order($state))
                             ->color(fn (string $state): string => match ($state) {
                                 'active', 'completed' => 'success',
                                 'cancelled', 'expired' => 'danger',

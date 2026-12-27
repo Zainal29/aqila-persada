@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Tables;
 
+use App\Support\StatusLabel;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -38,14 +39,7 @@ class OrdersTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'awaiting_payment' => 'Menunggu Bayar',
-                        'active' => 'Aktif',
-                        'completed' => 'Selesai',
-                        'cancelled' => 'Dibatalkan',
-                        'expired' => 'Kedaluwarsa',
-                        default => $state,
-                    })
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::order($state))
                     ->color(fn (string $state): string => match ($state) {
                         'active', 'completed' => 'success',
                         'cancelled', 'expired' => 'danger',
@@ -57,11 +51,11 @@ class OrdersTable
                     ->badge()
                     ->formatStateUsing(fn (mixed $state): string => match ($state instanceof BackedEnum ? (string) $state->value : (is_string($state) ? $state : '')) {
                         'paid' => 'Lunas',
-                        'unpaid', 'pending' => 'Menunggu',
+                        'unpaid', 'pending' => 'Menunggu Pembayaran',
                         'expired' => 'Kedaluwarsa',
-                        'cancelled' => 'Batal',
+                        'cancelled' => 'Dibatalkan',
                         '' => '-',
-                        default => $state instanceof BackedEnum ? (string) $state->value : (is_string($state) ? $state : '-'),
+                        default => StatusLabel::invoice($state instanceof BackedEnum || is_string($state) ? $state : null),
                     })
                     ->placeholder('-'),
                 TextColumn::make('created_at')

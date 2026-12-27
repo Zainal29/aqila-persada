@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MentorProfiles\Tables;
 
+use App\Support\StatusLabel;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -23,12 +24,7 @@ class MentorProfilesTable
                 TextColumn::make('service_type')
                     ->label('Layanan')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'reguler' => 'Reguler',
-                        'privat' => 'Privat',
-                        'keduanya' => 'Keduanya',
-                        default => ucfirst($state),
-                    })
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::classType($state))
                     ->sortable(),
                 TextColumn::make('service_radius_km')
                     ->label('Radius')
@@ -37,12 +33,7 @@ class MentorProfilesTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'pending' => 'Menunggu',
-                        'approved' => 'Disetujui',
-                        'rejected' => 'Ditolak',
-                        default => ucfirst($state),
-                    })
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::mentorProfile($state))
                     ->color(fn (string $state): string => match ($state) {
                         'approved' => 'success',
                         'rejected' => 'danger',

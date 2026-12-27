@@ -24,7 +24,7 @@ class SettingForm
                             ->state('Perubahan pada parameter jarak, pembayaran, pajak, atau komisi langsung memengaruhi kalkulasi baru. Pastikan nilai sudah sesuai sebelum peluncuran.')
                             ->columnSpanFull(),
                         TextInput::make('key')
-                            ->label('Key')
+                            ->label('Kunci')
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(100),

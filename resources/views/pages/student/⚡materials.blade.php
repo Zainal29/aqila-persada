@@ -56,7 +56,7 @@ new #[Title('Materi & Rapor QR')] #[Layout('layouts::public')] class extends Com
                             ->whereIn('grade_level', $gradeLevels);
                     });
             })
-            ->orderBy('grade_level')
+            ->orderByRaw("CASE grade_level WHEN 'TK' THEN 1 WHEN 'SD' THEN 2 WHEN 'SMP' THEN 3 WHEN 'SMA' THEN 4 ELSE 5 END")
             ->orderBy('title')
             ->get();
     }

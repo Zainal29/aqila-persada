@@ -248,7 +248,7 @@ new #[Title('Keluhan & Bantuan')] #[Layout('layouts::public')] class extends Com
                                 <div class="flex flex-wrap items-start justify-between gap-2">
                                     <span class="text-sm font-extrabold text-ink-slate">{{ $complaint->subject }}</span>
                                     <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $complaintBadgeClasses }}">
-                                        {{ ucfirst($complaint->status) }}
+                                        {{ \App\Support\StatusLabel::complaint($complaint->status) }}
                                     </span>
                                 </div>
                                 <p class="text-xs leading-relaxed text-ink-slate/75">{{ $complaint->description }}</p>

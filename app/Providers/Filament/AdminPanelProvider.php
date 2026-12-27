@@ -10,6 +10,9 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -28,14 +31,25 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName('Aqila Persada Admin')
             ->brandLogo(fn () => view('components.filament-brand-logo'))
-            ->brandLogoHeight('2.5rem')
+            ->brandLogoHeight('2.25rem')
             ->favicon(asset('favicon.png?v=2'))
             ->login()
+            ->darkMode(false)
+            ->sidebarCollapsibleOnDesktop()
+            ->maxContentWidth(Width::Full)
+            ->simplePageMaxContentWidth(Width::Small)
             ->font('Plus Jakarta Sans')
             ->colors([
                 'primary' => '#6B2380',
-                'success' => '#5CBF40',
+                'success' => '#2F8A1E',
+                'info' => Color::Violet,
+                'warning' => Color::Amber,
+                'danger' => Color::Rose,
+                'gray' => Color::Slate,
             ])
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('components.filament-admin-styles'))
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn () => view('components.filament-login-header'))
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('components.filament-login-footer'))
             ->navigationGroups([
                 NavigationGroup::make('Operasional Harian'),
                 NavigationGroup::make('Pengguna, Mentor & Cabang'),

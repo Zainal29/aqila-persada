@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureMentorPortalAccess;
+use App\Http\Middleware\EnsureStudentPortalAccess;
+use App\Http\Middleware\EnsureWebPortalAccess;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'portal.web' => EnsureWebPortalAccess::class,
+            'portal.student' => EnsureStudentPortalAccess::class,
+            'portal.mentor' => EnsureMentorPortalAccess::class,
+        ]);
         $middleware->preventRequestForgery(except: [
             'webhooks/xendit',
         ]);

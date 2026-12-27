@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "08671e0a743e12a7533f8362f69bb3ed",
+    "content-hash": "305c14b4f60e5971e3e7d26423a28228",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -6323,6 +6323,73 @@
                 }
             ],
             "time": "2022-12-17T21:53:22+00:00"
+        },
+        {
+            "name": "solar-icons/blade",
+            "version": "v2.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/solar-icons/blade.git",
+                "reference": "3c248dd8496bb18f87ba4c65f3d8368902ee5bfd"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/solar-icons/blade/zipball/3c248dd8496bb18f87ba4c65f3d8368902ee5bfd",
+                "reference": "3c248dd8496bb18f87ba4c65f3d8368902ee5bfd",
+                "shasum": ""
+            },
+            "require": {
+                "blade-ui-kit/blade-icons": "^1.6",
+                "illuminate/support": "^9.0|^10.0|^11.0|^12.0|^13.0",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "ext-dom": "*",
+                "ext-fileinfo": "*",
+                "laravel/pint": "^1",
+                "orchestra/testbench": "^7.0|^8.0|^9.0|^10.0|^11.0",
+                "phpunit/phpunit": "^9.0|^10.5|^11.0|^12.0",
+                "spatie/phpunit-snapshot-assertions": "^4.2.14|^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "SolarIcons\\Blade\\BladeServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "SolarIcons\\Blade\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Saoudi Hakim",
+                    "email": "saoudihakim@gmail.com",
+                    "homepage": "https://hakimsaoudi.dev"
+                }
+            ],
+            "description": "A package to easily make use of Solar Icons in your Laravel Blade views.",
+            "homepage": "https://github.com/solar-icons/blade",
+            "keywords": [
+                "Blade Icons",
+                "Solar Icons",
+                "blade",
+                "laravel",
+                "solar",
+                "svg"
+            ],
+            "support": {
+                "issues": "https://github.com/solar-icons/blade/issues",
+                "source": "https://github.com/solar-icons/blade/tree/v2.3.0"
+            },
+            "time": "2026-11-28T16:06:34+00:00"
         },
         {
             "name": "spatie/invade",

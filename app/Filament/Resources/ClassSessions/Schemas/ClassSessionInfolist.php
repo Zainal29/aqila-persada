@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ClassSessions\Schemas;
 
+use App\Support\StatusLabel;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -32,12 +33,7 @@ class ClassSessionInfolist
                         TextEntry::make('mentor_response')
                             ->label('Respons Mentor')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'accepted' => 'Diterima',
-                                'rejected' => 'Ditolak',
-                                'timeout' => 'Lewat Batas',
-                                default => 'Menunggu',
-                            })
+                            ->formatStateUsing(fn (string $state): string => StatusLabel::mentorResponse($state))
                             ->color(fn (string $state): string => match ($state) {
                                 'accepted' => 'success',
                                 'rejected', 'timeout' => 'danger',
@@ -46,15 +42,7 @@ class ClassSessionInfolist
                         TextEntry::make('status')
                             ->label('Status Sesi')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'departing' => 'Berangkat',
-                                'arrived' => 'Tiba',
-                                'ongoing' => 'Berlangsung',
-                                'completed' => 'Selesai',
-                                'rescheduled' => 'Dijadwal Ulang',
-                                'cancelled' => 'Dibatalkan',
-                                default => 'Terjadwal',
-                            })
+                            ->formatStateUsing(fn (string $state): string => StatusLabel::classSession($state))
                             ->color(fn (string $state): string => match ($state) {
                                 'completed' => 'success',
                                 'ongoing', 'departing', 'arrived' => 'info',

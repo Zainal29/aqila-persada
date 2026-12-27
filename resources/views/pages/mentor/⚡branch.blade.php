@@ -114,7 +114,7 @@ new #[Title('Cabang Mandiri & Kelas')] #[Layout('layouts::public')] class extend
         return Package::query()
             ->where('class_type', 'reguler')
             ->where('is_active', true)
-            ->orderBy('grade_level')
+            ->orderByRaw("CASE grade_level WHEN 'TK' THEN 1 WHEN 'SD' THEN 2 WHEN 'SMP' THEN 3 WHEN 'SMA' THEN 4 ELSE 5 END")
             ->orderBy('name')
             ->get();
     }
@@ -432,13 +432,7 @@ new #[Title('Cabang Mandiri & Kelas')] #[Layout('layouts::public')] class extend
                                         <td class="px-4 py-3 font-semibold tabular-nums text-ink-slate">{{ $branchClass->seats_taken }} / {{ $branchClass->seat_capacity }}</td>
                                         <td class="px-4 py-3">
                                             <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $classBadgeClasses }}">
-                                                {{ match ($branchClass->status) {
-                                                    'pending' => 'Menunggu',
-                                                    'approved' => 'Disetujui',
-                                                    'rejected' => 'Ditolak',
-                                                    'closed' => 'Ditutup',
-                                                    default => ucfirst($branchClass->status),
-                                                } }}
+                                                {{ \App\Support\StatusLabel::branchClass($branchClass->status) }}
                                             </span>
                                         </td>
                                         <td class="px-4 py-3 text-xs text-ink-slate/65">

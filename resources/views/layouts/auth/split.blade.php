@@ -3,45 +3,40 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-lavender-gray font-sans text-ink-slate antialiased">
-        <div class="relative grid min-h-dvh flex-col items-center justify-center px-6 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
-            <div class="fixed top-4 right-4 z-30">
-                <x-theme-toggle />
-            </div>
-            <div class="hero-showcase-gradient relative hidden h-full flex-col overflow-hidden p-10 text-white lg:flex">
-                <div class="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-white/10 blur-3xl"></div>
-                <div class="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-light-mint/15 blur-3xl"></div>
-
-                <a href="{{ route('home') }}" class="relative z-20 flex items-center gap-3 text-lg font-extrabold text-white" wire:navigate>
-                    <span class="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-white/40">
-                        <x-app-logo-icon class="size-full object-contain" />
+    <body class="min-h-screen bg-[#f6f4f8] font-sans text-ink-slate antialiased selection:bg-soft-lavender selection:text-deep-violet">
+        <div class="relative grid min-h-dvh flex-col items-center justify-center lg:max-w-none lg:grid-cols-2">
+            <div class="relative hidden h-full flex-col justify-between border-r border-white/10 bg-[#2b1335] p-12 text-white lg:flex">
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-3 text-white transition hover:opacity-90" wire:navigate>
+                    <span class="flex size-10 shrink-0 items-center justify-center">
+                        <x-app-logo-icon variant="on-purple" class="size-full scale-[1.1] object-contain" />
                     </span>
-                    {{ config('app.name', 'Aqila Persada') }}
+                    <span class="font-display text-lg font-bold tracking-tight">{{ config('app.name', 'Aqila Persada') }}</span>
                 </a>
 
-                <div class="relative z-20 mt-auto max-w-md space-y-3">
-                    <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
-                        Portal Belajar Resmi
-                    </span>
-                    <blockquote class="space-y-2">
-                        <p class="text-2xl font-extrabold leading-snug text-white">
-                            Pendampingan belajar terarah untuk TK, SD, SMP, dan SMA bersama mentor terverifikasi.
-                        </p>
-                        <footer class="text-sm font-medium text-white/85">Aqila Persada</footer>
-                    </blockquote>
+                <div class="max-w-md space-y-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#b9f0a8]">Portal Belajar Resmi</p>
+                    <p class="font-display text-3xl font-bold leading-[1.18] tracking-tight text-white">
+                        Pendampingan belajar terarah untuk TK, SD, SMP, dan SMA bersama mentor terverifikasi.
+                    </p>
+                    <div class="h-px w-16 bg-white/25"></div>
+                    <p class="text-sm leading-relaxed text-white/75">
+                        Atur jadwal les privat atau kelas reguler, pantau sesi dan rapor digital dalam satu akun.
+                    </p>
                 </div>
+
+                <p class="text-xs text-white/55">&copy; {{ now()->year }} {{ config('app.name', 'Aqila Persada') }} &middot; Semarang</p>
             </div>
 
-            <div class="w-full py-8 lg:p-10">
-                <div class="mx-auto flex w-full max-w-md flex-col justify-center gap-6">
-                    <a href="{{ route('home') }}" class="mx-auto inline-flex items-center gap-3 font-extrabold text-deep-violet lg:hidden" wire:navigate>
-                        <span class="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-deep-violet/15">
-                            <x-app-logo-icon class="size-full object-contain" />
+            <div class="w-full px-5 py-10 sm:px-8 lg:p-12">
+                <div class="mx-auto flex w-full max-w-[420px] flex-col justify-center gap-6">
+                    <a href="{{ route('home') }}" class="mx-auto inline-flex items-center gap-3 text-ink-slate lg:hidden" wire:navigate>
+                        <span class="flex size-10 shrink-0 items-center justify-center">
+                            <x-app-logo-icon class="size-full scale-[1.1] object-contain" />
                         </span>
-                        <span>{{ config('app.name', 'Aqila Persada') }}</span>
+                        <span class="font-display text-lg font-bold tracking-tight">{{ config('app.name', 'Aqila Persada') }}</span>
                     </a>
 
-                    <div class="overflow-hidden rounded-3xl border border-muted-border bg-white p-7 shadow-lg shadow-deep-violet/8 sm:p-9 dark:shadow-black/40">
+                    <div class="overflow-hidden rounded-2xl border border-muted-border bg-white p-7 shadow-[0_1px_2px_rgba(30,27,36,0.04),0_14px_34px_-14px_rgba(43,19,53,0.12)] sm:p-8">
                         {{ $slot }}
                     </div>
                 </div>

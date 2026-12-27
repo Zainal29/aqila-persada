@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ActivityLogs\Tables;
 
+use App\Support\StatusLabel;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -24,7 +25,7 @@ class ActivityLogsTable
                     ->searchable(),
                 TextColumn::make('subject_type')
                     ->label('Objek')
-                    ->formatStateUsing(fn (mixed $state): string => is_string($state) && $state !== '' ? class_basename($state) : '-')
+                    ->formatStateUsing(fn (mixed $state): string => is_string($state) && $state !== '' ? StatusLabel::subjectType($state) : '-')
                     ->placeholder('-'),
                 TextColumn::make('subject_id')
                     ->label('ID')

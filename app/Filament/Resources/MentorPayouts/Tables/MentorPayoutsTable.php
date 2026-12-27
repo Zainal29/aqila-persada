@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MentorPayouts\Tables;
 
+use App\Support\StatusLabel;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -37,11 +38,7 @@ class MentorPayoutsTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'paid' => 'Dibayar',
-                        'held' => 'Ditahan',
-                        default => 'Menunggu',
-                    })
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::payout($state))
                     ->color(fn (string $state): string => match ($state) {
                         'paid' => 'success',
                         'held' => 'danger',
@@ -49,7 +46,7 @@ class MentorPayoutsTable
                     })
                     ->sortable(),
                 TextColumn::make('hold_reason')
-                    ->label('Alasan Hold')
+                    ->label('Alasan Penahanan')
                     ->limit(40)
                     ->placeholder('-'),
                 TextColumn::make('paid_at')

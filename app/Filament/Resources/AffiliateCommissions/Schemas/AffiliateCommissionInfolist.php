@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AffiliateCommissions\Schemas;
 
 use App\Models\AffiliateCommission;
+use App\Support\StatusLabel;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -28,13 +29,7 @@ class AffiliateCommissionInfolist
                         TextEntry::make('status')
                             ->label('Status Komisi')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'pending' => 'Menunggu',
-                                'eligible' => 'Siap Cair',
-                                'paid' => 'Dibayar',
-                                'cancelled' => 'Dibatalkan',
-                                default => ucfirst($state),
-                            })
+                            ->formatStateUsing(fn (string $state): string => StatusLabel::commission($state))
                             ->color(fn (string $state): string => match ($state) {
                                 'paid' => 'success',
                                 'eligible' => 'info',
@@ -61,13 +56,7 @@ class AffiliateCommissionInfolist
                         TextEntry::make('affiliate.status')
                             ->label('Status Afiliator')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'pending' => 'Menunggu',
-                                'approved' => 'Disetujui',
-                                'rejected' => 'Ditolak',
-                                'blocked' => 'Diblokir',
-                                default => ucfirst($state),
-                            })
+                            ->formatStateUsing(fn (string $state): string => StatusLabel::affiliate($state))
                             ->color(fn (string $state): string => match ($state) {
                                 'approved' => 'success',
                                 'rejected' => 'danger',

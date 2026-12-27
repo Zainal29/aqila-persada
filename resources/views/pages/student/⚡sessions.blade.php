@@ -244,7 +244,7 @@ new #[Title('Jadwal & Sesi')] #[Layout('layouts::public')] class extends Compone
                             </div>
                             <div class="text-sm font-medium text-ink-slate/75">
                                 {{ $session->scheduled_at->translatedFormat('d M Y, H:i') }}
-                                &bull; {{ ucfirst($session->order?->class_type ?? '-') }}
+                                &bull; {{ \App\Support\StatusLabel::classType($session->order?->class_type) }}
                                 @if ($session->mentor?->user)
                                     &bull; {{ __('Mentor: :name', ['name' => $session->mentor->user->name]) }}
                                 @endif
@@ -256,10 +256,10 @@ new #[Title('Jadwal & Sesi')] #[Layout('layouts::public')] class extends Compone
 
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $sessionStatusClasses }}">
-                                {{ ucfirst($session->status) }}
+                                {{ \App\Support\StatusLabel::classSession($session->status) }}
                             </span>
                             <span class="inline-flex items-center rounded-full border border-aqila-purple/25 bg-soft-lavender px-2.5 py-0.5 text-xs font-bold text-deep-violet">
-                                {{ __('Mentor: :resp', ['resp' => ucfirst($session->mentor_response)]) }}
+                                {{ __('Mentor: :resp', ['resp' => \App\Support\StatusLabel::mentorResponse($session->mentor_response)]) }}
                             </span>
                         </div>
                     </div>

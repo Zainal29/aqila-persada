@@ -40,7 +40,7 @@ class ComplaintActions
             ->color('info')
             ->requiresConfirmation()
             ->modalHeading('Mulai Tinjau Keluhan')
-            ->modalDescription('Status keluhan akan diubah menjadi sedang ditinjau dan ditugaskan ke akun kamu.')
+            ->modalDescription('Status keluhan akan diubah menjadi sedang ditinjau dan ditugaskan ke akun Anda.')
             ->visible(fn (Complaint $record): bool => self::canOperate() && $record->status === 'open')
             ->action(function (Complaint $record): void {
                 $actor = self::currentUser();

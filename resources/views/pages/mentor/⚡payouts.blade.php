@@ -111,7 +111,7 @@ new #[Title('Pencairan Honor Mentor')] #[Layout('layouts::public')] class extend
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs">
                 <span class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-800">
-                    {{ __('Menunggu Transfer (Pending)') }}
+                    {{ __('Menunggu Transfer') }}
                 </span>
                 <div class="mt-3 text-2xl font-extrabold tabular-nums text-amber-700">
                     Rp {{ number_format($this->totals['pending'], 0, ',', '.') }}
@@ -119,7 +119,7 @@ new #[Title('Pencairan Honor Mentor')] #[Layout('layouts::public')] class extend
             </div>
             <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs">
                 <span class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-rose-800">
-                    {{ __('Ditahan (Held)') }}
+                    {{ __('Ditahan') }}
                 </span>
                 <div class="mt-3 text-2xl font-extrabold tabular-nums text-rose-700">
                     Rp {{ number_format($this->totals['held'], 0, ',', '.') }}
@@ -127,7 +127,7 @@ new #[Title('Pencairan Honor Mentor')] #[Layout('layouts::public')] class extend
             </div>
             <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs">
                 <span class="inline-flex items-center rounded-full border border-persada-green/35 bg-light-mint px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[#2f6e1f]">
-                    {{ __('Sudah Dibayar (Paid)') }}
+                    {{ __('Sudah Dibayar') }}
                 </span>
                 <div class="mt-3 text-2xl font-extrabold tabular-nums text-[#2f6e1f]">
                     Rp {{ number_format($this->totals['paid'], 0, ',', '.') }}
@@ -152,7 +152,7 @@ new #[Title('Pencairan Honor Mentor')] #[Layout('layouts::public')] class extend
                                     <th class="px-4 py-3">{{ __('Jenis') }}</th>
                                     <th class="px-4 py-3">{{ __('Nominal') }}</th>
                                     <th class="px-4 py-3">{{ __('Status') }}</th>
-                                    <th class="px-4 py-3">{{ __('Alasan Hold') }}</th>
+                                    <th class="px-4 py-3">{{ __('Alasan Penahanan') }}</th>
                                     <th class="px-4 py-3">{{ __('Dibayar Pada') }}</th>
                                 </tr>
                             </thead>
@@ -174,11 +174,7 @@ new #[Title('Pencairan Honor Mentor')] #[Layout('layouts::public')] class extend
                                         </td>
                                         <td class="px-4 py-3">
                                             <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $payoutBadgeClasses }}">
-                                                {{ match ($payout->status) {
-                                                    'paid' => 'Dibayar',
-                                                    'held' => 'Ditahan',
-                                                    default => 'Menunggu',
-                                                } }}
+                                                {{ \App\Support\StatusLabel::payout($payout->status) }}
                                             </span>
                                         </td>
                                         <td class="px-4 py-3 text-xs text-ink-slate/65">

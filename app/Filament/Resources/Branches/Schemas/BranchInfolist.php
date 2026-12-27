@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Branches\Schemas;
 
 use App\Models\Branch;
 use App\Models\User;
+use App\Support\StatusLabel;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -33,14 +34,7 @@ class BranchInfolist
                         TextEntry::make('status')
                             ->label('Status')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'pending' => 'Menunggu',
-                                'survey' => 'Survei',
-                                'approved' => 'Disetujui',
-                                'rejected' => 'Ditolak',
-                                'revoked' => 'Dicabut',
-                                default => ucfirst($state),
-                            })
+                            ->formatStateUsing(fn (string $state): string => StatusLabel::branch($state))
                             ->color(fn (string $state): string => match ($state) {
                                 'approved' => 'success',
                                 'survey' => 'info',

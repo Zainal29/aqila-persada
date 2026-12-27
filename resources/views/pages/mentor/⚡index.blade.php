@@ -119,6 +119,15 @@ new #[Title('Portal Mentor')] #[Layout('layouts::public')] class extends Compone
 
     <x-mentor-nav />
 
+    @if (session('warning'))
+        <div class="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-sm font-semibold text-amber-900 shadow-xs">
+            <svg class="mt-0.5 size-5 shrink-0 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+            </svg>
+            <p>{{ session('warning') }}</p>
+        </div>
+    @endif
+
     @php
         $user = Auth::user();
         $prof = $this->profile;
@@ -245,14 +254,7 @@ new #[Title('Portal Mentor')] #[Layout('layouts::public')] class extends Compone
                             };
                         @endphp
                         <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $branchBadgeClasses }}">
-                            {{ match ($branch->status) {
-                                'pending' => 'Menunggu',
-                                'survey' => 'Survei',
-                                'approved' => 'Disetujui',
-                                'rejected' => 'Ditolak',
-                                'revoked' => 'Dicabut',
-                                default => ucfirst($branch->status),
-                            } }}
+                            {{ \App\Support\StatusLabel::branch($branch->status) }}
                         </span>
                         @if ($branch->purple_verified_at !== null)
                             <span class="inline-flex items-center rounded-full border border-aqila-purple/30 bg-soft-lavender px-2.5 py-0.5 text-xs font-bold text-deep-violet">
@@ -273,7 +275,7 @@ new #[Title('Portal Mentor')] #[Layout('layouts::public')] class extends Compone
                     Rp {{ number_format($this->stats['paid_payout'], 0, ',', '.') }}
                 </div>
                 <div class="mt-1 text-xs font-medium text-ink-slate/65">
-                    {{ __('Pending/Hold: Rp :amount', ['amount' => number_format($this->stats['unpaid_payout'], 0, ',', '.')]) }}
+                    {{ __('Menunggu/Ditahan: Rp :amount', ['amount' => number_format($this->stats['unpaid_payout'], 0, ',', '.')]) }}
                 </div>
             </div>
         </div>
@@ -338,10 +340,10 @@ new #[Title('Portal Mentor')] #[Layout('layouts::public')] class extends Compone
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $mentorRespClasses }}">
-                                        {{ ucfirst($session->mentor_response) }}
+                                        {{ \App\Support\StatusLabel::mentorResponse($session->mentor_response) }}
                                     </span>
                                     <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $sessionStatusClasses }}">
-                                        {{ ucfirst($session->status) }}
+                                        {{ \App\Support\StatusLabel::classSession($session->status) }}
                                     </span>
                                 </div>
                             </div>

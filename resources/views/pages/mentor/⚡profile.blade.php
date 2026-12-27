@@ -133,6 +133,15 @@ new #[Title('Profil Mentor & Dokumen')] #[Layout('layouts::public')] class exten
 
     <x-mentor-nav />
 
+    @if (session('warning'))
+        <div class="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-sm font-semibold text-amber-900 shadow-xs">
+            <svg class="mt-0.5 size-5 shrink-0 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+            </svg>
+            <p>{{ session('warning') }}</p>
+        </div>
+    @endif
+
     @if ($successMessage !== null)
         <div class="flex items-start gap-3 rounded-2xl border border-persada-green/35 bg-light-mint/75 px-5 py-3.5 text-sm font-semibold text-[#2f6e1f] shadow-xs">
             <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -190,7 +199,7 @@ new #[Title('Profil Mentor & Dokumen')] #[Layout('layouts::public')] class exten
                 <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                     <div class="rounded-xl border border-muted-border bg-lavender-gray/60 p-4">
                         <dt class="text-xs font-bold uppercase tracking-wider text-ink-slate/65">{{ __('Jenis Layanan') }}</dt>
-                        <dd class="mt-1 font-extrabold text-ink-slate">{{ ucfirst($prof->service_type) }}</dd>
+                        <dd class="mt-1 font-extrabold text-ink-slate">{{ \App\Support\StatusLabel::classType($prof->service_type) }}</dd>
                     </div>
                     <div class="rounded-xl border border-muted-border bg-lavender-gray/60 p-4">
                         <dt class="text-xs font-bold uppercase tracking-wider text-ink-slate/65">{{ __('Radius Layanan Privat') }}</dt>

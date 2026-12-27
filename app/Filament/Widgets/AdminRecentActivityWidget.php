@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Support\StatusLabel;
 use Filament\Facades\Filament;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -43,7 +44,7 @@ class AdminRecentActivityWidget extends TableWidget
                     ->placeholder('Sistem'),
                 TextColumn::make('subject_type')
                     ->label('Objek')
-                    ->formatStateUsing(fn (mixed $state): string => is_string($state) && $state !== '' ? class_basename($state) : '-')
+                    ->formatStateUsing(fn (mixed $state): string => is_string($state) && $state !== '' ? StatusLabel::subjectType($state) : '-')
                     ->placeholder('-'),
                 TextColumn::make('subject_id')
                     ->label('ID')

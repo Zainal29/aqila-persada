@@ -24,7 +24,7 @@ class AdminSystemService
 
         if ($actor->id === $target->id) {
             throw ValidationException::withMessages([
-                'user' => 'Kamu tidak bisa memblokir akunmu sendiri.',
+                'user' => 'Anda tidak dapat memblokir akun Anda sendiri.',
             ]);
         }
 
@@ -168,7 +168,7 @@ class AdminSystemService
 
         if ($actor->id === $target->id && ! in_array('pemilik', $cleanRoles, true)) {
             throw ValidationException::withMessages([
-                'roles' => 'Kamu tidak bisa mencabut peran Pemilik dari akunmu sendiri.',
+                'roles' => 'Anda tidak dapat mencabut peran Pemilik dari akun Anda sendiri.',
             ]);
         }
 

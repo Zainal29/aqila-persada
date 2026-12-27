@@ -1076,7 +1076,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                                     'bg-soft-lavender text-deep-violet' => $catalogPackage->class_type === 'privat',
                                     'bg-light-mint text-[#2f6e1f]' => $catalogPackage->class_type !== 'privat',
                                 ])>
-                                    {{ ucfirst($catalogPackage->class_type) }}
+                                    {{ \App\Support\StatusLabel::classType($catalogPackage->class_type) }}
                                 </span>
                             </div>
                         </div>
@@ -1470,7 +1470,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                                         step="0.0000001"
                                         min="-90"
                                         max="90"
-                                        label="{{ __('Latitude Rumah (Fallback Manual)') }}"
+                                        label="{{ __('Garis Lintang Rumah (Isi Manual)') }}"
                                         name="student_lat"
                                         placeholder="-6.2000000"
                                     />
@@ -1480,7 +1480,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                                         step="0.0000001"
                                         min="-180"
                                         max="180"
-                                        label="{{ __('Longitude Rumah (Fallback Manual)') }}"
+                                        label="{{ __('Garis Bujur Rumah (Isi Manual)') }}"
                                         name="student_lng"
                                         placeholder="106.8166667"
                                     />

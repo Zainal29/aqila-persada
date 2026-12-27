@@ -1,32 +1,34 @@
-{{-- Credit: Lucide (https://lucide.dev) --}}
+{{-- Solar Icons bold-duotone: map-point --}}
 
 @props([
     'variant' => 'outline',
 ])
 
 @php
-    if ($variant === 'solid') {
-        throw new \Exception('The "solid" variant is not supported in Lucide.');
-    }
-
     $classes = Flux::classes('shrink-0')->add(
         match ($variant) {
             'outline' => '[:where(&)]:size-6',
             'solid' => '[:where(&)]:size-6',
             'mini' => '[:where(&)]:size-5',
             'micro' => '[:where(&)]:size-4',
+            default => '[:where(&)]:size-6',
         },
     );
 
-    $strokeWidth = match ($variant) {
-        'outline' => 2,
-        'mini' => 2.25,
-        'micro' => 2.5,
-    };
+    $bag = $attributes->class((string) $classes)->merge([
+        'aria-hidden' => 'true',
+        'data-flux-icon' => '',
+        'data-slot' => 'icon',
+    ]);
+
+    $svgClass = (string) ($bag->get('class') ?? '');
+    $svgAttrs = [];
+
+    foreach ($bag->except('class')->getAttributes() as $key => $value) {
+        if ($value !== null && $value !== false) {
+            $svgAttrs[$key] = $value === true ? $key : (string) $value;
+        }
+    }
 @endphp
 
-<svg
-    {{ $attributes->
-    <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
-      <circle cx="12" cy="10" r="3" />
-</svg>
+{!! svg('solar-bold-duotone-map-point', $svgClass, $svgAttrs)->toHtml() !!}

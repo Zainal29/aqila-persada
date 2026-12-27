@@ -123,11 +123,11 @@ new #[Title('Lacak Mentor Privat')] #[Layout('layouts::public')] class extends C
                         </h2>
                         <p class="text-sm text-ink-slate/75">
                             {{ __('Mentor: :name', ['name' => $session->mentor?->user?->name ?? '-']) }}
-                            &bull; {{ __('Status: :status', ['status' => ucfirst($session->status)]) }}
+                            &bull; {{ __('Status: :status', ['status' => \App\Support\StatusLabel::classSession($session->status)]) }}
                         </p>
                     </div>
                     <span class="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800">
-                        {{ ucfirst($session->status) }}
+                        {{ \App\Support\StatusLabel::classSession($session->status) }}
                     </span>
                 </div>
 

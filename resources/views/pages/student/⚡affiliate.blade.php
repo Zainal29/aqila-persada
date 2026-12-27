@@ -117,13 +117,20 @@ new #[Title('Program Afiliator')] #[Layout('layouts::public')] class extends Com
 ?>
 
 <div class="space-y-6">
+    @php
+        $affPageUser = auth()->user();
+        $isAffiliateOnlyPage = $affPageUser instanceof \App\Models\User
+            && $affPageUser->hasRole('afiliator')
+            && ! $affPageUser->hasRole('siswa')
+            && ! $affPageUser->studentOrders()->exists();
+    @endphp
     <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-7 text-white shadow-lg shadow-deep-violet/15 sm:px-8 sm:py-8">
         <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-24 -left-16 size-48 rounded-full bg-light-mint/15 blur-3xl"></div>
 
         <div class="relative max-w-2xl space-y-2">
             <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
-                Portal Siswa
+                {{ $isAffiliateOnlyPage ? __('Portal Afiliator') : __('Portal Siswa') }}
             </span>
             <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                 {{ __('Program Afiliator') }}
@@ -135,6 +142,15 @@ new #[Title('Program Afiliator')] #[Layout('layouts::public')] class extends Com
     </section>
 
     <x-student-nav />
+
+    @if (session('warning'))
+        <div class="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-sm font-semibold text-amber-900 shadow-xs">
+            <svg class="mt-0.5 size-5 shrink-0 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+            </svg>
+            <p>{{ session('warning') }}</p>
+        </div>
+    @endif
 
     @if ($successMessage !== null)
         <div class="flex items-start gap-3 rounded-2xl border border-persada-green/35 bg-light-mint/75 px-5 py-3.5 text-sm font-semibold text-[#2f6e1f] shadow-xs">
@@ -206,13 +222,13 @@ new #[Title('Program Afiliator')] #[Layout('layouts::public')] class extends Com
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs">
                 <span class="inline-flex items-center rounded-full bg-lavender-gray px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-ink-slate/75">
-                    {{ __('Komisi Pending') }}
+                    {{ __('Komisi Menunggu') }}
                 </span>
                 <div class="mt-3 text-xl font-extrabold tabular-nums text-ink-slate">Rp {{ number_format($this->commissionTotals['pending'], 0, ',', '.') }}</div>
             </div>
             <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs">
                 <span class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-800">
-                    {{ __('Komisi Siap Cair (Eligible)') }}
+                    {{ __('Komisi Siap Cair') }}
                 </span>
                 <div class="mt-3 text-xl font-extrabold tabular-nums text-amber-700">Rp {{ number_format($this->commissionTotals['eligible'], 0, ',', '.') }}</div>
             </div>
@@ -260,7 +276,7 @@ new #[Title('Program Afiliator')] #[Layout('layouts::public')] class extends Com
                                         <td class="px-4 py-3 font-bold tabular-nums text-deep-violet">Rp {{ number_format((float) $commission->commission_amount, 0, ',', '.') }}</td>
                                         <td class="px-4 py-3">
                                             <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $commissionBadgeClasses }}">
-                                                {{ ucfirst($commission->status) }}
+                                                {{ \App\Support\StatusLabel::commission($commission->status) }}
                                             </span>
                                         </td>
                                     </tr>

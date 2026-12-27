@@ -36,7 +36,7 @@ class AffiliateCommissionActions
             ->color('info')
             ->requiresConfirmation()
             ->modalHeading('Tandai Komisi Siap Cair')
-            ->modalDescription('Status komisi akan berubah dari menunggu menjadi siap cair (eligible).')
+            ->modalDescription('Status komisi akan berubah dari menunggu menjadi siap cair.')
             ->visible(fn (AffiliateCommission $record): bool => self::isOwner() && $record->status === 'pending')
             ->action(function (AffiliateCommission $record): void {
                 $actor = self::currentUser();

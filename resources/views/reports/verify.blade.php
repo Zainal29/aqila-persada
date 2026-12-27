@@ -38,7 +38,7 @@
                     </div>
                     <div class="rounded-xl border border-muted-border/70 bg-lavender-gray p-4">
                         <dt class="text-xs font-bold uppercase tracking-wider text-ink-slate/60">{{ __('Status Pesanan') }}</dt>
-                        <dd class="mt-1 text-sm font-bold capitalize text-[#2f6e1f]">{{ str_replace('_', ' ', $orderStatus) }}</dd>
+                        <dd class="mt-1 text-sm font-bold text-[#2f6e1f]">{{ \App\Support\StatusLabel::order($orderStatus) }}</dd>
                     </div>
                 </dl>
             </div>

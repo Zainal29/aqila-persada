@@ -123,24 +123,32 @@ function createMentorPortalOrderWithInvoice(
     return [$order, $invoice];
 }
 
-it('redirects guests to login and renders all mentor portal routes for authenticated users', function () {
-    $routes = [
+it('redirects guests to login, limits mentor work routes to mentors, and keeps mentor application open for web users', function () {
+    $workRoutes = [
         'mentor.dashboard',
-        'mentor.profile',
         'mentor.sessions',
         'mentor.branch',
         'mentor.reports',
         'mentor.payouts',
     ];
 
-    foreach ($routes as $routeName) {
+    foreach ([...$workRoutes, 'mentor.profile'] as $routeName) {
         $this->get(route($routeName))->assertRedirect(route('login'));
     }
 
-    $user = User::factory()->create();
+    $student = User::factory()->create();
+    $student->assignRole('siswa');
 
-    foreach ($routes as $routeName) {
-        $this->actingAs($user)->get(route($routeName))->assertOk();
+    $this->actingAs($student)->get(route('mentor.profile'))->assertOk();
+    foreach ($workRoutes as $routeName) {
+        $this->actingAs($student)->get(route($routeName))->assertRedirect(route('mentor.profile'));
+    }
+
+    $mentor = User::factory()->create();
+    $mentor->assignRole('mentor');
+
+    foreach ([...$workRoutes, 'mentor.profile'] as $routeName) {
+        $this->actingAs($mentor)->get(route($routeName))->assertOk();
     }
 });
 

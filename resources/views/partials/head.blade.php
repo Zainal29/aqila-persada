@@ -24,21 +24,9 @@
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @stack('head')
 <script>
+    document.documentElement.classList.remove('dark');
     try {
-        if (
-            ! window.localStorage.getItem('aqila.appearance.initialized')
-            && ! window.localStorage.getItem('flux.appearance')
-        ) {
-            window.localStorage.setItem('flux.appearance', 'light');
-        }
-        window.localStorage.setItem('aqila.appearance.initialized', '1');
+        window.localStorage.removeItem('flux.appearance');
+        window.localStorage.removeItem('aqila.appearance.initialized');
     } catch {}
-</script>
-@fluxAppearance
-<script>
-    try {
-        window.localStorage.getItem('flux.appearance');
-    } catch {
-        window.Flux?.applyAppearance('light');
-    }
 </script>

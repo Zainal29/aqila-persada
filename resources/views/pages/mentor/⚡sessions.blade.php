@@ -504,7 +504,7 @@ new #[Title('Jadwal & Sesi Mentor')] #[Layout('layouts::public')] class extends 
                                         {{ $session->scheduled_at->translatedFormat('d M Y, H:i') }}
                                         &bull; {{ $order instanceof Order && $order->student !== null ? $order->student->name : '-' }}
                                         @if ($order instanceof Order)
-                                            &bull; {{ ucfirst($order->class_type) }} ({{ $order->grade_level }})
+                                            &bull; {{ \App\Support\StatusLabel::classType($order->class_type) }} ({{ $order->grade_level }})
                                         @endif
                                     </div>
 
@@ -565,10 +565,10 @@ new #[Title('Jadwal & Sesi Mentor')] #[Layout('layouts::public')] class extends 
 
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $mentorRespClasses }}">
-                                        {{ ucfirst($session->mentor_response) }}
+                                        {{ \App\Support\StatusLabel::mentorResponse($session->mentor_response) }}
                                     </span>
                                     <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $sessionStatusClasses }}">
-                                        {{ ucfirst($session->status) }}
+                                        {{ \App\Support\StatusLabel::classSession($session->status) }}
                                     </span>
 
                                     @if ($canManage)

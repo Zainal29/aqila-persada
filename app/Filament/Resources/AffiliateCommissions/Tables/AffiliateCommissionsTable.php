@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\AffiliateCommissions\Tables;
 
+use App\Support\StatusLabel;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -37,13 +38,7 @@ class AffiliateCommissionsTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'pending' => 'Menunggu',
-                        'eligible' => 'Siap Cair',
-                        'paid' => 'Dibayar',
-                        'cancelled' => 'Dibatalkan',
-                        default => ucfirst($state),
-                    })
+                    ->formatStateUsing(fn (string $state): string => StatusLabel::commission($state))
                     ->color(fn (string $state): string => match ($state) {
                         'paid' => 'success',
                         'eligible' => 'info',
