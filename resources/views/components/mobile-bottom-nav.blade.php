@@ -2,11 +2,12 @@
     'label' => 'Navigasi Utama',
     'primary' => [],
     'overflow' => [],
+    'showLogout' => false,
 ])
 
 @php
     $primaryItems = array_slice($primary, 0, 4);
-    $hasOverflow = count($overflow) > 0;
+    $hasOverflow = count($overflow) > 0 || (bool) $showLogout;
     $overflowActive = collect($overflow)->contains(fn (array $item): bool => (bool) ($item['active'] ?? false));
     $totalSlots = count($primaryItems) + ($hasOverflow ? 1 : 0);
     $gridColsClass = match ($totalSlots) {
@@ -16,19 +17,61 @@
         4 => 'grid-cols-4',
         default => 'grid-cols-5',
     };
-    $sheetId = 'mobile-nav-sheet-' . \Illuminate\Support\Str::slug($label);
+    $sheetId = 'mobile-nav-sheet-'.\Illuminate\Support\Str::slug($label);
 @endphp
 
+@once
+    <style>
+        .aqila-bottom-nav {
+            left: 0;
+            right: 0;
+            bottom: 0;
+            margin-left: auto;
+            margin-right: auto;
+            border-top: 1px solid rgba(107, 35, 128, 0.14);
+            border-radius: 0;
+            padding-bottom: env(safe-area-inset-bottom);
+            box-shadow: 0 -2px 12px rgba(43, 19, 53, 0.06);
+            transition:
+                left 240ms ease,
+                right 240ms ease,
+                bottom 240ms ease,
+                max-width 240ms ease,
+                border-radius 240ms ease,
+                border-color 240ms ease,
+                box-shadow 240ms ease;
+        }
+        .aqila-bottom-nav.is-scrolled {
+            left: 0.75rem;
+            right: 0.75rem;
+            bottom: calc(0.625rem + env(safe-area-inset-bottom));
+            max-width: 32rem;
+            border: 1px solid rgba(107, 35, 128, 0.22);
+            border-radius: 1.375rem;
+            padding-bottom: 0;
+            box-shadow: 0 12px 30px rgba(43, 19, 53, 0.18);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .aqila-bottom-nav {
+                transition: none;
+            }
+        }
+    </style>
+@endonce
+
 <div
-    x-data="{ open: false }"
+    x-data="{ open: false, scrolled: false }"
+    x-init="scrolled = window.scrollY > 40"
+    @scroll.window.passive="scrolled = window.scrollY > 40"
     x-on:keydown.escape.window="open = false"
-    x-on:livewire:navigated.window="open = false"
+    x-on:livewire:navigated.window="open = false; scrolled = window.scrollY > 40"
     class="lg:hidden"
 >
     <nav
         data-mobile-bottom-nav
         aria-label="{{ __($label) }}"
-        class="fixed inset-x-0 bottom-0 z-40 border-t border-muted-border bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+        :class="scrolled ? 'is-scrolled' : ''"
+        class="aqila-bottom-nav fixed z-40 bg-white"
     >
         <ul class="mx-auto grid max-w-lg {{ $gridColsClass }} items-stretch">
             @foreach ($primaryItems as $item)
@@ -36,7 +79,7 @@
                 <li class="min-w-0">
                     <a
                         href="{{ $item['href'] }}"
-                        wire:navigate
+                        @if ($item['navigate'] ?? true) wire:navigate @endif
                         @if ($isActive) aria-current="page" @endif
                         @class([
                             'flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-bold transition',
@@ -48,51 +91,7 @@
                             'flex h-7 w-12 items-center justify-center rounded-full transition',
                             'bg-soft-lavender' => $isActive,
                         ])>
-                            @switch($item['icon'] ?? 'home')
-                                @case('home')
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M3 10.5 12 3l9 7.5" />
-                                        <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1V9.5" />
-                                    </svg>
-                                    @break
-                                @case('calendar')
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <rect x="3" y="4" width="18" height="17" rx="2" />
-                                        <path d="M8 2v4M16 2v4M3 10h18" />
-                                    </svg>
-                                    @break
-                                @case('receipt')
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2Z" />
-                                        <path d="M9 8h6M9 12h6M9 16h4" />
-                                    </svg>
-                                    @break
-                                @case('book')
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22Z" />
-                                        <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
-                                    </svg>
-                                    @break
-                                @case('qr-code')
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <rect x="3" y="3" width="7" height="7" rx="1" />
-                                        <rect x="14" y="3" width="7" height="7" rx="1" />
-                                        <rect x="3" y="14" width="7" height="7" rx="1" />
-                                        <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 20h3" />
-                                    </svg>
-                                    @break
-                                @case('wallet')
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M3 7a2 2 0 0 1 2-2h13v3" />
-                                        <path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z" />
-                                        <circle cx="16.5" cy="13.5" r="1" />
-                                    </svg>
-                                    @break
-                                @default
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="8" />
-                                    </svg>
-                            @endswitch
+                            <x-portal.icon :name="$item['icon'] ?? 'home'" size="size-5" />
                         </span>
                         <span class="max-w-full truncate">{{ $item['label'] }}</span>
                     </a>
@@ -117,12 +116,7 @@
                             'flex h-7 w-12 items-center justify-center rounded-full transition',
                             'bg-soft-lavender' => $overflowActive,
                         ])>
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="4" y="4" width="6" height="6" rx="1" />
-                                <rect x="14" y="4" width="6" height="6" rx="1" />
-                                <rect x="4" y="14" width="6" height="6" rx="1" />
-                                <rect x="14" y="14" width="6" height="6" rx="1" />
-                            </svg>
+                            <x-portal.icon name="grid" size="size-5" />
                         </span>
                         <span class="max-w-full truncate">{{ __('Lainnya') }}</span>
                     </button>
@@ -154,8 +148,10 @@
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Menu lainnya') }}"
-            class="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-muted-border bg-white px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl"
+            class="fixed inset-x-0 bottom-0 z-50 max-h-[75vh] overflow-y-auto rounded-t-3xl border-t border-muted-border bg-white px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl"
         >
+            <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-muted-border" aria-hidden="true"></div>
+
             <div class="mb-3 flex items-center justify-between">
                 <h2 class="text-sm font-bold text-ink-slate">{{ __('Menu lainnya') }}</h2>
                 <button
@@ -164,9 +160,7 @@
                     aria-label="{{ __('Tutup menu') }}"
                     class="flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink-slate/80 transition hover:bg-soft-lavender/60 hover:text-deep-violet"
                 >
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
-                        <path d="M18 6 6 18M6 6l12 12" />
-                    </svg>
+                    <x-portal.icon name="x" size="size-5" />
                 </button>
             </div>
 
@@ -176,7 +170,7 @@
                     <li>
                         <a
                             href="{{ $item['href'] }}"
-                            wire:navigate
+                            @if ($item['navigate'] ?? true) wire:navigate @endif
                             x-on:click="open = false"
                             @if ($isActive) aria-current="page" @endif
                             @class([
@@ -185,47 +179,27 @@
                                 'text-ink-slate/80 hover:bg-soft-lavender/60 hover:text-deep-violet' => ! $isActive,
                             ])
                         >
-                            @switch($item['icon'] ?? 'default')
-                                @case('map-pin')
-                                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 0 1 16 0Z" />
-                                        <circle cx="12" cy="10" r="3" />
-                                    </svg>
-                                    @break
-                                @case('message-circle')
-                                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20l1-5.5A8.5 8.5 0 1 1 21 11.5Z" />
-                                    </svg>
-                                    @break
-                                @case('users')
-                                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <circle cx="9" cy="8" r="3.5" />
-                                        <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
-                                        <path d="M16 11.5a3 3 0 1 0-1-5.8M21.5 20a5.5 5.5 0 0 0-4.2-5.3" />
-                                    </svg>
-                                    @break
-                                @case('user')
-                                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <circle cx="12" cy="8" r="4" />
-                                        <path d="M4 21a8 8 0 0 1 16 0" />
-                                    </svg>
-                                    @break
-                                @case('building')
-                                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <rect x="4" y="3" width="16" height="18" rx="1" />
-                                        <path d="M9 8h1M14 8h1M9 12h1M14 12h1M10 21v-4h4v4" />
-                                    </svg>
-                                    @break
-                                @default
-                                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="8" />
-                                    </svg>
-                            @endswitch
+                            <x-portal.icon :name="$item['icon'] ?? 'grid'" size="size-5" />
                             <span>{{ $item['label'] }}</span>
                         </a>
                     </li>
                 @endforeach
             </ul>
+
+            @if ($showLogout)
+                <div class="mt-3 border-t border-muted-border pt-3">
+                    <form method="POST" action="{{ route('logout') }}" class="w-full">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
+                        >
+                            <x-portal.icon name="logout" size="size-5" />
+                            <span>{{ __('Keluar') }}</span>
+                        </button>
+                    </form>
+                </div>
+            @endif
         </div>
     @endif
 </div>

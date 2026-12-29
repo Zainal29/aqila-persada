@@ -3,8 +3,11 @@
 namespace App\Filament\Resources\BranchClasses;
 
 use App\Filament\Concerns\HasPanelRoleAccess;
+use App\Filament\Resources\BranchClasses\Pages\CreateBranchClass;
+use App\Filament\Resources\BranchClasses\Pages\EditBranchClass;
 use App\Filament\Resources\BranchClasses\Pages\ListBranchClasses;
 use App\Filament\Resources\BranchClasses\Pages\ViewBranchClass;
+use App\Filament\Resources\BranchClasses\Schemas\BranchClassForm;
 use App\Filament\Resources\BranchClasses\Schemas\BranchClassInfolist;
 use App\Filament\Resources\BranchClasses\Tables\BranchClassesTable;
 use App\Models\BranchClass;
@@ -44,16 +47,6 @@ class BranchClassResource extends Resource
         return ['pemilik', 'staf_jaga'];
     }
 
-    public static function canCreate(): bool
-    {
-        return false;
-    }
-
-    public static function canEdit(Model $record): bool
-    {
-        return false;
-    }
-
     public static function canDelete(Model $record): bool
     {
         return false;
@@ -62,6 +55,11 @@ class BranchClassResource extends Resource
     public static function canDeleteAny(): bool
     {
         return false;
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return BranchClassForm::configure($schema);
     }
 
     public static function infolist(Schema $schema): Schema
@@ -78,7 +76,9 @@ class BranchClassResource extends Resource
     {
         return [
             'index' => ListBranchClasses::route('/'),
+            'create' => CreateBranchClass::route('/create'),
             'view' => ViewBranchClass::route('/{record}'),
+            'edit' => EditBranchClass::route('/{record}/edit'),
         ];
     }
 }

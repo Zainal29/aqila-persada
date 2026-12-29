@@ -8,6 +8,7 @@ use App\Support\StatusLabel;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 
 class BranchInfolist
@@ -53,6 +54,15 @@ class BranchInfolist
                             ->label('Latitude'),
                         TextEntry::make('lng')
                             ->label('Longitude'),
+                        View::make('filament.components.coordinate-map-view')
+                            ->viewData([
+                                'latField' => 'lat',
+                                'lngField' => 'lng',
+                                'popupField' => 'name',
+                                'label' => 'Peta Lokasi Cabang',
+                                'heightPx' => 320,
+                            ])
+                            ->columnSpanFull(),
                         TextEntry::make('schedule_note')
                             ->label('Catatan Jadwal')
                             ->placeholder('-')

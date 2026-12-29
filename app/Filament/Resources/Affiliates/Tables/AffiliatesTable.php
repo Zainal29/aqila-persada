@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Affiliates\Tables;
 
 use App\Support\StatusLabel;
+use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -72,6 +73,7 @@ class AffiliatesTable
             ])
             ->recordActions([
                 ViewAction::make(),
+                EditAction::make(),
             ]);
     }
 }

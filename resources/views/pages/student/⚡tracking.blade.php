@@ -98,7 +98,7 @@ new #[Title('Lacak Mentor Privat')] #[Layout('layouts::public')] class extends C
 
     @if ($this->activeSession === null)
         <div class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
-            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="h-1.5 w-full bg-deep-violet"></div>
             <div class="space-y-2 p-8 text-center">
                 <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Belum ada sesi Privat yang sedang berangkat') }}</h2>
                 <p class="mx-auto max-w-lg text-sm leading-relaxed text-ink-slate/70">
@@ -113,7 +113,7 @@ new #[Title('Lacak Mentor Privat')] #[Layout('layouts::public')] class extends C
         @endphp
 
         <div class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
-            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="h-1.5 w-full bg-deep-violet"></div>
             <div class="space-y-5 p-6">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div class="space-y-1">

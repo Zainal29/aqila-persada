@@ -21,7 +21,7 @@
         </section>
 
         <section class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
-            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="h-1.5 w-full bg-deep-violet"></div>
             <div class="p-6 sm:p-8">
                 <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="rounded-xl border border-muted-border/70 bg-lavender-gray p-4">

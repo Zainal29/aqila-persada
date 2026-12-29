@@ -203,7 +203,7 @@ new #[Title('Jadwal & Sesi')] #[Layout('layouts::public')] class extends Compone
 
     @if ($this->sessions->isEmpty())
         <div class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
-            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="h-1.5 w-full bg-deep-violet"></div>
             <div class="space-y-3 p-8 text-center">
                 <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Belum ada sesi terjadwal') }}</h2>
                 <p class="mx-auto max-w-md text-sm text-ink-slate/70">

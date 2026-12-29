@@ -2,10 +2,11 @@
 
 namespace App\Filament\Resources\Settings\Tables;
 
+use App\Models\Setting;
 use App\Support\StatusLabel;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -55,11 +56,18 @@ class SettingsTable
             ])
             ->recordActions([
                 EditAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                DeleteAction::make()
+                    ->before(function (DeleteAction $action, Setting $record): void {
+                        if ($record->is_required_before_launch) {
+                            Notification::make()
+                                ->danger()
+                                ->title('Pengaturan Wajib Tidak Bisa Dihapus')
+                                ->body('Pengaturan ini wajib ada sebelum pembukaan layanan. Ubah nilainya saja bila perlu penyesuaian.')
+                                ->send();
+
+                            $action->cancel();
+                        }
+                    }),
             ]);
     }
 }

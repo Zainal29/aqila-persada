@@ -4,6 +4,7 @@ namespace App\Filament\Resources\BranchClasses\Pages;
 
 use App\Filament\Resources\BranchClasses\Actions\BranchClassVerificationActions;
 use App\Filament\Resources\BranchClasses\BranchClassResource;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewBranchClass extends ViewRecord
@@ -12,6 +13,9 @@ class ViewBranchClass extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return BranchClassVerificationActions::all();
+        return [
+            EditAction::make(),
+            ...BranchClassVerificationActions::all(),
+        ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\FaqTestimonials\Tables;
 
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -50,6 +51,7 @@ class FaqTestimonialsTable
             ])
             ->recordActions([
                 EditAction::make(),
+                DeleteAction::make(),
             ]);
     }
 }

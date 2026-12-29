@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\StatusLabel;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
@@ -52,6 +53,16 @@ class MentorProfileInfolist
                         TextEntry::make('home_lng')
                             ->label('Longitude')
                             ->placeholder('-'),
+                        View::make('filament.components.coordinate-map-view')
+                            ->viewData([
+                                'latField' => 'home_lat',
+                                'lngField' => 'home_lng',
+                                'radiusField' => 'service_radius_km',
+                                'popupField' => 'user.name',
+                                'label' => 'Peta Domisili & Radius Layanan Privat',
+                                'heightPx' => 340,
+                            ])
+                            ->columnSpanFull(),
                         TextEntry::make('bio')
                             ->label('Biodata')
                             ->placeholder('-')

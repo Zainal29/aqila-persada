@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Materials\Tables;
 
 use App\Models\Material;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
@@ -59,6 +60,7 @@ class MaterialsTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                DeleteAction::make(),
             ]);
     }
 }

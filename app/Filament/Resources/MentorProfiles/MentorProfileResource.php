@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\MentorProfiles;
 
 use App\Filament\Concerns\HasPanelRoleAccess;
+use App\Filament\Resources\MentorProfiles\Pages\EditMentorProfile;
 use App\Filament\Resources\MentorProfiles\Pages\ListMentorProfiles;
 use App\Filament\Resources\MentorProfiles\Pages\ViewMentorProfile;
+use App\Filament\Resources\MentorProfiles\Schemas\MentorProfileForm;
 use App\Filament\Resources\MentorProfiles\Schemas\MentorProfileInfolist;
 use App\Filament\Resources\MentorProfiles\Tables\MentorProfilesTable;
 use App\Models\MentorProfile;
@@ -47,11 +49,6 @@ class MentorProfileResource extends Resource
         return false;
     }
 
-    public static function canEdit(Model $record): bool
-    {
-        return false;
-    }
-
     public static function canDelete(Model $record): bool
     {
         return false;
@@ -60,6 +57,11 @@ class MentorProfileResource extends Resource
     public static function canDeleteAny(): bool
     {
         return false;
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return MentorProfileForm::configure($schema);
     }
 
     public static function infolist(Schema $schema): Schema
@@ -77,6 +79,7 @@ class MentorProfileResource extends Resource
         return [
             'index' => ListMentorProfiles::route('/'),
             'view' => ViewMentorProfile::route('/{record}'),
+            'edit' => EditMentorProfile::route('/{record}/edit'),
         ];
     }
 }

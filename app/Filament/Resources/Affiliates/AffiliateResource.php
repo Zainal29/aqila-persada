@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Affiliates;
 
 use App\Filament\Concerns\HasPanelRoleAccess;
+use App\Filament\Resources\Affiliates\Pages\EditAffiliate;
 use App\Filament\Resources\Affiliates\Pages\ListAffiliates;
 use App\Filament\Resources\Affiliates\Pages\ViewAffiliate;
+use App\Filament\Resources\Affiliates\Schemas\AffiliateForm;
 use App\Filament\Resources\Affiliates\Schemas\AffiliateInfolist;
 use App\Filament\Resources\Affiliates\Tables\AffiliatesTable;
 use App\Models\Affiliate;
@@ -49,11 +51,6 @@ class AffiliateResource extends Resource
         return false;
     }
 
-    public static function canEdit(Model $record): bool
-    {
-        return false;
-    }
-
     public static function canDelete(Model $record): bool
     {
         return false;
@@ -62,6 +59,11 @@ class AffiliateResource extends Resource
     public static function canDeleteAny(): bool
     {
         return false;
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return AffiliateForm::configure($schema);
     }
 
     public static function infolist(Schema $schema): Schema
@@ -79,6 +81,7 @@ class AffiliateResource extends Resource
         return [
             'index' => ListAffiliates::route('/'),
             'view' => ViewAffiliate::route('/{record}'),
+            'edit' => EditAffiliate::route('/{record}/edit'),
         ];
     }
 }

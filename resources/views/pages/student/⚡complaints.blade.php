@@ -169,7 +169,7 @@ new #[Title('Keluhan & Bantuan')] #[Layout('layouts::public')] class extends Com
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
-            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="h-1.5 w-full bg-deep-violet"></div>
             <div class="space-y-4 p-6">
                 <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Kirim Keluhan Baru') }}</h2>
 
@@ -223,7 +223,7 @@ new #[Title('Keluhan & Bantuan')] #[Layout('layouts::public')] class extends Com
         </section>
 
         <section class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
-            <div class="h-1.5 w-full bg-gradient-to-r from-persada-green via-aqila-purple to-deep-violet"></div>
+            <div class="h-1.5 w-full bg-persada-green"></div>
             <div class="space-y-4 p-6">
                 <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Riwayat Keluhan') }}</h2>
 

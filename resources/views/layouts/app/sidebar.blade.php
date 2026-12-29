@@ -16,7 +16,11 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
-    </head>
+    <!-- ap-scroll-guard-css -->
+<style>
+    html, body { overflow-anchor: none !important; }
+</style>
+</head>
     <body class="min-h-screen bg-lavender-gray font-sans text-ink-slate antialiased">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-muted-border bg-white shadow-xs">
             <flux:sidebar.header>
@@ -136,7 +140,7 @@
 
             <flux:dropdown position="top" align="end">
                 <flux:profile
-                    :initials="auth()->user()->initials()"
+                    :avatar="auth()->user()->avatarUrl()" :initials="auth()->user()->initials()"
                     icon-trailing="chevron-down"
                 />
 
@@ -146,7 +150,7 @@
                             <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
                                 <flux:avatar
                                     :name="auth()->user()->name"
-                                    :initials="auth()->user()->initials()"
+                                    :src="auth()->user()->avatarUrl()" :initials="auth()->user()->initials()"
                                 />
 
                                 <div class="grid flex-1 text-start text-sm leading-tight">
@@ -157,7 +161,7 @@
                         </div>
                     </flux:menu.radio.group>
 
-                    @if ($showWebPortal)
+                    @if ($showWebPortal || $isAdmin)
                         <flux:menu.separator />
 
                         <flux:menu.radio.group>
@@ -194,5 +198,136 @@
         @endpersist
 
         @fluxScripts
-    </body>
+    <!-- ap-scroll-guard -->
+<script>
+(() => {
+    if (window.__apScrollGuardLoaded) return;
+    window.__apScrollGuardLoaded = true;
+
+    const storageKey = () => 'ap_scroll:' + location.pathname + location.search;
+    const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+    const isReload = navEntry?.type === 'reload';
+
+    if ('scrollRestoration' in history && isReload) {
+        history.scrollRestoration = 'manual';
+    }
+
+    const saveScroll = () => {
+        try {
+            sessionStorage.setItem(storageKey(), String(Math.round(window.scrollY)));
+        } catch (_) {}
+    };
+
+    let saveTimer;
+    window.addEventListener('scroll', () => {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveScroll, 120);
+    }, { passive: true });
+    window.addEventListener('beforeunload', saveScroll);
+    window.addEventListener('pagehide', saveScroll);
+
+    let restoreTimers = [];
+    let activeLockY = null;
+    let activeLockX = null;
+    let lockUntil = 0;
+
+    const cancelAllLocks = () => {
+        restoreTimers.forEach((id) => clearTimeout(id));
+        restoreTimers = [];
+        activeLockY = null;
+        if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+    };
+
+    ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => {
+        window.addEventListener(ev, cancelAllLocks, { passive: true });
+    });
+    window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+            cancelAllLocks();
+        }
+    }, { passive: true });
+
+    const restoreOnReload = () => {
+        if (!isReload || location.hash) return;
+        let raw = null;
+        try { raw = sessionStorage.getItem(storageKey()); } catch (_) {}
+        const target = raw !== null ? parseInt(raw, 10) : NaN;
+        if (!Number.isFinite(target) || target < 0) return;
+
+        const apply = () => {
+            const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            window.scrollTo({ top: Math.min(target, maxY), left: 0, behavior: 'instant' });
+        };
+
+        apply();
+        requestAnimationFrame(apply);
+        restoreTimers.push(setTimeout(apply, 180));
+        restoreTimers.push(setTimeout(apply, 450));
+        window.addEventListener('load', () => {
+            if (restoreTimers.length) apply();
+            if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+        }, { once: true });
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', restoreOnReload, { once: true });
+    } else {
+        restoreOnReload();
+    }
+
+    const applyLivewireLock = () => {
+        if (activeLockY === null || Date.now() > lockUntil) return;
+        if (Math.abs(window.scrollY - activeLockY) > 4 || Math.abs(window.scrollX - activeLockX) > 4) {
+            const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            window.scrollTo({
+                top: Math.min(activeLockY, maxY),
+                left: activeLockX,
+                behavior: 'instant'
+            });
+        }
+    };
+
+    const attachLivewireGuard = () => {
+        if (!window.Livewire || window.__apLwGuardAttached) return;
+        window.__apLwGuardAttached = true;
+
+        if (typeof window.Livewire.interceptMessage === 'function') {
+            window.Livewire.interceptMessage(({ onSuccess }) => {
+                const startHref = location.href;
+                onSuccess(({ payload, onMorphed, onRender }) => {
+                    if (payload?.effects?.redirect || location.href !== startHref) return;
+                    activeLockY = window.scrollY;
+                    activeLockX = window.scrollX;
+                    lockUntil = Date.now() + 350;
+                    onMorphed(() => {
+                        applyLivewireLock();
+                        requestAnimationFrame(applyLivewireLock);
+                    });
+                    onRender(() => {
+                        applyLivewireLock();
+                        restoreTimers.push(setTimeout(applyLivewireLock, 90));
+                    });
+                });
+            });
+        } else if (typeof window.Livewire.hook === 'function') {
+            window.Livewire.hook('commit', ({ succeed }) => {
+                const startHref = location.href;
+                succeed(() => {
+                    if (location.href !== startHref) return;
+                    activeLockY = window.scrollY;
+                    activeLockX = window.scrollX;
+                    lockUntil = Date.now() + 350;
+                    queueMicrotask(applyLivewireLock);
+                    requestAnimationFrame(applyLivewireLock);
+                });
+            });
+        }
+    };
+
+    document.addEventListener('livewire:init', attachLivewireGuard);
+    attachLivewireGuard();
+})();
+</script>
+<!-- /ap-scroll-guard -->
+</body>
 </html>

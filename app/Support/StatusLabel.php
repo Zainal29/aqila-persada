@@ -6,6 +6,100 @@ use BackedEnum;
 
 class StatusLabel
 {
+    public static function for(string $domain, BackedEnum|string|null $status): string
+    {
+        return match ($domain) {
+            'classSession', 'class_session' => self::classSession($status),
+            'mentorResponse', 'mentor_response' => self::mentorResponse($status),
+            'order' => self::order($status),
+            'invoice' => self::invoice($status),
+            'paymentProof', 'payment_proof' => self::paymentProof($status),
+            'mentorProfile', 'mentor_profile' => self::mentorProfile($status),
+            'affiliate' => self::affiliate($status),
+            'commission' => self::commission($status),
+            'complaint' => self::complaint($status),
+            'branch' => self::branch($status),
+            'branchClass', 'branch_class' => self::branchClass($status),
+            'payout' => self::payout($status),
+            'classType', 'class_type' => self::classType($status),
+            default => self::fallback(self::normalize($status)),
+        };
+    }
+
+    /**
+     * @return 'success'|'warning'|'danger'|'info'|'violet'|'neutral'
+     */
+    public static function tone(string $domain, BackedEnum|string|null $status): string
+    {
+        $raw = self::normalize($status);
+
+        return match ($domain) {
+            'classSession', 'class_session' => match ($raw) {
+                'completed' => 'success',
+                'departing', 'arrived', 'ongoing' => 'violet',
+                'scheduled' => 'info',
+                'rescheduled' => 'warning',
+                'cancelled', 'canceled', 'no_show', 'missed' => 'danger',
+                default => 'neutral',
+            },
+            'mentorResponse', 'mentor_response' => match ($raw) {
+                'accepted' => 'success',
+                'pending' => 'warning',
+                'rejected', 'declined', 'timeout' => 'danger',
+                default => 'neutral',
+            },
+            'order' => match ($raw) {
+                'active', 'paid', 'completed' => 'success',
+                'waiting_verification' => 'info',
+                'awaiting_payment', 'pending', 'pending_payment' => 'warning',
+                'cancelled', 'canceled', 'expired' => 'danger',
+                default => 'neutral',
+            },
+            'invoice' => match ($raw) {
+                'paid' => 'success',
+                'waiting_verification', 'under_review' => 'info',
+                'unpaid', 'pending' => 'warning',
+                'expired', 'cancelled', 'canceled' => 'danger',
+                default => 'neutral',
+            },
+            'paymentProof', 'payment_proof' => match ($raw) {
+                'approved' => 'success',
+                'pending' => 'info',
+                'underpaid' => 'warning',
+                'rejected' => 'danger',
+                default => 'neutral',
+            },
+            'mentorProfile', 'mentor_profile', 'affiliate', 'branch', 'branchClass', 'branch_class' => match ($raw) {
+                'approved' => 'success',
+                'survey' => 'info',
+                'pending' => 'warning',
+                'rejected', 'blocked', 'revoked' => 'danger',
+                default => 'neutral',
+            },
+            'commission' => match ($raw) {
+                'paid' => 'success',
+                'eligible' => 'info',
+                'pending' => 'warning',
+                'cancelled', 'canceled' => 'danger',
+                default => 'neutral',
+            },
+            'complaint' => match ($raw) {
+                'resolved' => 'success',
+                'pending', 'reviewing', 'in_review' => 'warning',
+                'open', 'rejected' => 'danger',
+                default => 'neutral',
+            },
+            'payout' => match ($raw) {
+                'paid' => 'success',
+                'pending' => 'info',
+                'held', 'hold' => 'warning',
+                'cancelled', 'canceled' => 'danger',
+                default => 'neutral',
+            },
+            default => 'neutral',
+        };
+    }
+
     public static function classSession(BackedEnum|string|null $status): string
     {
         $raw = self::normalize($status);

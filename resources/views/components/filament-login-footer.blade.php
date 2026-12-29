@@ -1,5 +1,8 @@
-<div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid #ebe5f0;text-align:center;font-size:0.8125rem;">
-    <a href="{{ route('home') }}" style="color:#6b2380;font-weight:600;text-decoration:none;">
-        &larr; Kembali ke situs utama
+<div class="aq-login-footer">
+    <a href="{{ route('home') }}" class="aq-login-back">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12.5 5 7.5 10l5 5" />
+        </svg>
+        <span>Kembali ke halaman publik</span>
     </a>
 </div>

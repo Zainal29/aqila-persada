@@ -83,7 +83,7 @@ new #[Title('Cabang & Jadwal')] #[Layout('layouts::public')] class extends Compo
             @foreach ($this->branches as $branch)
                 @php
                     $barClass = $branch->purple_verified_at !== null
-                        ? 'bg-gradient-to-r from-aqila-purple to-persada-green'
+                        ? 'bg-aqila-purple'
                         : ($branch->is_central ? 'bg-deep-violet' : 'bg-aqila-purple/70');
                 @endphp
                 <article wire:key="branch-{{ $branch->id }}" style="--enter-i: {{ $loop->index }}" class="aqila-card-lift aqila-enter flex flex-col justify-between overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs transition duration-200 hover:border-aqila-purple/45 hover:shadow-md">
@@ -93,15 +93,25 @@ new #[Title('Cabang & Jadwal')] #[Layout('layouts::public')] class extends Compo
                         <div class="space-y-4">
                             <div class="space-y-2">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h2 class="text-xl font-extrabold text-ink-slate">{{ $branch->name }}</h2>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <h2 class="text-xl font-extrabold text-ink-slate">{{ $branch->name }}</h2>
+                                        @if ($branch->purple_verified_at !== null)
+                                            <span
+                                                class="inline-flex size-6 shrink-0 items-center justify-center text-deep-violet"
+                                                title="Terverifikasi Ungu"
+                                                aria-label="Terverifikasi Ungu"
+                                            >
+                                                <svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                                    <rect x="4.5" y="4.5" width="15" height="15" rx="2.6" fill="#6b2380" />
+                                                    <rect x="4.5" y="4.5" width="15" height="15" rx="2.6" transform="rotate(45 12 12)" fill="#6b2380" />
+                                                    <path d="M8.3 12.25 10.75 14.7 15.8 9.3" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                                                </svg>
+                                            </span>
+                                        @endif
+                                    </div>
                                     @if ($branch->is_central)
                                         <span class="rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-bold text-deep-violet">
                                             Cabang Pusat
-                                        </span>
-                                    @endif
-                                    @if ($branch->purple_verified_at !== null)
-                                        <span class="rounded-full bg-deep-violet px-2.5 py-0.5 text-xs font-bold text-light-mint">
-                                            Terverifikasi Ungu
                                         </span>
                                     @endif
                                 </div>

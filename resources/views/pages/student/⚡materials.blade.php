@@ -142,7 +142,7 @@ new #[Title('Materi & Rapor QR')] #[Layout('layouts::public')] class extends Com
     @else
         <section class="space-y-4">
             <div class="flex items-center gap-2.5">
-                <span class="h-5 w-1.5 rounded-full bg-gradient-to-b from-deep-violet to-aqila-purple"></span>
+                <span class="h-5 w-1.5 rounded-full bg-deep-violet"></span>
                 <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Materi Belajar') }}</h2>
             </div>
 
@@ -157,7 +157,7 @@ new #[Title('Materi & Rapor QR')] #[Layout('layouts::public')] class extends Com
                             wire:key="student-material-{{ $material->id }}"
                             class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs transition hover:border-aqila-purple/35"
                         >
-                            <div class="h-1 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+                            <div class="h-1 w-full bg-deep-violet"></div>
                             <div class="space-y-3 p-5">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="font-extrabold text-ink-slate">{{ $material->title }}</div>
@@ -185,7 +185,7 @@ new #[Title('Materi & Rapor QR')] #[Layout('layouts::public')] class extends Com
 
         <section class="space-y-4 border-t border-muted-border pt-6">
             <div class="flex items-center gap-2.5">
-                <span class="h-5 w-1.5 rounded-full bg-gradient-to-b from-persada-green to-aqila-purple"></span>
+                <span class="h-5 w-1.5 rounded-full bg-persada-green"></span>
                 <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Rapor QR Resmi') }}</h2>
             </div>
 

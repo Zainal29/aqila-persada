@@ -4,6 +4,7 @@ namespace App\Filament\Resources\MentorProfiles\Pages;
 
 use App\Filament\Resources\MentorProfiles\Actions\MentorVerificationActions;
 use App\Filament\Resources\MentorProfiles\MentorProfileResource;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewMentorProfile extends ViewRecord
@@ -12,6 +13,9 @@ class ViewMentorProfile extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return MentorVerificationActions::all();
+        return [
+            EditAction::make(),
+            ...MentorVerificationActions::all(),
+        ];
     }
 }

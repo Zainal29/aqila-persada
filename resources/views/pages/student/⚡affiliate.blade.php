@@ -199,7 +199,7 @@ new #[Title('Program Afiliator')] #[Layout('layouts::public')] class extends Com
         </div>
     @elseif ($aff !== null && $aff->status === 'approved')
         <div class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
-            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="h-1.5 w-full bg-deep-violet"></div>
             <div class="space-y-4 p-6">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Kode Referral Anda') }}</h2>
@@ -241,7 +241,7 @@ new #[Title('Program Afiliator')] #[Layout('layouts::public')] class extends Com
         </div>
 
         <section class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
-            <div class="h-1.5 w-full bg-gradient-to-r from-persada-green via-aqila-purple to-deep-violet"></div>
+            <div class="h-1.5 w-full bg-persada-green"></div>
             <div class="space-y-4 p-6">
                 <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Riwayat Komisi') }}</h2>
 
@@ -307,7 +307,7 @@ new #[Title('Program Afiliator')] #[Layout('layouts::public')] class extends Com
         @endif
 
         <section class="max-w-xl overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
-            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="h-1.5 w-full bg-deep-violet"></div>
             <div class="space-y-4 p-6">
                 <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">
                     {{ $aff !== null && $aff->status === 'rejected' ? __('Ajukan Ulang Afiliator') : __('Formulir Pendaftaran Afiliator') }}

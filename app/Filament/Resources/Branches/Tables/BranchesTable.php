@@ -4,16 +4,17 @@ namespace App\Filament\Resources\Branches\Tables;
 
 use App\Models\Branch;
 use App\Support\StatusLabel;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\DB;
 
 class BranchesTable
 {
@@ -77,11 +78,22 @@ class BranchesTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                DeleteAction::make()
+                    ->before(function (DeleteAction $action, Branch $record): void {
+                        $hasClasses = DB::table('branch_classes')->where('branch_id', $record->id)->exists();
+                        $hasOrders = DB::table('orders')->where('branch_id', $record->id)->exists();
+                        $hasPayouts = DB::table('mentor_payouts')->where('branch_id', $record->id)->exists();
+
+                        if ($hasClasses || $hasOrders || $hasPayouts) {
+                            Notification::make()
+                                ->danger()
+                                ->title('Cabang Tidak Bisa Dihapus')
+                                ->body('Cabang ini masih memiliki kelas, pesanan, atau riwayat pencairan mentor. Gunakan aksi cabut status bila cabang tidak lagi aktif.')
+                                ->send();
+
+                            $action->cancel();
+                        }
+                    }),
             ]);
     }
 }

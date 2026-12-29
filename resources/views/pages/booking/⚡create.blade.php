@@ -172,6 +172,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
         unset($this->packages, $this->selectedPackage, $this->availableBranchClasses, $this->distancePreview, $this->pricePreview);
         $this->resetErrorBag();
         $this->dispatchOriginUpdate();
+        $this->dispatch('catalog-filter-updated', type: $this->classType, grade: $this->gradeLevel);
     }
 
     public function updatedGradeLevel(): void
@@ -181,6 +182,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
 
         unset($this->packages, $this->selectedPackage, $this->availableBranchClasses, $this->distancePreview, $this->pricePreview);
         $this->resetErrorBag();
+        $this->dispatch('catalog-filter-updated', type: $this->classType, grade: $this->gradeLevel);
     }
 
     public function updatedPackageId(): void
@@ -227,6 +229,19 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
         $this->dispatchOriginUpdate();
     }
 
+    public function selectMentor(?int $mentorId = null): void
+    {
+        if ($mentorId !== null && ! $this->activeMentors->contains('id', $mentorId)) {
+            return;
+        }
+
+        $this->mentorId = $mentorId;
+        $this->draftSaved = false;
+        unset($this->originPoint, $this->distancePreview, $this->pricePreview);
+        $this->resetErrorBag(['mentor_id', 'student_address']);
+        $this->dispatchOriginUpdate();
+    }
+
     public function updatedStudentLat(): void
     {
         unset($this->distancePreview, $this->pricePreview);
@@ -237,6 +252,38 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
     {
         unset($this->distancePreview, $this->pricePreview);
         $this->dispatchCoordinateUpdate();
+    }
+
+    public function syncCatalogFilter(string $type, string $grade): void
+    {
+        if ($this->packageId !== null) {
+            return;
+        }
+
+        $changed = false;
+
+        if (in_array($type, ['reguler', 'privat'], true) && $this->classType !== $type) {
+            $this->classType = $type;
+            $this->branchClassId = null;
+
+            if ($this->classType === 'reguler' && ($this->branchId === null || ! $this->activeBranches->contains('id', $this->branchId))) {
+                $this->branchId = $this->activeBranches->first()?->id;
+            }
+
+            $changed = true;
+        }
+
+        if (in_array($grade, ['TK', 'SD', 'SMP', 'SMA'], true) && $this->gradeLevel !== $grade) {
+            $this->gradeLevel = $grade;
+            $this->branchClassId = null;
+            $changed = true;
+        }
+
+        if ($changed) {
+            unset($this->packages, $this->selectedPackage, $this->availableBranchClasses, $this->distancePreview, $this->pricePreview);
+            $this->resetErrorBag(['package_id', 'branch_class_id']);
+            $this->dispatchOriginUpdate();
+        }
     }
 
     public function selectPackage(int $packageId): void
@@ -279,7 +326,6 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
     }
 
     public function setCoordinates(float $lat, float $lng): void
-    
     {
         if (! is_finite($lat) || ! is_finite($lng) || $lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
             return;
@@ -293,289 +339,288 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
     }
 
     public function updatedGoogleMapsLink(): void
-{
-    $this->googleMapsStatus = '';
-    $this->googleMapsError = '';
-}
-
-public function applyGoogleMapsLink(): void
-{
-    $this->googleMapsStatus = '';
-    $this->googleMapsError = '';
-
-    $raw = trim($this->googleMapsLink);
-
-    if ($raw === '') {
-        $this->googleMapsError = 'Tempel link Google Maps atau koordinat dulu ya.';
-
-        return;
+    {
+        $this->googleMapsStatus = '';
+        $this->googleMapsError = '';
     }
 
-    $coords = $this->extractCoordinatesFromText($raw);
+    public function applyGoogleMapsLink(): void
+    {
+        $this->googleMapsStatus = '';
+        $this->googleMapsError = '';
 
-    if ($coords === null) {
-        $url = $this->extractFirstUrl($raw);
+        $raw = trim($this->googleMapsLink);
 
-        if ($url === null) {
-            $this->googleMapsError = 'Format belum kebaca. Tempel link Google Maps atau koordinat seperti -6.2088, 106.8456.';
+        if ($raw === '') {
+            $this->googleMapsError = 'Tempel link Google Maps atau koordinat dulu ya.';
 
             return;
         }
 
-        if (! $this->isAllowedGoogleMapsUrl($url)) {
-            $this->googleMapsError = 'Pakai link resmi Google Maps ya, misalnya maps.app.goo.gl atau google.com/maps.';
+        $coords = $this->extractCoordinatesFromText($raw);
+
+        if ($coords === null) {
+            $url = $this->extractFirstUrl($raw);
+
+            if ($url === null) {
+                $this->googleMapsError = 'Format belum kebaca. Tempel link Google Maps atau koordinat seperti -6.2088, 106.8456.';
+
+                return;
+            }
+
+            if (! $this->isAllowedGoogleMapsUrl($url)) {
+                $this->googleMapsError = 'Pakai link resmi Google Maps ya, misalnya maps.app.goo.gl atau google.com/maps.';
+
+                return;
+            }
+
+            $coords = $this->resolveGoogleMapsShortLink($url);
+        }
+
+        if ($coords === null) {
+            $this->googleMapsError = 'Titik koordinat nggak ketemu di link itu. Coba tekan lama titik rumah di Google Maps, salin koordinatnya, lalu tempel di sini.';
 
             return;
         }
 
-        $coords = $this->resolveGoogleMapsShortLink($url);
+        $this->studentLat = number_format($coords['lat'], 7, '.', '');
+        $this->studentLng = number_format($coords['lng'], 7, '.', '');
+        $this->draftSaved = false;
+
+        unset($this->distancePreview, $this->pricePreview);
+        $this->resetErrorBag(['student_address', 'student_lat', 'student_lng']);
+        $this->dispatchCoordinateUpdate();
+
+        $this->googleMapsStatus = "Titik ditemukan ({$this->studentLat}, {$this->studentLng}). Geser pin oranye kalau masih kurang pas.";
     }
 
-    if ($coords === null) {
-        $this->googleMapsError = 'Titik koordinat nggak ketemu di link itu. Coba tekan lama titik rumah di Google Maps, salin koordinatnya, lalu tempel di sini.';
-
-        return;
-    }
-
-    $this->studentLat = number_format($coords['lat'], 7, '.', '');
-    $this->studentLng = number_format($coords['lng'], 7, '.', '');
-    $this->draftSaved = false;
-
-    unset($this->distancePreview, $this->pricePreview);
-    $this->resetErrorBag(['student_address', 'student_lat', 'student_lng']);
-    $this->dispatchCoordinateUpdate();
-
-    $this->googleMapsStatus = "Titik ditemukan ({$this->studentLat}, {$this->studentLng}). Geser pin oranye kalau masih kurang pas.";
-}
-
-/**
- * @return array{lat: float, lng: float}|null
- */
-private function extractCoordinatesFromText(string $input): ?array
-{
-    if (preg_match('/^\s*([+-]?\d{1,2}\.\d+)\s*[, ]\s*([+-]?\d{1,3}\.\d+)\s*$/', $input, $match) === 1) {
-        return $this->normalizeCoordinatePair($match[1], $match[2]);
-    }
-
-    $url = $this->extractFirstUrl($input);
-
-    if ($url !== null) {
-        return $this->extractCoordinatesFromUrl($url);
-    }
-
-    return null;
-}
-
-private function extractFirstUrl(string $input): ?string
-{
-    if (preg_match('/https?:\/\/[^\s<>"\']+/i', $input, $match) !== 1) {
-        return null;
-    }
-
-    return rtrim($match[0], '.,);]');
-}
-
-/**
- * @return array{lat: float, lng: float}|null
- */
-private function extractCoordinatesFromUrl(string $url, int $depth = 0): ?array
-{
-    if ($depth > 1) {
-        return null;
-    }
-
-    $decoded = rawurldecode($url);
-
-    // Prioritasin !3d...!4d... karena itu koordinat pin asli, bukan titik tengah layar
-    if (preg_match_all('/!3d([+-]?\d+(?:\.\d+)?)!4d([+-]?\d+(?:\.\d+)?)/i', $decoded, $matches, PREG_SET_ORDER) !== false && $matches !== []) {
-        $last = end($matches);
-        $pair = $this->normalizeCoordinatePair($last[1], $last[2]);
-
-        if ($pair !== null) {
-            return $pair;
+    /**
+     * @return array{lat: float, lng: float}|null
+     */
+    private function extractCoordinatesFromText(string $input): ?array
+    {
+        if (preg_match('/^\s*([+-]?\d{1,2}\.\d+)\s*[, ]\s*([+-]?\d{1,3}\.\d+)\s*$/', $input, $match) === 1) {
+            return $this->normalizeCoordinatePair($match[1], $match[2]);
         }
+
+        $url = $this->extractFirstUrl($input);
+
+        if ($url !== null) {
+            return $this->extractCoordinatesFromUrl($url);
+        }
+
+        return null;
     }
 
-    $parts = parse_url($url);
+    private function extractFirstUrl(string $input): ?string
+    {
+        if (preg_match('/https?:\/\/[^\s<>"\']+/i', $input, $match) !== 1) {
+            return null;
+        }
 
-    if (is_array($parts) && isset($parts['query'])) {
-        parse_str($parts['query'], $query);
+        return rtrim($match[0], '.,);]');
+    }
 
-        foreach (['q', 'query', 'll', 'destination', 'center', 'daddr'] as $param) {
-            if (! isset($query[$param]) || ! is_string($query[$param])) {
-                continue;
+    /**
+     * @return array{lat: float, lng: float}|null
+     */
+    private function extractCoordinatesFromUrl(string $url, int $depth = 0): ?array
+    {
+        if ($depth > 1) {
+            return null;
+        }
+
+        $decoded = rawurldecode($url);
+
+        if (preg_match_all('/!3d([+-]?\d+(?:\.\d+)?)!4d([+-]?\d+(?:\.\d+)?)/i', $decoded, $matches, PREG_SET_ORDER) !== false && $matches !== []) {
+            $last = end($matches);
+            $pair = $this->normalizeCoordinatePair($last[1], $last[2]);
+
+            if ($pair !== null) {
+                return $pair;
+            }
+        }
+
+        $parts = parse_url($url);
+
+        if (is_array($parts) && isset($parts['query'])) {
+            parse_str($parts['query'], $query);
+
+            foreach (['q', 'query', 'll', 'destination', 'center', 'daddr'] as $param) {
+                if (! isset($query[$param]) || ! is_string($query[$param])) {
+                    continue;
+                }
+
+                if (preg_match('/^(?:loc:)?\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)/i', trim($query[$param]), $qMatch) === 1) {
+                    $pair = $this->normalizeCoordinatePair($qMatch[1], $qMatch[2]);
+
+                    if ($pair !== null) {
+                        return $pair;
+                    }
+                }
             }
 
-            if (preg_match('/^(?:loc:)?\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)/i', trim($query[$param]), $qMatch) === 1) {
-                $pair = $this->normalizeCoordinatePair($qMatch[1], $qMatch[2]);
+            foreach (['continue', 'url'] as $redirectParam) {
+                if (isset($query[$redirectParam]) && is_string($query[$redirectParam])) {
+                    $pair = $this->extractCoordinatesFromUrl($query[$redirectParam], $depth + 1);
 
-                if ($pair !== null) {
-                    return $pair;
+                    if ($pair !== null) {
+                        return $pair;
+                    }
                 }
             }
         }
 
-        foreach (['continue', 'url'] as $redirectParam) {
-            if (isset($query[$redirectParam]) && is_string($query[$redirectParam])) {
-                $pair = $this->extractCoordinatesFromUrl($query[$redirectParam], $depth + 1);
+        if (preg_match('/\/(?:search|place)\/([+-]?\d+\.\d+)\s*,\s*([+-]?\d+\.\d+)/i', $decoded, $pathMatch) === 1) {
+            $pair = $this->normalizeCoordinatePair($pathMatch[1], $pathMatch[2]);
 
-                if ($pair !== null) {
-                    return $pair;
-                }
+            if ($pair !== null) {
+                return $pair;
             }
         }
-    }
 
-    if (preg_match('/\/(?:search|place)\/([+-]?\d+\.\d+)\s*,\s*([+-]?\d+\.\d+)/i', $decoded, $pathMatch) === 1) {
-        $pair = $this->normalizeCoordinatePair($pathMatch[1], $pathMatch[2]);
-
-        if ($pair !== null) {
-            return $pair;
-        }
-    }
-
-    if (preg_match('/@([+-]?\d+\.\d+),([+-]?\d+\.\d+)/', $decoded, $atMatch) === 1) {
-        return $this->normalizeCoordinatePair($atMatch[1], $atMatch[2]);
-    }
-
-    return null;
-}
-
-/**
- * @return array{lat: float, lng: float}|null
- */
-private function resolveGoogleMapsShortLink(string $startUrl): ?array
-{
-    $currentUrl = $startUrl;
-
-    for ($hop = 0; $hop < 5; $hop++) {
-        if (! $this->isAllowedGoogleMapsUrl($currentUrl) || ! $this->isPublicHost($currentUrl)) {
-            return null;
+        if (preg_match('/@([+-]?\d+\.\d+),([+-]?\d+\.\d+)/', $decoded, $atMatch) === 1) {
+            return $this->normalizeCoordinatePair($atMatch[1], $atMatch[2]);
         }
 
-        try {
-            $response = Http::withoutRedirecting()
-                ->connectTimeout(3)
-                ->timeout(5)
-                ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
-                ->get($currentUrl);
-        } catch (\Throwable) {
-            return null;
+        return null;
+    }
+
+    /**
+     * @return array{lat: float, lng: float}|null
+     */
+    private function resolveGoogleMapsShortLink(string $startUrl): ?array
+    {
+        $currentUrl = $startUrl;
+
+        for ($hop = 0; $hop < 5; $hop++) {
+            if (! $this->isAllowedGoogleMapsUrl($currentUrl) || ! $this->isPublicHost($currentUrl)) {
+                return null;
+            }
+
+            try {
+                $response = Http::withoutRedirecting()
+                    ->connectTimeout(3)
+                    ->timeout(5)
+                    ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                    ->get($currentUrl);
+            } catch (\Throwable) {
+                return null;
+            }
+
+            if (! in_array($response->status(), [301, 302, 303, 307, 308], true)) {
+                break;
+            }
+
+            $location = trim((string) $response->header('Location'));
+
+            if ($location === '') {
+                break;
+            }
+
+            if (str_starts_with($location, '/')) {
+                $parsed = parse_url($currentUrl);
+                $scheme = is_array($parsed) ? ($parsed['scheme'] ?? 'https') : 'https';
+                $host = is_array($parsed) ? ($parsed['host'] ?? '') : '';
+                $location = $scheme.'://'.$host.$location;
+            }
+
+            $coords = $this->extractCoordinatesFromUrl($location);
+
+            if ($coords !== null) {
+                return $coords;
+            }
+
+            $currentUrl = $location;
         }
 
-        if (! in_array($response->status(), [301, 302, 303, 307, 308], true)) {
-            break;
-        }
-
-        $location = trim((string) $response->header('Location'));
-
-        if ($location === '') {
-            break;
-        }
-
-        if (str_starts_with($location, '/')) {
-            $parsed = parse_url($currentUrl);
-            $scheme = is_array($parsed) ? ($parsed['scheme'] ?? 'https') : 'https';
-            $host = is_array($parsed) ? ($parsed['host'] ?? '') : '';
-            $location = $scheme.'://'.$host.$location;
-        }
-
-        $coords = $this->extractCoordinatesFromUrl($location);
-
-        if ($coords !== null) {
-            return $coords;
-        }
-
-        $currentUrl = $location;
+        return null;
     }
 
-    return null;
-}
+    private function isAllowedGoogleMapsUrl(string $url): bool
+    {
+        $parts = parse_url($url);
 
-private function isAllowedGoogleMapsUrl(string $url): bool
-{
-    $parts = parse_url($url);
-
-    if (! is_array($parts)) {
-        return false;
-    }
-
-    $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-    $host = strtolower(rtrim((string) ($parts['host'] ?? ''), '.'));
-    $path = (string) ($parts['path'] ?? '');
-
-    if (! in_array($scheme, ['http', 'https'], true)) {
-        return false;
-    }
-
-    $allowedHosts = [
-        'maps.app.goo.gl',
-        'goo.gl',
-        'google.com',
-        'www.google.com',
-        'maps.google.com',
-        'google.co.id',
-        'www.google.co.id',
-        'maps.google.co.id',
-        'consent.google.com',
-        'consent.google.co.id',
-    ];
-
-    if (! in_array($host, $allowedHosts, true)) {
-        return false;
-    }
-
-    if ($host === 'goo.gl' && ! str_starts_with($path, '/maps')) {
-        return false;
-    }
-
-    return true;
-}
-
-private function isPublicHost(string $url): bool
-{
-    $host = parse_url($url, PHP_URL_HOST);
-
-    if (! is_string($host) || $host === '') {
-        return false;
-    }
-
-    $ips = gethostbynamel($host);
-
-    if (! is_array($ips) || $ips === []) {
-        return false;
-    }
-
-    foreach ($ips as $ip) {
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+        if (! is_array($parts)) {
             return false;
         }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower(rtrim((string) ($parts['host'] ?? ''), '.'));
+        $path = (string) ($parts['path'] ?? '');
+
+        if (! in_array($scheme, ['http', 'https'], true)) {
+            return false;
+        }
+
+        $allowedHosts = [
+            'maps.app.goo.gl',
+            'goo.gl',
+            'google.com',
+            'www.google.com',
+            'maps.google.com',
+            'google.co.id',
+            'www.google.co.id',
+            'maps.google.co.id',
+            'consent.google.com',
+            'consent.google.co.id',
+        ];
+
+        if (! in_array($host, $allowedHosts, true)) {
+            return false;
+        }
+
+        if ($host === 'goo.gl' && ! str_starts_with($path, '/maps')) {
+            return false;
+        }
+
+        return true;
     }
 
-    return true;
-}
+    private function isPublicHost(string $url): bool
+    {
+        $host = parse_url($url, PHP_URL_HOST);
 
-/**
- * @return array{lat: float, lng: float}|null
- */
-private function normalizeCoordinatePair(string|float $latRaw, string|float $lngRaw): ?array
-{
-    if (! is_numeric($latRaw) || ! is_numeric($lngRaw)) {
-        return null;
+        if (! is_string($host) || $host === '') {
+            return false;
+        }
+
+        $ips = gethostbynamel($host);
+
+        if (! is_array($ips) || $ips === []) {
+            return false;
+        }
+
+        foreach ($ips as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
-    $lat = (float) $latRaw;
-    $lng = (float) $lngRaw;
+    /**
+     * @return array{lat: float, lng: float}|null
+     */
+    private function normalizeCoordinatePair(string|float $latRaw, string|float $lngRaw): ?array
+    {
+        if (! is_numeric($latRaw) || ! is_numeric($lngRaw)) {
+            return null;
+        }
 
-    if (! is_finite($lat) || ! is_finite($lng) || $lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
-        return null;
+        $lat = (float) $latRaw;
+        $lng = (float) $lngRaw;
+
+        if (! is_finite($lat) || ! is_finite($lng) || $lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
+            return null;
+        }
+
+        return [
+            'lat' => $lat,
+            'lng' => $lng,
+        ];
     }
-
-    return [
-        'lat' => $lat,
-        'lng' => $lng,
-    ];
-}
 
     /**
      * @return Collection<int, Package>
@@ -667,7 +712,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
     }
 
     /**
-     * @return array{lat: float, lng: float, label: string}|null
+     * @return array{lat: float, lng: float, label: string, maps_url: ?string}|null
      */
     #[Computed]
     public function originPoint(): ?array
@@ -707,7 +752,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
             'lat' => (float) $centralBranch->lat,
             'lng' => (float) $centralBranch->lng,
             'label' => 'Cabang Pusat: '.$centralBranch->name,
-                    'maps_url' => $centralBranch->googleMapsUrl(),
+            'maps_url' => $centralBranch->googleMapsUrl(),
         ];
     }
 
@@ -1015,8 +1060,1332 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
         @vite('resources/js/booking-map.js')
     @endpush
 
+    <style>
+        :root {
+            --apb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --apb-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --apb-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
+        }
+
+        #detail-pemesanan {
+            scroll-margin-top: 6rem;
+        }
+
+        /* Filter katalog paket */
+        .apb-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            border: 1px solid var(--color-muted-border);
+            background: #ffffff;
+            box-shadow: 0 6px 20px -16px rgba(43, 19, 53, 0.25);
+        }
+
+        .apb-filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.625rem;
+        }
+
+        .apb-type-tabs {
+            position: relative;
+            display: inline-grid;
+            grid-template-columns: repeat(3, minmax(0, auto));
+            gap: 0.125rem;
+            padding: 0.2rem;
+            border-radius: 0.75rem;
+            background: var(--color-lavender-gray);
+            border: 1px solid var(--color-muted-border);
+        }
+
+        .apb-type-pill {
+            position: absolute;
+            top: 0.2rem;
+            bottom: 0.2rem;
+            left: 0;
+            border-radius: 0.56rem;
+            background: var(--color-deep-violet);
+            box-shadow: 0 6px 14px -8px rgba(107, 35, 128, 0.65);
+            transition:
+                transform 360ms var(--apb-spring),
+                width 360ms var(--apb-spring);
+            pointer-events: none;
+        }
+
+        .apb-type-btn {
+            position: relative;
+            z-index: 1;
+            padding: 0.42rem 0.8rem;
+            border-radius: 0.56rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: rgba(30, 27, 36, 0.68);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: color 220ms var(--apb-ease);
+        }
+
+        .apb-type-btn:hover {
+            color: var(--color-deep-violet);
+        }
+
+        .apb-type-btn.is-active {
+            color: #ffffff;
+        }
+
+        .apb-type-btn.is-active-fallback {
+            background: var(--color-deep-violet);
+            color: #ffffff;
+        }
+
+        .apb-filter-divider {
+            display: none;
+            width: 1px;
+            height: 1.5rem;
+            background: var(--color-muted-border);
+        }
+
+        @media (min-width: 640px) {
+            .apb-filter-divider {
+                display: block;
+            }
+        }
+
+        .apb-grade-chips {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .apb-grade-chip {
+            padding: 0.38rem 0.8rem;
+            border-radius: 9999px;
+            border: 1px solid var(--color-muted-border);
+            background: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: rgba(30, 27, 36, 0.7);
+            cursor: pointer;
+            transition:
+                background-color 220ms var(--apb-ease),
+                color 220ms var(--apb-ease),
+                border-color 220ms var(--apb-ease),
+                transform 280ms var(--apb-spring);
+        }
+
+        .apb-grade-chip:hover {
+            border-color: rgba(107, 35, 128, 0.4);
+            color: var(--color-deep-violet);
+            transform: translate3d(0, -1px, 0);
+        }
+
+        .apb-grade-chip:active {
+            transform: scale(0.95);
+        }
+
+        .apb-grade-chip.is-active {
+            border-color: var(--color-deep-violet);
+            background: var(--color-soft-lavender);
+            color: var(--color-deep-violet);
+            box-shadow: 0 4px 10px -8px rgba(107, 35, 128, 0.55);
+        }
+
+        .apb-filter-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.625rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: rgba(30, 27, 36, 0.62);
+        }
+
+        .apb-reset-btn {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--color-deep-violet);
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        /* Grid & kartu paket seragam */
+        .apb-pkg-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.875rem;
+        }
+
+        @media (min-width: 640px) {
+            .apb-pkg-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .apb-pkg-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .apb-pkg-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 100%;
+            height: 100%;
+            padding: 1rem 1.125rem;
+            border-radius: 1rem;
+            border: 1.5px solid var(--color-muted-border);
+            background: #ffffff;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 0 4px 16px -14px rgba(43, 19, 53, 0.25);
+            transition:
+                transform 320ms var(--apb-ease-out),
+                border-color 220ms var(--apb-ease),
+                box-shadow 300ms var(--apb-ease),
+                background-color 220ms var(--apb-ease);
+        }
+
+        .apb-pkg-card:hover {
+            transform: translate3d(0, -3px, 0);
+            border-color: rgba(107, 35, 128, 0.42);
+            box-shadow: 0 14px 28px -18px rgba(107, 35, 128, 0.35);
+        }
+
+        .apb-pkg-card:active {
+            transform: scale(0.985);
+        }
+
+        .apb-pkg-card:focus-visible {
+            outline: 2px solid var(--color-deep-violet);
+            outline-offset: 2px;
+        }
+
+        .apb-pkg-card.is-selected {
+            border-color: var(--color-deep-violet);
+            background: linear-gradient(180deg, rgba(244, 233, 247, 0.52) 0%, #ffffff 100%);
+            box-shadow:
+                0 0 0 3px rgba(107, 35, 128, 0.12),
+                0 14px 28px -16px rgba(107, 35, 128, 0.3);
+        }
+
+        .apb-pkg-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .apb-pkg-info {
+            min-width: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .apb-pkg-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .apb-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            padding: 0.18rem 0.55rem;
+            border-radius: 9999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .apb-badge-privat {
+            background: var(--color-soft-lavender);
+            color: var(--color-deep-violet);
+        }
+
+        .apb-badge-reguler {
+            background: var(--color-light-mint);
+            color: #2f6e1f;
+        }
+
+        .apb-badge-picked {
+            background: var(--color-deep-violet);
+            color: #ffffff;
+            animation: apb-pop 280ms var(--apb-spring);
+        }
+
+        .apb-pkg-title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 800;
+            line-height: 1.25;
+            color: var(--color-ink-slate);
+        }
+
+        .apb-pkg-specs {
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: rgba(30, 27, 36, 0.64);
+        }
+
+        .apb-pkg-thumb {
+            width: 5.75rem;
+            height: 3.75rem;
+            flex-shrink: 0;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid var(--color-muted-border);
+        }
+
+        .apb-pkg-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 30%;
+            transition: transform 420ms var(--apb-ease-out);
+        }
+
+        .apb-pkg-card:hover .apb-pkg-thumb img {
+            transform: scale(1.06);
+        }
+
+        .apb-pkg-thumb-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.05rem;
+            width: 100%;
+            height: 100%;
+        }
+
+        .apb-pkg-thumb-privat {
+            background: linear-gradient(135deg, #f4e9f7 0%, #e7d1ef 100%);
+            color: var(--color-deep-violet);
+        }
+
+        .apb-pkg-thumb-reguler {
+            background: linear-gradient(135deg, #edf9e8 0%, #d4efc9 100%);
+            color: #2f6e1f;
+        }
+
+        .apb-pkg-grade-code {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .apb-pkg-grade-sub {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            opacity: 0.78;
+        }
+
+        .apb-pkg-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-top: 0.9rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--color-muted-border);
+        }
+
+        .apb-pkg-price {
+            font-family: var(--font-display);
+            font-size: 1.125rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--color-deep-violet);
+        }
+
+        .apb-pkg-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: 9999px;
+            border: 1px solid var(--color-muted-border);
+            background: var(--color-lavender-gray);
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--color-ink-slate);
+            transition:
+                background-color 220ms var(--apb-ease),
+                color 220ms var(--apb-ease),
+                border-color 220ms var(--apb-ease);
+        }
+
+        .apb-pkg-card:hover .apb-pkg-cta {
+            border-color: rgba(107, 35, 128, 0.35);
+            background: var(--color-soft-lavender);
+            color: var(--color-deep-violet);
+        }
+
+        .apb-pkg-card.is-selected .apb-pkg-cta {
+            border-color: var(--color-deep-violet);
+            background: var(--color-deep-violet);
+            color: #ffffff;
+        }
+
+        .apb-card-enter {
+            transition: opacity 280ms var(--apb-ease-out), transform 340ms var(--apb-ease-out);
+        }
+
+        .apb-card-leave {
+            transition: opacity 150ms ease-in, transform 150ms ease-in;
+        }
+
+        .apb-card-from {
+            opacity: 0;
+            transform: translate3d(0, 10px, 0) scale(0.96);
+        }
+
+        .apb-card-to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        /* Pemilih Mentor (Kartu Tanpa Dropdown) */
+        .apb-mentor-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.6rem;
+        }
+
+        @media (min-width: 640px) {
+            .apb-mentor-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .apb-mentor-grid.is-scroll {
+            max-height: 18rem;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+            scrollbar-width: thin;
+            scrollbar-color: #d6c8e4 transparent;
+        }
+
+        .apb-mentor-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.72rem;
+            width: 100%;
+            min-width: 0;
+            padding: 0.75rem 0.85rem;
+            border-radius: 0.9rem;
+            border: 1.5px solid #e4dceb;
+            background: #ffffff;
+            text-align: left;
+            cursor: pointer;
+            transition:
+                transform 240ms var(--apb-spring),
+                border-color 180ms var(--apb-ease),
+                background-color 180ms var(--apb-ease),
+                box-shadow 220ms var(--apb-ease);
+        }
+
+        .apb-mentor-card:hover {
+            border-color: rgba(107, 35, 128, 0.42);
+            background: #faf6fd;
+            transform: translate3d(0, -1px, 0);
+        }
+
+        .apb-mentor-card:active {
+            transform: scale(0.985);
+        }
+
+        .apb-mentor-card:focus-visible {
+            outline: 2px solid var(--color-deep-violet);
+            outline-offset: 2px;
+        }
+
+        .apb-mentor-card.is-selected {
+            border-color: var(--color-deep-violet);
+            background: linear-gradient(135deg, rgba(244, 233, 247, 0.65) 0%, #ffffff 100%);
+            box-shadow:
+                0 0 0 3px rgba(107, 35, 128, 0.1),
+                0 10px 22px -18px rgba(107, 35, 128, 0.45);
+        }
+
+        .apb-mentor-avatar {
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.55rem;
+            height: 2.55rem;
+            flex-shrink: 0;
+            border-radius: 0.8rem;
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: var(--color-soft-lavender);
+            color: var(--color-deep-violet);
+            transition: background-color 200ms var(--apb-ease), color 200ms var(--apb-ease);
+        }
+
+        .apb-mentor-avatar.is-auto {
+            background: var(--color-light-mint);
+            color: #2f6e1f;
+        }
+
+        .apb-mentor-card.is-selected .apb-mentor-avatar {
+            background: var(--color-deep-violet);
+            color: #ffffff;
+        }
+
+        .apb-mentor-body {
+            min-width: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.18rem;
+        }
+
+        .apb-mentor-name {
+            font-size: 0.84rem;
+            font-weight: 800;
+            line-height: 1.25;
+            color: var(--color-ink-slate);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .apb-mentor-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.69rem;
+            font-weight: 600;
+            color: rgba(30, 27, 36, 0.62);
+        }
+
+        .apb-mentor-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.1rem 0.42rem;
+            border-radius: 9999px;
+            background: #f3eff7;
+            color: var(--color-deep-violet);
+            font-size: 0.64rem;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .apb-mentor-pill.is-green {
+            background: var(--color-light-mint);
+            color: #2f6e1f;
+        }
+
+        .apb-mentor-radio {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.2rem;
+            height: 1.2rem;
+            flex-shrink: 0;
+            border-radius: 9999px;
+            border: 1.8px solid #cec3da;
+            background: #ffffff;
+            color: #ffffff;
+            transition: border-color 180ms var(--apb-ease), background-color 180ms var(--apb-ease), transform 220ms var(--apb-spring);
+        }
+
+        .apb-mentor-card.is-selected .apb-mentor-radio {
+            border-color: var(--color-deep-violet);
+            background: var(--color-deep-violet);
+            transform: scale(1.06);
+        }
+
+        /* Pemilih Jadwal Belajar (Kalender + Jam Analog + Timeline Vertikal) */
+        .apb-schedule-shell {
+            border-radius: 1.125rem;
+            border: 1.5px solid #e4dceb;
+            background: #f8f6fb;
+            padding: 0.9rem;
+            transition: border-color 240ms var(--apb-ease), box-shadow 240ms var(--apb-ease);
+        }
+
+        .apb-schedule-shell.is-complete {
+            border-color: rgba(107, 35, 128, 0.28);
+            box-shadow: 0 10px 26px -22px rgba(107, 35, 128, 0.45);
+        }
+
+        .apb-schedule-shell.has-error {
+            border-color: rgba(225, 29, 72, 0.55);
+        }
+
+        .apb-schedule-summary {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.625rem;
+            padding: 0.72rem 0.9rem;
+            border-radius: 0.85rem;
+            border: 1px solid #e7e0ee;
+            background: #ffffff;
+            margin-bottom: 0.8rem;
+            box-shadow: 0 2px 10px -8px rgba(43, 19, 53, 0.14);
+        }
+
+        .apb-summary-left {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-width: 0;
+        }
+
+        .apb-summary-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.15rem;
+            height: 2.15rem;
+            flex-shrink: 0;
+            border-radius: 0.65rem;
+            background: var(--color-soft-lavender);
+            color: var(--color-deep-violet);
+            transition: background-color 220ms var(--apb-ease), color 220ms var(--apb-ease);
+        }
+
+        .apb-schedule-shell.is-complete .apb-summary-icon {
+            background: var(--color-light-mint);
+            color: #2f6e1f;
+        }
+
+        .apb-summary-kicker {
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: rgba(30, 27, 36, 0.5);
+            line-height: 1.2;
+        }
+
+        .apb-summary-main {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.15rem;
+        }
+
+        .apb-summary-text {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--color-ink-slate);
+            line-height: 1.25;
+        }
+
+        .apb-summary-text.is-empty {
+            font-weight: 600;
+            color: rgba(30, 27, 36, 0.55);
+        }
+
+        .apb-summary-range {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.14rem 0.52rem;
+            border-radius: 9999px;
+            background: var(--color-soft-lavender);
+            color: var(--color-deep-violet);
+            font-size: 0.72rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .apb-summary-sub {
+            font-size: 0.69rem;
+            font-weight: 600;
+            color: #b45309;
+            margin-top: 0.12rem;
+        }
+
+        .apb-clear-sched {
+            padding: 0.3rem 0.68rem;
+            border-radius: 0.55rem;
+            border: 1px solid #e4dceb;
+            background: #f8f6fb;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: rgba(30, 27, 36, 0.7);
+            cursor: pointer;
+            transition: background-color 180ms var(--apb-ease), color 180ms var(--apb-ease), border-color 180ms var(--apb-ease);
+        }
+
+        .apb-clear-sched:hover {
+            background: #fee2e2;
+            color: #be123c;
+            border-color: #fecdd3;
+        }
+
+        .apb-schedule-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.8rem;
+        }
+
+        @media (min-width: 768px) {
+            .apb-schedule-grid {
+                grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+                align-items: stretch;
+            }
+        }
+
+        .apb-cal-panel,
+        .apb-time-panel {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            border-radius: 0.9rem;
+            border: 1px solid #e7e0ee;
+            background: #ffffff;
+            padding: 0.9rem;
+            box-shadow: 0 2px 12px -10px rgba(43, 19, 53, 0.18);
+        }
+
+        .apb-panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.62rem;
+        }
+
+        .apb-panel-title {
+            font-family: var(--font-display);
+            font-size: 0.875rem;
+            font-weight: 800;
+            color: var(--color-ink-slate);
+        }
+
+        .apb-duration-badge {
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: #2f6e1f;
+            background: var(--color-light-mint);
+            padding: 0.18rem 0.52rem;
+            border-radius: 9999px;
+            white-space: nowrap;
+        }
+
+        .apb-quick-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.3rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .apb-quick-btn {
+            padding: 0.26rem 0.6rem;
+            border-radius: 9999px;
+            border: 1px solid #e4dceb;
+            background: #f8f6fb;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: rgba(30, 27, 36, 0.78);
+            cursor: pointer;
+            transition:
+                transform 240ms var(--apb-spring),
+                background-color 180ms var(--apb-ease),
+                border-color 180ms var(--apb-ease),
+                color 180ms var(--apb-ease);
+        }
+
+        .apb-quick-btn:hover {
+            border-color: rgba(107, 35, 128, 0.38);
+            background: var(--color-soft-lavender);
+            color: var(--color-deep-violet);
+            transform: translate3d(0, -1px, 0);
+        }
+
+        .apb-quick-btn:active {
+            transform: scale(0.95);
+        }
+
+        .apb-quick-btn.is-active {
+            border-color: var(--color-deep-violet);
+            background: var(--color-deep-violet);
+            color: #ffffff;
+        }
+
+        .apb-cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .apb-cal-month {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--color-ink-slate);
+            animation: apb-cal-in 240ms var(--apb-ease-out);
+        }
+
+        .apb-cal-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.85rem;
+            height: 1.85rem;
+            border-radius: 0.55rem;
+            border: 1px solid #e4dceb;
+            background: #f8f6fb;
+            color: var(--color-ink-slate);
+            cursor: pointer;
+            transition:
+                transform 220ms var(--apb-spring),
+                background-color 180ms var(--apb-ease),
+                color 180ms var(--apb-ease);
+        }
+
+        .apb-cal-arrow:hover:not(:disabled) {
+            background: var(--color-soft-lavender);
+            color: var(--color-deep-violet);
+            border-color: rgba(107, 35, 128, 0.35);
+            transform: scale(1.06);
+        }
+
+        .apb-cal-arrow:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .apb-cal-weekdays,
+        .apb-cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 0.2rem;
+        }
+
+        .apb-cal-weekdays {
+            margin-bottom: 0.25rem;
+        }
+
+        .apb-cal-wd {
+            text-align: center;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: rgba(30, 27, 36, 0.44);
+            padding-block: 0.15rem;
+        }
+
+        .apb-cal-cell {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.6rem;
+            border: 0;
+            background: transparent;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--color-ink-slate);
+            cursor: pointer;
+            transition:
+                transform 220ms var(--apb-spring),
+                background-color 180ms var(--apb-ease),
+                color 180ms var(--apb-ease);
+        }
+
+        .apb-cal-cell:hover:not(:disabled):not(.is-selected) {
+            background: var(--color-soft-lavender);
+            color: var(--color-deep-violet);
+            transform: scale(1.06);
+        }
+
+        .apb-cal-cell:active:not(:disabled) {
+            transform: scale(0.92);
+        }
+
+        .apb-cal-cell.is-today:not(.is-selected) {
+            color: var(--color-deep-violet);
+            font-weight: 800;
+        }
+
+        .apb-cal-cell.is-today:not(.is-selected)::after {
+            content: '';
+            position: absolute;
+            bottom: 0.22rem;
+            left: 50%;
+            width: 0.26rem;
+            height: 0.26rem;
+            border-radius: 9999px;
+            background: var(--color-deep-violet);
+            transform: translateX(-50%);
+        }
+
+        .apb-cal-cell.is-selected {
+            background: var(--color-deep-violet);
+            color: #ffffff;
+            font-weight: 800;
+            box-shadow: 0 6px 14px -8px rgba(107, 35, 128, 0.78);
+            animation: apb-pop 280ms var(--apb-spring);
+        }
+
+        .apb-cal-cell.is-disabled {
+            color: rgba(30, 27, 36, 0.24);
+            cursor: not-allowed;
+        }
+
+        .apb-cal-blank {
+            aspect-ratio: 1 / 1;
+        }
+
+        /* Kartu Live Jam Analog + Mistar 08.00-20.00 WIB */
+        .apb-clock-card {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.78rem;
+            border-radius: 0.8rem;
+            border: 1px solid #dfd3ec;
+            background: linear-gradient(135deg, #f6f0fb 0%, #fbf9fd 100%);
+            margin-bottom: 0.65rem;
+        }
+
+        .apb-clock-face {
+            width: 3.6rem;
+            height: 3.6rem;
+            flex-shrink: 0;
+        }
+
+        .apb-clock-hand {
+            transition: transform 280ms var(--apb-spring);
+        }
+
+        .apb-clock-info {
+            min-width: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.32rem;
+        }
+
+        .apb-clock-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.25rem 0.5rem;
+        }
+
+        .apb-clock-range {
+            font-family: var(--font-display);
+            font-size: 0.98rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.15;
+            color: var(--color-deep-violet);
+        }
+
+        .apb-clock-range.is-empty {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: rgba(30, 27, 36, 0.52);
+        }
+
+        .apb-clock-period-tag {
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.1rem 0.42rem;
+            border-radius: 9999px;
+            background: #ffffff;
+            color: var(--color-deep-violet);
+            border: 1px solid #e1d5ed;
+        }
+
+        .apb-ruler-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.18rem;
+        }
+
+        .apb-ruler-track {
+            position: relative;
+            height: 0.42rem;
+            border-radius: 9999px;
+            background: #e5dceee6;
+            overflow: hidden;
+        }
+
+        .apb-ruler-fill {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, var(--color-deep-violet) 0%, #8f3aa8 100%);
+            transition: left 280ms var(--apb-spring), width 240ms var(--apb-ease), opacity 200ms var(--apb-ease);
+        }
+
+        .apb-ruler-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.58rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: rgba(30, 27, 36, 0.45);
+        }
+
+        /* Daftar Timeline Vertikal Ringkas */
+        .apb-timeline-list {
+            flex: 1 1 0;
+            min-height: 9.25rem;
+            max-height: 12.25rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.24rem;
+            padding: 0.25rem 0.3rem 0.25rem 0.1rem;
+            border-top: 1px solid #efeaf5;
+            border-bottom: 1px solid #efeaf5;
+            scrollbar-width: thin;
+            scrollbar-color: #d6c8e4 transparent;
+        }
+
+        .apb-timeline-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .apb-timeline-list::-webkit-scrollbar-thumb {
+            background: #d6c8e4;
+            border-radius: 9999px;
+        }
+
+        .apb-tl-row {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.44rem 0.65rem;
+            border-radius: 0.62rem;
+            border: 1px solid transparent;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+            transition:
+                background-color 160ms var(--apb-ease),
+                border-color 160ms var(--apb-ease),
+                transform 200ms var(--apb-spring);
+        }
+
+        .apb-tl-row:hover:not(:disabled):not(.is-selected) {
+            background: #f5effa;
+            border-color: #e3d5ef;
+        }
+
+        .apb-tl-row:active:not(:disabled) {
+            transform: scale(0.985);
+        }
+
+        .apb-tl-row.is-selected {
+            background: var(--color-deep-violet);
+            border-color: var(--color-deep-violet);
+            box-shadow: 0 8px 16px -12px rgba(107, 35, 128, 0.78);
+        }
+
+        .apb-tl-row.is-disabled {
+            opacity: 0.36;
+            cursor: not-allowed;
+        }
+
+        .apb-tl-left {
+            display: flex;
+            align-items: center;
+            gap: 0.52rem;
+            min-width: 0;
+        }
+
+        .apb-tl-dot {
+            width: 0.46rem;
+            height: 0.46rem;
+            border-radius: 9999px;
+            flex-shrink: 0;
+            background: #c8bad6;
+            transition: background-color 160ms var(--apb-ease), transform 200ms var(--apb-spring);
+        }
+
+        .apb-tl-row:hover:not(:disabled):not(.is-selected) .apb-tl-dot {
+            background: var(--color-deep-violet);
+        }
+
+        .apb-tl-row.is-selected .apb-tl-dot {
+            background: #9ef083;
+            transform: scale(1.22);
+        }
+
+        .apb-tl-start {
+            font-family: var(--font-display);
+            font-size: 0.84rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--color-ink-slate);
+        }
+
+        .apb-tl-row.is-selected .apb-tl-start {
+            color: #ffffff;
+        }
+
+        .apb-tl-row.is-disabled .apb-tl-start {
+            text-decoration: line-through;
+        }
+
+        .apb-tl-end {
+            font-size: 0.7rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: rgba(30, 27, 36, 0.56);
+        }
+
+        .apb-tl-row.is-selected .apb-tl-end {
+            color: rgba(255, 255, 255, 0.84);
+        }
+
+        .apb-tl-tag {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 0.12rem 0.44rem;
+            border-radius: 9999px;
+            background: #f3eff7;
+            color: rgba(30, 27, 36, 0.62);
+            white-space: nowrap;
+        }
+
+        .apb-tl-row.is-selected .apb-tl-tag {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        /* Fine Slider Stepper Tanpa Dropdown */
+        .apb-slider-box {
+            margin-top: 0.62rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.34rem;
+        }
+
+        .apb-slider-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+        }
+
+        .apb-slider-label {
+            font-size: 0.67rem;
+            font-weight: 700;
+            color: rgba(30, 27, 36, 0.62);
+        }
+
+        .apb-slider-badge {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 0.08rem 0.42rem;
+            border-radius: 9999px;
+            background: var(--color-soft-lavender);
+            color: var(--color-deep-violet);
+        }
+
+        .apb-slider-row {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .apb-step-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.7rem;
+            height: 1.7rem;
+            flex-shrink: 0;
+            border-radius: 0.5rem;
+            border: 1px solid #dfd6e8;
+            background: #f8f6fb;
+            font-size: 0.9rem;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--color-deep-violet);
+            cursor: pointer;
+            transition: background-color 160ms var(--apb-ease), transform 180ms var(--apb-spring);
+        }
+
+        .apb-step-btn:hover:not(:disabled) {
+            background: var(--color-soft-lavender);
+            transform: scale(1.06);
+        }
+
+        .apb-step-btn:active:not(:disabled) {
+            transform: scale(0.92);
+        }
+
+        .apb-step-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .apb-range {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            background: #e4dceb;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .apb-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 17px;
+            height: 17px;
+            border-radius: 9999px;
+            background: var(--color-deep-violet);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(107, 35, 128, 0.45);
+            cursor: grab;
+            transition: transform 180ms var(--apb-spring);
+        }
+
+        .apb-range::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+
+        .apb-range::-moz-range-thumb {
+            width: 17px;
+            height: 17px;
+            border-radius: 9999px;
+            background: var(--color-deep-violet);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(107, 35, 128, 0.45);
+            cursor: grab;
+        }
+
+        .apb-sched-hint {
+            margin-top: 0.48rem;
+            font-size: 0.67rem;
+            line-height: 1.38;
+            color: rgba(30, 27, 36, 0.56);
+        }
+
+        .apb-sched-warn {
+            margin-top: 0.46rem;
+            padding: 0.42rem 0.6rem;
+            border-radius: 0.58rem;
+            border: 1px solid #fcd34d;
+            background: #fffbeb;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #92400e;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .apb-mentor-card,
+            .apb-mentor-avatar,
+            .apb-mentor-radio,
+            .apb-clock-hand,
+            .apb-ruler-fill,
+            .apb-tl-row,
+            .apb-tl-dot,
+            .apb-step-btn {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+
+        @keyframes apb-pop {
+            0% { transform: scale(0.92); }
+            65% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes apb-cal-in {
+            from { opacity: 0.2; transform: translate3d(0, 4px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .apb-type-pill,
+            .apb-grade-chip,
+            .apb-pkg-card,
+            .apb-pkg-thumb img,
+            .apb-card-enter,
+            .apb-card-leave,
+            .apb-quick-btn,
+            .apb-cal-arrow,
+            .apb-cal-cell,
+            .apb-slot-btn,
+            .apb-schedule-shell {
+                transition: none !important;
+            }
+            .apb-badge-picked,
+            .apb-cal-month,
+            .apb-cal-cell.is-selected,
+            .apb-slot-btn.is-selected {
+                animation: none !important;
+            }
+        }
+    </style>
+
     @php
         $lockedPackage = $this->selectedPackage;
+        $publicContent = app(\App\Services\PublicContentService::class);
+        $gradeOrder = ['TK' => 1, 'SD' => 2, 'SMP' => 3, 'SMA' => 4];
+        $availableGrades = $this->catalogPackages
+            ->pluck('grade_level')
+            ->filter(fn ($g): bool => is_string($g) && trim($g) !== '')
+            ->map(fn (string $g): string => strtoupper(trim($g)))
+            ->unique()
+            ->sortBy(fn (string $g): int => $gradeOrder[$g] ?? 99)
+            ->values()
+            ->all();
+        $catalogMeta = $this->catalogPackages
+            ->map(fn (Package $p): array => [
+                't' => $p->class_type === 'privat' ? 'privat' : 'reguler',
+                'g' => strtoupper(trim((string) $p->grade_level)),
+            ])
+            ->values()
+            ->all();
+        $initialFilterType = 'semua';
+        $initialFilterGrade = $lockedPackage instanceof Package
+            ? strtoupper(trim((string) $lockedPackage->grade_level))
+            : 'semua';
     @endphp
 
     <section class="aqila-enter hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
@@ -1035,7 +2404,66 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
     </section>
 
     @if ($this->catalogPackages->isNotEmpty())
-        <section aria-labelledby="daftar-paket-heading" class="space-y-4">
+        <section
+            aria-labelledby="daftar-paket-heading"
+            class="space-y-4"
+            data-catalog="{{ json_encode($catalogMeta) }}"
+            x-data="{
+                filterType: @js($initialFilterType),
+                filterGrade: @js($initialFilterGrade),
+                meta: [],
+                pillLeft: 0,
+                pillWidth: 0,
+                init() {
+                    try {
+                        this.meta = JSON.parse(this.$el.dataset.catalog || '[]');
+                    } catch (e) {
+                        this.meta = [];
+                    }
+                    this.$nextTick(() => this.movePill());
+                    if (document.fonts && document.fonts.ready) {
+                        document.fonts.ready.then(() => this.movePill());
+                    }
+                },
+                movePill() {
+                    const btn = this.$refs['tp_' + this.filterType];
+                    if (!btn) return;
+                    this.pillLeft = btn.offsetLeft;
+                    this.pillWidth = btn.offsetWidth;
+                },
+                setType(t) {
+                    this.filterType = t;
+                    this.$nextTick(() => this.movePill());
+                    this.$wire.syncCatalogFilter(this.filterType, this.filterGrade);
+                },
+                setGrade(g) {
+                    this.filterGrade = g;
+                    this.$wire.syncCatalogFilter(this.filterType, this.filterGrade);
+                },
+                resetFilters() {
+                    this.filterType = 'semua';
+                    this.filterGrade = 'semua';
+                    this.$nextTick(() => this.movePill());
+                },
+                applyExternal(detail) {
+                    if (!detail) return;
+                    this.filterType = detail.type || 'semua';
+                    this.filterGrade = detail.grade || 'semua';
+                    this.$nextTick(() => this.movePill());
+                },
+                matchedCount() {
+                    return this.meta.filter((i) =>
+                        (this.filterType === 'semua' || i.t === this.filterType) &&
+                        (this.filterGrade === 'semua' || i.g === this.filterGrade)
+                    ).length;
+                },
+                hasActiveFilter() {
+                    return this.filterType !== 'semua' || this.filterGrade !== 'semua';
+                }
+            }"
+            @resize.window.passive="movePill()"
+            @catalog-filter-updated.window="applyExternal($event.detail)"
+        >
             <div style="--enter-i: 1" class="aqila-enter flex flex-wrap items-end justify-between gap-2">
                 <div class="space-y-1">
                     <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-deep-violet">
@@ -1045,53 +2473,194 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                         {{ __('Daftar Paket & Tarif Aktif') }}
                     </h2>
                 </div>
-                <p class="text-sm text-ink-slate/70">
-                    {{ __('Klik paket untuk langsung memilihnya.') }}
-                </p>
+                <div class="flex items-center gap-3 text-sm text-ink-slate/70">
+                    <span>{{ __('Klik paket untuk langsung memilihnya.') }}</span>
+                    @if ($lockedPackage !== null)
+                        <a href="#detail-pemesanan" class="font-bold text-deep-violet hover:underline">
+                            Lanjut jadwal &darr;
+                        </a>
+                    @endif
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="apb-filter-bar">
+                <div class="apb-filter-controls">
+                    <div class="apb-type-tabs" role="tablist" aria-label="Filter jenis kelas">
+                        <span
+                            class="apb-type-pill"
+                            aria-hidden="true"
+                            x-show="pillWidth > 0"
+                            :style="'width:' + pillWidth + 'px;transform:translateX(' + pillLeft + 'px)'"
+                        ></span>
+                        <button
+                            type="button"
+                            role="tab"
+                            x-ref="tp_semua"
+                            :aria-selected="(filterType === 'semua').toString()"
+                            @click="setType('semua')"
+                            :class="filterType === 'semua' ? (pillWidth > 0 ? 'is-active' : 'is-active-fallback') : ''"
+                            class="apb-type-btn"
+                        >
+                            Semua
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            x-ref="tp_reguler"
+                            :aria-selected="(filterType === 'reguler').toString()"
+                            @click="setType('reguler')"
+                            :class="filterType === 'reguler' ? (pillWidth > 0 ? 'is-active' : 'is-active-fallback') : ''"
+                            class="apb-type-btn"
+                        >
+                            Reguler
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            x-ref="tp_privat"
+                            :aria-selected="(filterType === 'privat').toString()"
+                            @click="setType('privat')"
+                            :class="filterType === 'privat' ? (pillWidth > 0 ? 'is-active' : 'is-active-fallback') : ''"
+                            class="apb-type-btn"
+                        >
+                            Privat
+                        </button>
+                    </div>
+
+                    @if (count($availableGrades) >= 2)
+                        <span class="apb-filter-divider" aria-hidden="true"></span>
+                        <div class="apb-grade-chips" role="group" aria-label="Filter jenjang paket">
+                            <button
+                                type="button"
+                                @click="setGrade('semua')"
+                                :class="filterGrade === 'semua' ? 'is-active' : ''"
+                                class="apb-grade-chip"
+                            >
+                                Semua
+                            </button>
+                            @foreach ($availableGrades as $g)
+                                <button
+                                    type="button"
+                                    @click="setGrade('{{ $g }}')"
+                                    :class="filterGrade === '{{ $g }}' ? 'is-active' : ''"
+                                    class="apb-grade-chip"
+                                >
+                                    {{ $g }}
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <div class="apb-filter-meta">
+                    <span class="tabular-nums">
+                        <span x-text="matchedCount()">{{ $this->catalogPackages->count() }}</span> / {{ $this->catalogPackages->count() }} paket
+                    </span>
+                    <button
+                        type="button"
+                        x-cloak
+                        x-show="hasActiveFilter()"
+                        @click="resetFilters()"
+                        class="apb-reset-btn"
+                    >
+                        Tampilkan semua
+                    </button>
+                </div>
+            </div>
+
+            <div class="apb-pkg-grid">
                 @foreach ($this->catalogPackages as $catalogPackage)
+                    @php
+                        $isPrivatePkg = $catalogPackage->class_type === 'privat';
+                        $pkgGrade = strtoupper(trim((string) $catalogPackage->grade_level));
+                        $catalogCoverUrl = $publicContent->resolvePublicImageUrl($catalogPackage->image_path);
+                        $isSelectedPkg = $packageId === $catalogPackage->id;
+                    @endphp
                     <button
                         type="button"
                         wire:key="catalog-package-{{ $catalogPackage->id }}"
                         wire:click="selectPackage({{ $catalogPackage->id }})"
-                        style="--enter-i: {{ $loop->index + 1 }}"
+                        x-show="(filterType === 'semua' || filterType === '{{ $isPrivatePkg ? 'privat' : 'reguler' }}') && (filterGrade === 'semua' || filterGrade === '{{ $pkgGrade }}')"
+                        x-transition:enter="apb-card-enter"
+                        x-transition:enter-start="apb-card-from"
+                        x-transition:enter-end="apb-card-to"
+                        x-transition:leave="apb-card-leave"
+                        x-transition:leave-start="apb-card-to"
+                        x-transition:leave-end="apb-card-from"
                         @class([
-                            'aqila-enter cursor-pointer rounded-2xl border p-5 text-left transition duration-200 active:scale-[0.99] focus:outline-hidden focus:ring-2 focus:ring-deep-violet/40',
-                            'border-deep-violet bg-soft-lavender/45 shadow-sm ring-2 ring-deep-violet/15' => $packageId === $catalogPackage->id,
-                            'aqila-card-lift border-muted-border bg-white shadow-xs hover:border-aqila-purple/45 hover:shadow-md' => $packageId !== $catalogPackage->id,
+                            'apb-pkg-card',
+                            'is-selected' => $isSelectedPkg,
                         ])
                     >
-                        <div class="flex items-start justify-between gap-2">
-                            <span class="font-extrabold text-ink-slate">{{ $catalogPackage->name }}</span>
-                            <div class="flex shrink-0 items-center gap-1.5">
-                                @if ($packageId === $catalogPackage->id)
-                                    <span class="rounded-full bg-deep-violet px-2.5 py-0.5 text-xs font-bold text-white">
-                                        {{ __('Dipilih') }}
+                        <div class="apb-pkg-top">
+                            <div class="apb-pkg-info">
+                                <div class="apb-pkg-badges">
+                                    <span @class([
+                                        'apb-badge',
+                                        'apb-badge-privat' => $isPrivatePkg,
+                                        'apb-badge-reguler' => ! $isPrivatePkg,
+                                    ])>
+                                        {{ \App\Support\StatusLabel::classType($catalogPackage->class_type) }}
                                     </span>
-                                @endif
-                                <span @class([
-                                    'rounded-full px-2.5 py-0.5 text-xs font-bold',
-                                    'bg-soft-lavender text-deep-violet' => $catalogPackage->class_type === 'privat',
-                                    'bg-light-mint text-[#2f6e1f]' => $catalogPackage->class_type !== 'privat',
-                                ])>
-                                    {{ \App\Support\StatusLabel::classType($catalogPackage->class_type) }}
+                                    @if ($isSelectedPkg)
+                                        <span class="apb-badge apb-badge-picked">
+                                            &#10003; {{ __('Dipilih') }}
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <span class="apb-pkg-title">{{ $catalogPackage->name }}</span>
+
+                                <span class="apb-pkg-specs">
+                                    {{ __('Jenjang :grade', ['grade' => $catalogPackage->grade_level]) }} &bull; {{ __(':count sesi', ['count' => $catalogPackage->session_count]) }} &bull; {{ __(':minutes mnt/sesi', ['minutes' => $catalogPackage->duration_minutes]) }}
                                 </span>
                             </div>
+
+                            <div class="apb-pkg-thumb" aria-hidden="{{ $catalogCoverUrl === null ? 'true' : 'false' }}">
+                                @if ($catalogCoverUrl !== null)
+                                    <img
+                                        src="{{ $catalogCoverUrl }}"
+                                        alt="{{ __('Sampul paket :name', ['name' => $catalogPackage->name]) }}"
+                                        loading="lazy"
+                                    />
+                                @else
+                                    <div @class([
+                                        'apb-pkg-thumb-placeholder',
+                                        'apb-pkg-thumb-privat' => $isPrivatePkg,
+                                        'apb-pkg-thumb-reguler' => ! $isPrivatePkg,
+                                    ])>
+                                        <span class="apb-pkg-grade-code">{{ $pkgGrade }}</span>
+                                        <span class="apb-pkg-grade-sub">{{ $isPrivatePkg ? '1-on-1' : 'Kelas' }}</span>
+                                    </div>
+                                @endif
+                            </div>
                         </div>
-                        <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs font-medium text-ink-slate/70">
-                            <span>{{ __('Jenjang :grade', ['grade' => $catalogPackage->grade_level]) }}</span>
-                            <span>&bull;</span>
-                            <span>{{ __(':count sesi', ['count' => $catalogPackage->session_count]) }}</span>
-                            <span>&bull;</span>
-                            <span>{{ __(':minutes mnt/sesi', ['minutes' => $catalogPackage->duration_minutes]) }}</span>
-                        </div>
-                        <div class="mt-4 text-xl font-extrabold tabular-nums text-deep-violet">
-                            Rp {{ number_format((float) $catalogPackage->price, 0, ',', '.') }}
+
+                        <div class="apb-pkg-foot">
+                            <span class="apb-pkg-price">
+                                Rp {{ number_format((float) $catalogPackage->price, 0, ',', '.') }}
+                            </span>
+                            <span class="apb-pkg-cta">
+                                @if ($isSelectedPkg)
+                                    &#10003; Dipilih
+                                @else
+                                    Pilih Paket
+                                @endif
+                            </span>
                         </div>
                     </button>
                 @endforeach
+            </div>
+
+            <div
+                x-cloak
+                x-show="matchedCount() === 0"
+                class="rounded-2xl border border-dashed border-muted-border bg-white p-8 text-center text-sm text-ink-slate/70"
+            >
+                Belum ada paket aktif untuk kombinasi filter ini.
+                <button type="button" @click="resetFilters()" class="apb-reset-btn ml-1">
+                    Tampilkan semua paket
+                </button>
             </div>
         </section>
     @else
@@ -1105,8 +2674,8 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
         <div class="space-y-6 lg:col-span-2">
-            <section style="--enter-i: 2" class="aqila-enter overflow-hidden rounded-2xl border border-deep-violet/25 bg-white shadow-md shadow-deep-violet/10 dark:border-muted-border dark:shadow-black/30">
-                <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <section id="detail-pemesanan" style="--enter-i: 2" class="aqila-enter overflow-hidden rounded-2xl border border-deep-violet/25 bg-white shadow-md shadow-deep-violet/10 dark:border-muted-border dark:shadow-black/30">
+                <div class="h-1.5 w-full bg-deep-violet"></div>
                 <div class="space-y-5 p-6 sm:p-8">
                     <h2 class="text-xl font-extrabold text-ink-slate">{{ __('Detail Pemesanan') }}</h2>
 
@@ -1233,15 +2802,113 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                         </div>
                     @else
                         <div wire:key="private-section" class="aqila-enter space-y-4 border-t border-muted-border pt-5">
-                            <div>
-                                <flux:select wire:model.live="mentorId" label="{{ __('Mentor Privat (Opsional)') }}" name="mentor_id">
-                                    <option value="">{{ __('Otomatis (hitung jarak dari Cabang Pusat)') }}</option>
+                            <div class="space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-sm font-bold text-ink-slate">{{ __('Mentor Privat (Opsional)') }}</span>
+                                    <span class="text-xs font-medium text-ink-slate/55">Klik kartu untuk memilih titik asal</span>
+                                </div>
+
+                                <input type="hidden" name="mentor_id" value="{{ $mentorId ?? '' }}">
+
+                                <div
+                                    role="radiogroup"
+                                    aria-label="{{ __('Pilih mentor privat') }}"
+                                    wire:loading.class="opacity-70"
+                                    wire:target="selectMentor"
+                                    @class([
+                                        'apb-mentor-grid transition-opacity duration-150',
+                                        'is-scroll' => $this->activeMentors->count() > 5,
+                                    ])
+                                >
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        aria-checked="{{ $mentorId === null ? 'true' : 'false' }}"
+                                        wire:key="mentor-card-auto"
+                                        wire:click="selectMentor(null)"
+                                        @class([
+                                            'apb-mentor-card',
+                                            'is-selected' => $mentorId === null,
+                                        ])
+                                    >
+                                        <span class="apb-mentor-avatar is-auto" aria-hidden="true">
+                                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" />
+                                                <circle cx="12" cy="10" r="2.5" />
+                                            </svg>
+                                        </span>
+                                        <span class="apb-mentor-body">
+                                            <span class="apb-mentor-name">{{ __('Otomatis') }}</span>
+                                            <span class="apb-mentor-meta">
+                                                <span class="apb-mentor-pill is-green">Pusat</span>
+                                                <span>Hitung dari Cabang Pusat</span>
+                                            </span>
+                                        </span>
+                                        <span class="apb-mentor-radio" aria-hidden="true">
+                                            @if ($mentorId === null)
+                                                <svg class="size-3" viewBox="0 0 20 20" fill="currentColor">
+                                                    <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+                                                </svg>
+                                            @endif
+                                        </span>
+                                    </button>
+
                                     @foreach ($this->activeMentors as $mentor)
-                                        <option value="{{ $mentor->id }}" wire:key="mentor-opt-{{ $mentor->id }}">
-                                            {{ $mentor->user?->name ?? 'Mentor #'.$mentor->id }} (radius {{ $mentor->service_radius_km }} km)
-                                        </option>
+                                        @php
+                                            $mName = $mentor->user?->name ?? 'Mentor #'.$mentor->id;
+                                            $mClean = trim((string) preg_replace('/^(kak|bu|pak|mas|mbak|ustadz|ustadzah)\s+/iu', '', $mName));
+                                            $mWords = preg_split('/\s+/', $mClean !== '' ? $mClean : $mName, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                                            if (count($mWords) >= 2) {
+                                                $mInitials = mb_strtoupper(mb_substr($mWords[0], 0, 1).mb_substr($mWords[1], 0, 1));
+                                            } else {
+                                                $mInitials = mb_strtoupper(mb_substr($mWords[0] ?? 'M', 0, 2));
+                                            }
+                                            $isMentorPicked = $mentorId === $mentor->id;
+                                            $mServiceLabel = $mentor->service_type === 'keduanya' ? 'Privat & Reguler' : 'Khusus Privat';
+                                        @endphp
+                                        <button
+                                            type="button"
+                                            role="radio"
+                                            aria-checked="{{ $isMentorPicked ? 'true' : 'false' }}"
+                                            wire:key="mentor-card-{{ $mentor->id }}"
+                                            wire:click="selectMentor({{ $mentor->id }})"
+                                            @class([
+                                                'apb-mentor-card',
+                                                'is-selected' => $isMentorPicked,
+                                            ])
+                                        >
+                                            @php $mAvatarUrl = $mentor->user?->avatarUrl(); @endphp
+                                            <span class="apb-mentor-avatar" aria-hidden="true">
+                                                @if ($mAvatarUrl !== null)
+                                                    <img src="{{ $mAvatarUrl }}" alt="" class="size-full object-cover">
+                                                @else
+                                                    {{ $mInitials }}
+                                                @endif
+                                            </span>
+                                            <span class="apb-mentor-body">
+                                                <span class="apb-mentor-name">{{ $mName }}</span>
+                                                <span class="apb-mentor-meta">
+                                                    <span class="apb-mentor-pill">Radius {{ $mentor->service_radius_km }} km</span>
+                                                    <span>{{ $mServiceLabel }}</span>
+                                                </span>
+                                            </span>
+                                            <span class="apb-mentor-radio" aria-hidden="true">
+                                                @if ($isMentorPicked)
+                                                    <svg class="size-3" viewBox="0 0 20 20" fill="currentColor">
+                                                        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+                                                    </svg>
+                                                @endif
+                                            </span>
+                                        </button>
                                     @endforeach
-                                </flux:select>
+                                </div>
+
+                                @if ($this->activeMentors->isEmpty())
+                                    <p class="text-xs text-ink-slate/60">
+                                        Belum ada mentor privat lain yang terdaftar; perhitungan jarak otomatis memakai Cabang Pusat.
+                                    </p>
+                                @endif
+
                                 @error('mentor_id')
                                     <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p>
                                 @enderror
@@ -1283,7 +2950,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                                         </a>
                                     @endif
                                 </div>
-                                
+
                                 <div class="space-y-2 rounded-xl border border-muted-border bg-lavender-gray/60 p-3.5">
                                     <label for="google_maps_link" class="block text-xs font-bold text-ink-slate">
                                         {{ __('Punya titik dari Google Maps? Tempel link atau koordinatnya di sini') }}
@@ -1340,7 +3007,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                                         </flux:callout.text>
                                     </flux:callout>
                                 @else
-                                   <div
+                                    <div
                                         wire:ignore
                                         wire:key="private-map-wrapper"
                                         x-data="bookingDistanceMap({ defaultStyle: 'street',
@@ -1495,19 +3162,568 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                         </div>
                     @endif
 
-                    <div class="grid grid-cols-1 gap-4 border-t border-muted-border pt-5 sm:grid-cols-2">
-                        <div>
-                            <flux:input
-                                wire:model.blur="scheduledAt"
-                                type="datetime-local"
-                                label="{{ __('Jadwal Sesi Pertama') }}"
-                                name="scheduled_at"
-                            />
-                            @error('scheduled_at')
-                                <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p>
-                            @enderror
+                    {{-- Jadwal Mengajar Sesi Pertama (Kalender + Jam Analog + Timeline + Slider) --}}
+                    @php
+                        $sessionDuration = $lockedPackage instanceof Package
+                            ? max(30, (int) $lockedPackage->duration_minutes)
+                            : 90;
+                        $isRegulerMode = $classType === 'reguler';
+                        $scheduleLabel = $isRegulerMode
+                            ? 'Tanggal & Jam Mulai Sesi Pertama'
+                            : 'Jadwal Mengajar Sesi Pertama';
+                    @endphp
+                    <div
+                        wire:key="schedule-picker-{{ $sessionDuration }}-{{ $classType }}"
+                        class="space-y-2.5 border-t border-muted-border pt-5"
+                        x-data="{
+                            rawInitial: @js($scheduledAt),
+                            duration: @js($sessionDuration),
+                            isReguler: @js($isRegulerMode),
+                            combined: '',
+                            selectedDate: '',
+                            selectedTime: '',
+                            sliderMinutes: 840,
+                            viewYear: 2026,
+                            viewMonth: 0,
+                            todayYear: 2026,
+                            todayMonth: 0,
+                            todayStr: '',
+                            monthKey: 1,
+                            months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+                            daysFull: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
+                            timeSlots: [
+                                { t: '08:00', period: 'Pagi' },
+                                { t: '09:00', period: 'Pagi' },
+                                { t: '10:00', period: 'Pagi' },
+                                { t: '11:00', period: 'Pagi' },
+                                { t: '13:00', period: 'Siang' },
+                                { t: '14:00', period: 'Siang' },
+                                { t: '15:00', period: 'Siang' },
+                                { t: '15:30', period: 'Siang' },
+                                { t: '16:00', period: 'Sore' },
+                                { t: '16:30', period: 'Sore' },
+                                { t: '17:00', period: 'Sore' },
+                                { t: '18:30', period: 'Malam' }
+                            ],
+                            pad(n) { return String(n).padStart(2, '0'); },
+                            toStr(y, m, d) { return y + '-' + this.pad(m + 1) + '-' + this.pad(d); },
+                            toTimeStr(mins) {
+                                const clamped = Math.max(0, Math.min(1439, Math.round(mins)));
+                                return this.pad(Math.floor(clamped / 60)) + ':' + this.pad(clamped % 60);
+                            },
+                            toMinutes(t) {
+                                const p = String(t || '14:00').split(':');
+                                return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+                            },
+                            fmtTime(t) { return String(t || '').replace(':', '.'); },
+                            calcEnd(t) {
+                                if (!t) return '';
+                                const total = (this.toMinutes(t) + this.duration) % 1440;
+                                return this.pad(Math.floor(total / 60)) + ':' + this.pad(total % 60);
+                            },
+                            activeMinutes() {
+                                return this.selectedTime ? this.toMinutes(this.selectedTime) : Number(this.sliderMinutes);
+                            },
+                            periodLabel(mins) {
+                                if (mins < 720) return 'Pagi';
+                                if (mins < 960) return 'Siang';
+                                if (mins < 1080) return 'Sore';
+                                return 'Malam';
+                            },
+                            startDeg() {
+                                const mins = this.activeMinutes();
+                                const h = Math.floor(mins / 60) % 12;
+                                const m = mins % 60;
+                                return ((h + m / 60) * 30).toFixed(2);
+                            },
+                            endDeg() {
+                                const start = parseFloat(this.startDeg());
+                                const sweep = Math.min(359, (this.duration / 720) * 360);
+                                return (start + sweep).toFixed(2);
+                            },
+                            minHandDeg() {
+                                const m = this.activeMinutes() % 60;
+                                return (m * 6).toFixed(2);
+                            },
+                            clockArcPath() {
+                                const startDeg = parseFloat(this.startDeg());
+                                const sweepDeg = Math.min(359, (this.duration / 720) * 360);
+                                const endDeg = startDeg + sweepDeg;
+                                const toRad = (deg) => (deg - 90) * Math.PI / 180;
+                                const r = 20;
+                                const x1 = 32 + r * Math.cos(toRad(startDeg));
+                                const y1 = 32 + r * Math.sin(toRad(startDeg));
+                                const x2 = 32 + r * Math.cos(toRad(endDeg));
+                                const y2 = 32 + r * Math.sin(toRad(endDeg));
+                                const large = sweepDeg > 180 ? 1 : 0;
+                                return 'M 32 32 L ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' Z';
+                            },
+                            rulerLeft() {
+                                const s = Math.max(480, Math.min(1170, this.activeMinutes()));
+                                return (((s - 480) / 720) * 100).toFixed(2) + '%';
+                            },
+                            rulerWidth() {
+                                const s = Math.max(480, Math.min(1170, this.activeMinutes()));
+                                const end = Math.min(1200, s + this.duration);
+                                return Math.max(4, ((end - s) / 720) * 100).toFixed(2) + '%';
+                            },
+                            sliderTrackStyle() {
+                                const pct = Math.max(0, Math.min(100, ((Number(this.sliderMinutes) - 480) / (1170 - 480)) * 100)).toFixed(1);
+                                return 'background:linear-gradient(90deg,var(--color-deep-violet) ' + pct + '%,#e4dceb ' + pct + '%);';
+                            },
+                            isCustomTime() {
+                                return Boolean(this.selectedTime && !this.timeSlots.some((s) => s.t === this.selectedTime));
+                            },
+                            offsetDate(days) {
+                                const d = new Date();
+                                d.setHours(0, 0, 0, 0);
+                                d.setDate(d.getDate() + days);
+                                return this.toStr(d.getFullYear(), d.getMonth(), d.getDate());
+                            },
+                            isSlotPastForDate(t, dateStr) {
+                                if (!dateStr || dateStr !== this.todayStr) return false;
+                                const slotMin = this.toMinutes(t);
+                                const now = new Date();
+                                return slotMin <= (now.getHours() * 60 + now.getMinutes());
+                            },
+                            isSlotPast(t) {
+                                return this.isSlotPastForDate(t, this.selectedDate);
+                            },
+                            init() {
+                                const now = new Date();
+                                this.todayYear = now.getFullYear();
+                                this.todayMonth = now.getMonth();
+                                this.todayStr = this.toStr(now.getFullYear(), now.getMonth(), now.getDate());
+                                this.viewYear = this.todayYear;
+                                this.viewMonth = this.todayMonth;
+
+                                const match = String(this.rawInitial || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+                                if (match) {
+                                    const y = parseInt(match[1], 10);
+                                    const m = parseInt(match[2], 10) - 1;
+                                    this.selectedDate = match[1] + '-' + match[2] + '-' + match[3];
+                                    this.selectedTime = match[4] + ':' + match[5];
+                                    this.sliderMinutes = Math.max(480, Math.min(1170, this.toMinutes(this.selectedTime)));
+                                    this.combined = this.selectedDate + 'T' + this.selectedTime;
+                                    this.viewYear = y;
+                                    this.viewMonth = m;
+                                    this.$nextTick(() => this.centerSlotInBox(this.selectedTime));
+                                } else {
+                                    const nextSlot = this.timeSlots.find((s) => !this.isSlotPastForDate(s.t, this.todayStr));
+                                    if (nextSlot) {
+                                        this.sliderMinutes = this.toMinutes(nextSlot.t);
+                                    }
+                                }
+                            },
+                            centerSlotInBox(slotTime) {
+                                const box = this.$refs.timelineBox;
+                                if (!box || !slotTime) return;
+                                const btn = box.querySelector('[data-slot=\'' + slotTime + '\']');
+                                if (!btn) return;
+                                const top = btn.offsetTop - box.clientHeight / 2 + btn.clientHeight / 2;
+                                box.scrollTop = Math.max(0, top);
+                            },
+                            canPickToday() {
+                                return this.timeSlots.some((s) => !this.isSlotPastForDate(s.t, this.todayStr));
+                            },
+                            quickOptions() {
+                                const opts = [];
+                                if (this.canPickToday()) opts.push({ label: 'Hari ini', offset: 0 });
+                                opts.push({ label: 'Besok', offset: 1 });
+                                opts.push({ label: 'Lusa', offset: 2 });
+                                opts.push({ label: '3 hari lagi', offset: 3 });
+                                return opts;
+                            },
+                            canPrevMonth() {
+                                return this.viewYear > this.todayYear || (this.viewYear === this.todayYear && this.viewMonth > this.todayMonth);
+                            },
+                            canNextMonth() {
+                                const diff = (this.viewYear - this.todayYear) * 12 + (this.viewMonth - this.todayMonth);
+                                return diff < 12;
+                            },
+                            prevMonth() {
+                                if (!this.canPrevMonth()) return;
+                                if (this.viewMonth === 0) { this.viewMonth = 11; this.viewYear -= 1; }
+                                else { this.viewMonth -= 1; }
+                                this.monthKey += 1;
+                            },
+                            nextMonth() {
+                                if (!this.canNextMonth()) return;
+                                if (this.viewMonth === 11) { this.viewMonth = 0; this.viewYear += 1; }
+                                else { this.viewMonth += 1; }
+                                this.monthKey += 1;
+                            },
+                            leadingBlanks() {
+                                const dow = new Date(this.viewYear, this.viewMonth, 1).getDay();
+                                return (dow + 6) % 7;
+                            },
+                            daysInView() {
+                                const total = new Date(this.viewYear, this.viewMonth + 1, 0).getDate();
+                                const list = [];
+                                for (let d = 1; d <= total; d++) {
+                                    const str = this.toStr(this.viewYear, this.viewMonth, d);
+                                    list.push({
+                                        d: d,
+                                        str: str,
+                                        disabled: str < this.todayStr,
+                                        today: str === this.todayStr
+                                    });
+                                }
+                                return list;
+                            },
+                            ensureDate() {
+                                if (this.selectedDate) return;
+                                const fallback = this.offsetDate(1);
+                                this.selectedDate = fallback;
+                                const p = fallback.split('-');
+                                this.viewYear = parseInt(p[0], 10);
+                                this.viewMonth = parseInt(p[1], 10) - 1;
+                            },
+                            pickDate(dateStr) {
+                                if (!dateStr || dateStr < this.todayStr) return;
+                                this.selectedDate = dateStr;
+                                const p = dateStr.split('-');
+                                this.viewYear = parseInt(p[0], 10);
+                                this.viewMonth = parseInt(p[1], 10) - 1;
+                                if (this.selectedTime && this.isSlotPast(this.selectedTime)) {
+                                    this.selectedTime = '';
+                                }
+                                this.syncToWire();
+                            },
+                            pickSlot(t) {
+                                this.ensureDate();
+                                if (this.isSlotPast(t)) return;
+                                this.selectedTime = t;
+                                this.sliderMinutes = this.toMinutes(t);
+                                this.syncToWire();
+                            },
+                            onSliderChange() {
+                                this.ensureDate();
+                                const mins = Math.max(480, Math.min(1170, Number(this.sliderMinutes)));
+                                this.sliderMinutes = mins;
+                                this.selectedTime = this.toTimeStr(mins);
+                                this.syncToWire();
+                                this.$nextTick(() => this.centerSlotInBox(this.selectedTime));
+                            },
+                            stepMinutes(delta) {
+                                const cur = Number(this.sliderMinutes);
+                                const snapped = Math.round((cur + delta) / 15) * 15;
+                                this.sliderMinutes = Math.max(480, Math.min(1170, snapped));
+                                this.onSliderChange();
+                            },
+                            clearSchedule() {
+                                this.selectedDate = '';
+                                this.selectedTime = '';
+                                this.combined = '';
+                                this.$wire.set('scheduledAt', '', false);
+                            },
+                            isSelectedTimePast() {
+                                return Boolean(this.selectedDate && this.selectedTime && this.isSlotPast(this.selectedTime));
+                            },
+                            isOverClosing() {
+                                if (!this.isReguler || !this.selectedTime) return false;
+                                return (this.toMinutes(this.selectedTime) + this.duration) > 1200;
+                            },
+                            syncToWire() {
+                                if (this.selectedDate && this.selectedTime && !this.isSlotPast(this.selectedTime)) {
+                                    const val = this.selectedDate + 'T' + this.selectedTime;
+                                    this.combined = val;
+                                    this.$wire.set('scheduledAt', val, false);
+                                } else {
+                                    this.combined = '';
+                                    this.$wire.set('scheduledAt', '', false);
+                                }
+                            },
+                            formatDateId(dateStr) {
+                                if (!dateStr) return '';
+                                const p = dateStr.split('-');
+                                const y = parseInt(p[0], 10);
+                                const m = parseInt(p[1], 10) - 1;
+                                const d = parseInt(p[2], 10);
+                                const dt = new Date(y, m, d);
+                                return this.daysFull[dt.getDay()] + ', ' + d + ' ' + this.months[m] + ' ' + y;
+                            },
+                            summaryDateText() {
+                                return this.selectedDate ? this.formatDateId(this.selectedDate) : 'Belum ada jadwal dipilih';
+                            },
+                            summaryRangeText() {
+                                if (!this.selectedTime) return '';
+                                return this.fmtTime(this.selectedTime) + ' – ' + this.fmtTime(this.calcEnd(this.selectedTime)) + ' WIB';
+                            }
+                        }"
+                    >
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-sm font-bold text-ink-slate">{{ $scheduleLabel }}</span>
+                            <span class="text-xs font-medium text-ink-slate/55">Waktu belajar mulai &ndash; selesai (WIB)</span>
                         </div>
 
+                        <input type="hidden" name="scheduled_at" :value="combined">
+
+                        <div
+                            class="apb-schedule-shell"
+                            :class="{ 'is-complete': combined !== '', 'has-error': {{ $errors->has('scheduled_at') ? 'true' : 'false' }} }"
+                        >
+                            <div class="apb-schedule-summary">
+                                <div class="apb-summary-left">
+                                    <span class="apb-summary-icon" aria-hidden="true">
+                                        <svg x-show="combined === ''" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect width="18" height="18" x="3" y="4" rx="2" />
+                                            <path d="M16 2v4M8 2v4M3 10h18" />
+                                        </svg>
+                                        <svg x-show="combined !== ''" x-cloak class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20 6 9 17l-5-5" />
+                                        </svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="apb-summary-kicker">Sesi Belajar Pertama</div>
+                                        <div class="apb-summary-main">
+                                            <span class="apb-summary-text" :class="!selectedDate ? 'is-empty' : ''" x-text="summaryDateText()">
+                                                Belum ada jadwal dipilih
+                                            </span>
+                                            <span x-show="selectedTime !== ''" x-cloak class="apb-summary-range" x-text="summaryRangeText()"></span>
+                                        </div>
+                                        <p x-show="selectedDate && !selectedTime" x-cloak class="apb-summary-sub">
+                                            Tinggal pilih jam mulai di panel kanan.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    x-show="selectedDate !== '' || selectedTime !== ''"
+                                    x-cloak
+                                    @click="clearSchedule()"
+                                    class="apb-clear-sched"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div class="apb-schedule-grid">
+                                {{-- Panel Tanggal --}}
+                                <div class="apb-cal-panel">
+                                    <div class="apb-panel-head">
+                                        <span class="apb-panel-title">1. Pilih Tanggal</span>
+                                    </div>
+
+                                    <div class="apb-quick-row">
+                                        <template x-for="opt in quickOptions()" :key="opt.offset">
+                                            <button
+                                                type="button"
+                                                @click="pickDate(offsetDate(opt.offset))"
+                                                :class="selectedDate === offsetDate(opt.offset) ? 'is-active' : ''"
+                                                class="apb-quick-btn"
+                                                x-text="opt.label"
+                                            ></button>
+                                        </template>
+                                    </div>
+
+                                    <div class="apb-cal-nav">
+                                        <button
+                                            type="button"
+                                            @click="prevMonth()"
+                                            :disabled="!canPrevMonth()"
+                                            aria-label="Bulan sebelumnya"
+                                            class="apb-cal-arrow"
+                                        >
+                                            <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 0 1-.02 1.06L8.832 10l3.938 3.71a.75.75 0 1 1-1.04 1.08l-4.5-4.25a.75.75 0 0 1 0-1.08l4.5-4.25a.75.75 0 0 1 1.06.02Z" clip-rule="evenodd" />
+                                            </svg>
+                                        </button>
+                                        <span :key="monthKey" class="apb-cal-month" x-text="months[viewMonth] + ' ' + viewYear"></span>
+                                        <button
+                                            type="button"
+                                            @click="nextMonth()"
+                                            :disabled="!canNextMonth()"
+                                            aria-label="Bulan berikutnya"
+                                            class="apb-cal-arrow"
+                                        >
+                                            <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
+                                            </svg>
+                                        </button>
+                                    </div>
+
+                                    <div class="apb-cal-weekdays" aria-hidden="true">
+                                        <span class="apb-cal-wd">Sen</span>
+                                        <span class="apb-cal-wd">Sel</span>
+                                        <span class="apb-cal-wd">Rab</span>
+                                        <span class="apb-cal-wd">Kam</span>
+                                        <span class="apb-cal-wd">Jum</span>
+                                        <span class="apb-cal-wd">Sab</span>
+                                        <span class="apb-cal-wd">Min</span>
+                                    </div>
+
+                                    <div class="apb-cal-days" role="grid" aria-label="Pilih tanggal sesi pertama">
+                                        <template x-for="b in leadingBlanks()" :key="'blank-' + b">
+                                            <span class="apb-cal-blank" aria-hidden="true"></span>
+                                        </template>
+                                        <template x-for="item in daysInView()" :key="item.str">
+                                            <button
+                                                type="button"
+                                                :disabled="item.disabled"
+                                                :aria-label="formatDateId(item.str)"
+                                                :aria-pressed="(selectedDate === item.str).toString()"
+                                                @click="pickDate(item.str)"
+                                                :class="{
+                                                    'is-selected': selectedDate === item.str,
+                                                    'is-today': item.today,
+                                                    'is-disabled': item.disabled
+                                                }"
+                                                class="apb-cal-cell"
+                                                x-text="item.d"
+                                            ></button>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                {{-- Panel Jam Analog + Timeline + Slider --}}
+                                <div class="apb-time-panel">
+                                    <div class="apb-panel-head">
+                                        <span class="apb-panel-title">2. Pilih Jam Belajar</span>
+                                        <span class="apb-duration-badge" x-text="'Durasi ' + duration + ' mnt'">Durasi {{ $sessionDuration }} mnt</span>
+                                    </div>
+
+                                    <div class="apb-clock-card">
+                                        <svg class="apb-clock-face" viewBox="0 0 64 64" aria-hidden="true">
+                                            <circle cx="32" cy="32" r="28" fill="#ffffff" stroke="#dfd3ec" stroke-width="2" />
+                                            <line x1="32" y1="8" x2="32" y2="12" stroke="#b9a8ca" stroke-width="2" stroke-linecap="round" />
+                                            <line x1="32" y1="52" x2="32" y2="56" stroke="#b9a8ca" stroke-width="2" stroke-linecap="round" />
+                                            <line x1="8" y1="32" x2="12" y2="32" stroke="#b9a8ca" stroke-width="2" stroke-linecap="round" />
+                                            <line x1="52" y1="32" x2="56" y2="32" stroke="#b9a8ca" stroke-width="2" stroke-linecap="round" />
+                                            <circle cx="44" cy="11.2" r="1.2" fill="#d3c6e0" />
+                                            <circle cx="52.8" cy="20" r="1.2" fill="#d3c6e0" />
+                                            <circle cx="52.8" cy="44" r="1.2" fill="#d3c6e0" />
+                                            <circle cx="44" cy="52.8" r="1.2" fill="#d3c6e0" />
+                                            <circle cx="20" cy="52.8" r="1.2" fill="#d3c6e0" />
+                                            <circle cx="11.2" cy="44" r="1.2" fill="#d3c6e0" />
+                                            <circle cx="11.2" cy="20" r="1.2" fill="#d3c6e0" />
+                                            <circle cx="20" cy="11.2" r="1.2" fill="#d3c6e0" />
+                                            <path :d="clockArcPath()" fill="rgba(107, 35, 128, 0.22)" :opacity="selectedTime ? 1 : 0.45" />
+                                            <g class="apb-clock-hand" :transform="'rotate(' + endDeg() + ' 32 32)'">
+                                                <line x1="32" y1="32" x2="32" y2="14" stroke="#459d2d" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.5 2.5" :opacity="selectedTime ? 0.9 : 0.35" />
+                                            </g>
+                                            <g class="apb-clock-hand" :transform="'rotate(' + minHandDeg() + ' 32 32)'">
+                                                <line x1="32" y1="32" x2="32" y2="12" stroke="#8f3aa8" stroke-width="2" stroke-linecap="round" :opacity="selectedTime ? 0.85 : 0.35" />
+                                            </g>
+                                            <g class="apb-clock-hand" :transform="'rotate(' + startDeg() + ' 32 32)'">
+                                                <line x1="32" y1="32" x2="32" y2="18" stroke="#6b2380" stroke-width="3" stroke-linecap="round" :opacity="selectedTime ? 1 : 0.5" />
+                                            </g>
+                                            <circle cx="32" cy="32" r="3" fill="#6b2380" />
+                                        </svg>
+
+                                        <div class="apb-clock-info">
+                                            <div class="apb-clock-top">
+                                                <span class="apb-clock-range" :class="!selectedTime ? 'is-empty' : ''" x-text="selectedTime ? (fmtTime(selectedTime) + ' – ' + fmtTime(calcEnd(selectedTime)) + ' WIB') : 'Pilih atau geser jam'"></span>
+                                                <span class="apb-clock-period-tag" x-text="periodLabel(activeMinutes())"></span>
+                                            </div>
+
+                                            <div class="apb-ruler-wrap" aria-hidden="true">
+                                                <div class="apb-ruler-track">
+                                                    <span
+                                                        class="apb-ruler-fill"
+                                                        :style="'left:' + rulerLeft() + ';width:' + rulerWidth() + ';opacity:' + (selectedTime ? '1' : '0.35')"
+                                                    ></span>
+                                                </div>
+                                                <div class="apb-ruler-labels">
+                                                    <span>08.00</span>
+                                                    <span>12.00</span>
+                                                    <span>16.00</span>
+                                                    <span>20.00</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div x-ref="timelineBox" class="apb-timeline-list" role="listbox" aria-label="Daftar jam belajar">
+                                        <template x-for="slot in timeSlots" :key="slot.t">
+                                            <button
+                                                type="button"
+                                                role="option"
+                                                :data-slot="slot.t"
+                                                :disabled="isSlotPast(slot.t)"
+                                                :aria-selected="(selectedTime === slot.t).toString()"
+                                                @click="pickSlot(slot.t)"
+                                                :class="{
+                                                    'is-selected': selectedTime === slot.t,
+                                                    'is-disabled': isSlotPast(slot.t)
+                                                }"
+                                                class="apb-tl-row"
+                                            >
+                                                <span class="apb-tl-left">
+                                                    <span class="apb-tl-dot" aria-hidden="true"></span>
+                                                    <span class="apb-tl-start" x-text="fmtTime(slot.t)"></span>
+                                                    <span class="apb-tl-end" x-text="'→ ' + fmtTime(calcEnd(slot.t)) + ' WIB'"></span>
+                                                </span>
+                                                <span class="apb-tl-tag" x-text="selectedTime === slot.t ? 'Dipilih ✓' : (isSlotPast(slot.t) ? 'Lewat' : slot.period)"></span>
+                                            </button>
+                                        </template>
+                                    </div>
+
+                                    <div class="apb-slider-box">
+                                        <div class="apb-slider-head">
+                                            <span class="apb-slider-label">Geser jam per 15 menit</span>
+                                            <span x-show="isCustomTime()" x-cloak class="apb-slider-badge">Jam khusus</span>
+                                        </div>
+                                        <div class="apb-slider-row">
+                                            <button
+                                                type="button"
+                                                aria-label="Kurangi 15 menit"
+                                                :disabled="Number(sliderMinutes) <= 480"
+                                                @click="stepMinutes(-15)"
+                                                class="apb-step-btn"
+                                            >
+                                                &minus;
+                                            </button>
+                                            <input
+                                                type="range"
+                                                min="480"
+                                                max="1170"
+                                                step="15"
+                                                aria-label="Geser jam mulai belajar"
+                                                x-model="sliderMinutes"
+                                                @input="onSliderChange()"
+                                                @change="onSliderChange()"
+                                                :style="sliderTrackStyle()"
+                                                class="apb-range"
+                                            >
+                                            <button
+                                                type="button"
+                                                aria-label="Tambah 15 menit"
+                                                :disabled="Number(sliderMinutes) >= 1170"
+                                                @click="stepMinutes(15)"
+                                                class="apb-step-btn"
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div x-show="isSelectedTimePast()" x-cloak class="apb-sched-warn">
+                                        Jam itu udah lewat buat hari ini. Geser ke jam berikutnya atau pilih tanggal besok.
+                                    </div>
+
+                                    <div x-show="isOverClosing()" x-cloak class="apb-sched-warn">
+                                        Sesi reguler ini selesai lewat jam tutup cabang 20.00 WIB. Pilih jam lebih awal biar aman.
+                                    </div>
+
+                                    <p class="apb-sched-hint">
+                                        @if ($isRegulerMode)
+                                            Layanan cabang Senin&ndash;Sabtu, 08.00&ndash;20.00 WIB. Jadwal mingguan ngikut kelas reguler di atas.
+                                        @else
+                                            Jarum ungu nunjukin jam mulai mentor ngajar, garis hijau putus-putus jam selesai.
+                                        @endif
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        @error('scheduled_at')
+                            <p class="text-sm font-medium text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 border-t border-muted-border pt-5 @auth sm:grid-cols-2 @endauth">
                         <div>
                             <flux:input
                                 wire:model.live.debounce.300ms="affiliateCode"
@@ -1529,29 +3745,29 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                                 <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
-                    </div>
 
-                    @auth
-                        <div class="border-t border-muted-border pt-5">
-                            <flux:input
-                                wire:model.blur="phoneWa"
-                                type="tel"
-                                label="{{ __('Nomor WhatsApp Aktif') }}"
-                                name="phone_wa"
-                                placeholder="081234567890"
-                            />
-                            @error('phone_wa')
-                                <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    @endauth
+                        @auth
+                            <div>
+                                <flux:input
+                                    wire:model.blur="phoneWa"
+                                    type="tel"
+                                    label="{{ __('Nomor WhatsApp Aktif') }}"
+                                    name="phone_wa"
+                                    placeholder="081234567890"
+                                />
+                                @error('phone_wa')
+                                    <p class="mt-1 text-sm font-medium text-rose-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        @endauth
+                    </div>
                 </div>
             </section>
         </div>
 
         <aside style="--enter-i: 3" class="aqila-enter space-y-4 lg:sticky lg:top-24">
             <div class="overflow-hidden rounded-2xl border border-deep-violet/25 bg-white shadow-md shadow-deep-violet/10 dark:border-muted-border dark:shadow-black/30">
-                <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet to-persada-green"></div>
+                <div class="h-1.5 w-full bg-deep-violet"></div>
                 <div class="space-y-4 p-6">
                     <h2 class="text-lg font-extrabold text-ink-slate">{{ __('Ringkasan Biaya') }}</h2>
 
@@ -1591,7 +3807,7 @@ private function normalizeCoordinatePair(string|float $latRaw, string|float $lng
                             <dd
                                 data-roll-currency="{{ (int) round($this->pricePreview['total_amount']) }}"
                                 wire:loading.class="opacity-50"
-                                wire:target="selectPackage,clearSelectedPackage,classType,gradeLevel,packageId,mentorId,studentLat,studentLng,setCoordinates,applyGoogleMapsLink"
+                                wire:target="selectPackage,clearSelectedPackage,syncCatalogFilter,classType,gradeLevel,packageId,mentorId,studentLat,studentLng,setCoordinates,applyGoogleMapsLink"
                                 class="font-display text-xl font-extrabold tabular-nums text-deep-violet transition-opacity duration-150"
                             >
                                 <span wire:ignore>Rp {{ number_format($this->pricePreview['total_amount'], 0, ',', '.') }}</span>

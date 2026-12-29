@@ -84,7 +84,7 @@ new #[Title('Tagihan Saya')] #[Layout('layouts::public')] class extends Componen
 
     @if ($this->invoices->isEmpty())
         <div class="overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xs">
-            <div class="h-1.5 w-full bg-gradient-to-r from-deep-violet via-aqila-purple to-persada-green"></div>
+            <div class="h-1.5 w-full bg-deep-violet"></div>
             <div class="space-y-4 p-8 text-center">
                 <h2 class="text-lg font-extrabold tracking-tight text-ink-slate">{{ __('Belum ada tagihan') }}</h2>
                 <a

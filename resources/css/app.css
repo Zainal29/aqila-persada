@@ -58,10 +58,7 @@
 }
 
 .hero-showcase-gradient {
-    background:
-        radial-gradient(circle at 88% 18%, rgb(163 64 191 / 0.30) 0%, transparent 46%),
-        radial-gradient(circle at 12% 96%, rgb(43 19 53 / 0.65) 0%, transparent 50%),
-        linear-gradient(145deg, #2b1335 0%, #4e1960 54%, #6b2380 100%);
+    background-color: var(--color-deep-violet);
 }
 
 /* aqila-marquee:start */

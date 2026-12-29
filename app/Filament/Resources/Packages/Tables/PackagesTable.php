@@ -2,14 +2,16 @@
 
 namespace App\Filament\Resources\Packages\Tables;
 
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
+use App\Models\Package;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\DB;
 
 class PackagesTable
 {
@@ -66,11 +68,21 @@ class PackagesTable
             ])
             ->recordActions([
                 EditAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                DeleteAction::make()
+                    ->before(function (DeleteAction $action, Package $record): void {
+                        $hasOrders = DB::table('orders')->where('package_id', $record->id)->exists();
+                        $hasClasses = DB::table('branch_classes')->where('package_id', $record->id)->exists();
+
+                        if ($hasOrders || $hasClasses) {
+                            Notification::make()
+                                ->danger()
+                                ->title('Paket Tidak Bisa Dihapus')
+                                ->body('Paket ini masih dipakai oleh pesanan atau kelas cabang. Nonaktifkan status aktif saja bila tidak dijual lagi.')
+                                ->send();
+
+                            $action->cancel();
+                        }
+                    }),
             ]);
     }
 }

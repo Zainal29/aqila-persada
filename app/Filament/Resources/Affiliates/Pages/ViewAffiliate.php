@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Affiliates\Pages;
 
 use App\Filament\Resources\Affiliates\Actions\AffiliateVerificationActions;
 use App\Filament\Resources\Affiliates\AffiliateResource;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewAffiliate extends ViewRecord
@@ -12,6 +13,9 @@ class ViewAffiliate extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return AffiliateVerificationActions::all();
+        return [
+            EditAction::make(),
+            ...AffiliateVerificationActions::all(),
+        ];
     }
 }

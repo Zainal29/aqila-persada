@@ -3,7 +3,6 @@
     $activeAnnouncements = $publicContent->activeAnnouncements(2);
     $footerPages = $publicContent->publishedFooterPages(6);
 
-    // Contoh key — sesuaikan dengan key asli di tabel settings.
     $siteSettings = \App\Models\Setting::valuesFor([
         'contact_whatsapp',
         'contact_address',
@@ -17,17 +16,16 @@
     $footerHours = $siteSettings['contact_hours'] ?? null;
 
     $authUser = auth()->user();
+    $authAvatarUrl = $authUser?->avatarUrl();
     $isBlockedUser = $authUser !== null && $authUser->isBlocked();
-    $showAdminLink = $authUser !== null && ! $isBlockedUser && $authUser->hasAnyRole(['pemilik', 'staf_jaga', 'staf_konten']);
+    $showAdminLink = $authUser !== null && ! $isBlockedUser && $authUser->isAdminStaff();
     $showWebPortalLinks = $authUser !== null && ! $isBlockedUser && ! $showAdminLink;
     $isMentorRole = $showWebPortalLinks && $authUser->hasRole('mentor');
-    $isAffiliateOnly = $showWebPortalLinks
-        && ! $isMentorRole
-        && $authUser->hasRole('afiliator')
-        && ! $authUser->hasRole('siswa')
-        && ! $authUser->studentOrders()->exists();
+    $isAffiliateOnly = $showWebPortalLinks && $authUser->isAffiliateOnly();
     $isStudentRole = $showWebPortalLinks && ! $isMentorRole && ! $isAffiliateOnly;
     $hasMentorApplication = $isStudentRole && $authUser->mentorProfile()->exists();
+    $isPortalRoute = request()->routeIs('student.*', 'mentor.*', 'affiliate.*');
+    $hasMobileBottomNav = ! $isPortalRoute || ($showWebPortalLinks && request()->routeIs('student.*', 'mentor.*'));
 
     $userRoleLabel = match (true) {
         $authUser === null => '',
@@ -45,47 +43,182 @@
         $showAdminLink => 'bg-deep-violet text-white',
         $isMentorRole => 'bg-aqila-purple/15 text-deep-violet',
         $isAffiliateOnly => 'bg-amber-100 text-amber-800',
-        default => 'bg-light-mint text-[#2f6e1f]',
+        default => 'bg-light-mint text-persada-green-ink',
     };
 
-    $userRoleBadgeMobileClasses = match (true) {
-        $isBlockedUser => 'bg-rose-200 text-rose-900',
-        $showAdminLink => 'bg-white text-deep-violet',
-        $isMentorRole => 'bg-soft-lavender text-deep-violet',
-        $isAffiliateOnly => 'bg-amber-300 text-ink-slate',
-        default => 'bg-light-mint text-ink-slate',
+    $accountPortalLinks = [];
+    if ($authUser !== null) {
+        if ($isMentorRole) {
+            $accountPortalLinks = [
+                ['label' => 'Portal Mentor', 'href' => route('mentor.dashboard'), 'active' => request()->routeIs('mentor.dashboard'), 'icon' => 'dashboard', 'navigate' => true],
+                ['label' => 'Jadwal & Sesi', 'href' => route('mentor.sessions'), 'active' => request()->routeIs('mentor.sessions'), 'icon' => 'calendar', 'navigate' => true],
+                ['label' => 'Profil & Dokumen', 'href' => route('mentor.profile'), 'active' => request()->routeIs('mentor.profile'), 'icon' => 'id-card', 'navigate' => true],
+            ];
+        } elseif ($isAffiliateOnly) {
+            $accountPortalLinks = [
+                ['label' => 'Portal Afiliator', 'href' => route('student.affiliate'), 'active' => request()->routeIs('student.affiliate'), 'icon' => 'users', 'navigate' => true],
+            ];
+        } elseif ($isStudentRole) {
+            $accountPortalLinks = [
+                ['label' => 'Area Siswa', 'href' => route('student.dashboard'), 'active' => request()->routeIs('student.dashboard'), 'icon' => 'dashboard', 'navigate' => true],
+                ['label' => 'Jadwal Belajar', 'href' => route('student.sessions'), 'active' => request()->routeIs('student.sessions'), 'icon' => 'calendar', 'navigate' => true],
+                ['label' => 'Tagihan Saya', 'href' => route('student.invoices'), 'active' => request()->routeIs('student.invoices'), 'icon' => 'file-text', 'navigate' => true],
+            ];
+            if ($hasMentorApplication) {
+                $accountPortalLinks[] = ['label' => 'Status Pengajuan Mentor', 'href' => route('mentor.profile'), 'active' => request()->routeIs('mentor.profile'), 'icon' => 'clock', 'navigate' => true];
+            }
+        } elseif ($showAdminLink) {
+            $accountPortalLinks = [
+                ['label' => 'Panel Admin', 'href' => url('/admin'), 'active' => false, 'icon' => 'shield-check', 'navigate' => false],
+            ];
+        } else {
+            $accountPortalLinks = [
+                ['label' => 'Status Akun', 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'icon' => 'alert-circle', 'navigate' => true],
+            ];
+        }
+    }
+
+    $accountSettingsLinks = match (true) {
+        $showWebPortalLinks => [
+            ['label' => 'Pengaturan Akun', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.edit'), 'icon' => 'settings', 'navigate' => true],
+            ['label' => 'Keamanan Akun', 'href' => route('security.edit'), 'active' => request()->routeIs('security.edit'), 'icon' => 'shield', 'navigate' => true],
+            ['label' => 'Tampilan', 'href' => route('appearance.edit'), 'active' => request()->routeIs('appearance.edit'), 'icon' => 'palette', 'navigate' => true],
+        ],
+        $showAdminLink => [
+            ['label' => 'Pengaturan & Foto Profil', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.edit'), 'icon' => 'settings', 'navigate' => true],
+        ],
+        default => [],
     };
+
+    $publicBottomPrimary = [];
+    $publicBottomOverflow = [];
+    if (! $isPortalRoute) {
+        if ($showAdminLink) {
+            $publicBottomPrimary = [
+                ['label' => 'Beranda', 'href' => route('home'), 'active' => request()->routeIs('home'), 'icon' => 'home', 'navigate' => true],
+                ['label' => 'Cabang', 'href' => route('branches.index'), 'active' => request()->routeIs('branches.*'), 'icon' => 'building', 'navigate' => true],
+                ['label' => 'Blog', 'href' => route('blog.index'), 'active' => request()->routeIs('blog.*'), 'icon' => 'book', 'navigate' => true],
+                ['label' => 'FAQ', 'href' => route('faq.index'), 'active' => request()->routeIs('faq.*'), 'icon' => 'message-circle', 'navigate' => true],
+            ];
+            $publicBottomOverflow[] = ['label' => 'Panel Admin', 'href' => url('/admin'), 'active' => false, 'icon' => 'shield-check', 'navigate' => false];
+            $publicBottomOverflow[] = ['label' => 'Pesan Kelas', 'href' => route('booking.create'), 'active' => request()->routeIs('booking.*'), 'icon' => 'calendar', 'navigate' => true];
+        } elseif ($isBlockedUser) {
+            $publicBottomPrimary = [
+                ['label' => 'Beranda', 'href' => route('home'), 'active' => request()->routeIs('home'), 'icon' => 'home', 'navigate' => true],
+                ['label' => 'Cabang', 'href' => route('branches.index'), 'active' => request()->routeIs('branches.*'), 'icon' => 'building', 'navigate' => true],
+                ['label' => 'Blog', 'href' => route('blog.index'), 'active' => request()->routeIs('blog.*'), 'icon' => 'book', 'navigate' => true],
+                ['label' => 'FAQ', 'href' => route('faq.index'), 'active' => request()->routeIs('faq.*'), 'icon' => 'message-circle', 'navigate' => true],
+            ];
+            $publicBottomOverflow[] = ['label' => 'Status Akun', 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'icon' => 'alert-circle', 'navigate' => true];
+        } else {
+            $accountTab = match (true) {
+                $isMentorRole => ['label' => 'Portal', 'href' => route('mentor.dashboard'), 'active' => request()->routeIs('mentor.*'), 'icon' => 'dashboard', 'navigate' => true],
+                $isAffiliateOnly => ['label' => 'Afiliator', 'href' => route('student.affiliate'), 'active' => request()->routeIs('student.affiliate'), 'icon' => 'users', 'navigate' => true],
+                $isStudentRole => ['label' => 'Portal', 'href' => route('student.dashboard'), 'active' => request()->routeIs('student.*'), 'icon' => 'dashboard', 'navigate' => true],
+                default => ['label' => 'Masuk', 'href' => route('login'), 'active' => request()->routeIs('login'), 'icon' => 'user', 'navigate' => true],
+            };
+
+            $publicBottomPrimary = [
+                ['label' => 'Beranda', 'href' => route('home'), 'active' => request()->routeIs('home'), 'icon' => 'home', 'navigate' => true],
+                ['label' => 'Cabang', 'href' => route('branches.index'), 'active' => request()->routeIs('branches.*'), 'icon' => 'building', 'navigate' => true],
+                ['label' => 'Pesan', 'href' => route('booking.create'), 'active' => request()->routeIs('booking.*'), 'icon' => 'calendar', 'navigate' => true],
+                $accountTab,
+            ];
+
+            $publicBottomOverflow[] = ['label' => 'Blog & Artikel', 'href' => route('blog.index'), 'active' => request()->routeIs('blog.*'), 'icon' => 'book', 'navigate' => true];
+            $publicBottomOverflow[] = ['label' => 'FAQ & Testimoni', 'href' => route('faq.index'), 'active' => request()->routeIs('faq.*'), 'icon' => 'message-circle', 'navigate' => true];
+        }
+
+        foreach ($footerPages as $footerPage) {
+            $publicBottomOverflow[] = [
+                'label' => $footerPage->title,
+                'href' => route('page.show', $footerPage->slug),
+                'active' => request()->routeIs('page.show') && request()->route('slug') === $footerPage->slug,
+                'icon' => 'file-text',
+                'navigate' => true,
+            ];
+        }
+
+        if ($hasMentorApplication) {
+            $publicBottomOverflow[] = ['label' => 'Status Pengajuan Mentor', 'href' => route('mentor.profile'), 'active' => request()->routeIs('mentor.profile'), 'icon' => 'clock', 'navigate' => true];
+        }
+
+        foreach ($accountSettingsLinks as $settingLink) {
+            $publicBottomOverflow[] = $settingLink;
+        }
+    }
+
+    $marqueeItems = $activeAnnouncements->isNotEmpty()
+        ? $activeAnnouncements->map(fn ($announcement): array => [
+            'badgeLabel' => match ($announcement->style) {
+                'promo' => 'Promo',
+                'warning' => 'Info Penting',
+                default => 'Pengumuman',
+            },
+            'badgeClasses' => match ($announcement->style) {
+                'promo' => 'bg-persada-green text-ink-slate',
+                'warning' => 'bg-amber-300 text-ink-slate',
+                default => 'bg-light-mint text-ink-slate',
+            },
+            'dotClasses' => 'bg-deep-violet',
+            'message' => $announcement->message,
+        ])->all()
+        : [[
+            'badgeLabel' => 'Bimbel Aqila Persada',
+            'badgeClasses' => 'bg-light-mint text-ink-slate',
+            'dotClasses' => 'bg-persada-green',
+            'message' => 'Kelas Reguler di Cabang Resmi & Privat ke Rumah',
+        ]];
+
+    $onHomePage = request()->routeIs('home');
+    $isInfoActive = request()->routeIs('blog.*', 'faq.*', 'page.*');
+    $isPortalActive = request()->routeIs('student.*', 'mentor.*', 'dashboard', 'profile.edit', 'security.edit', 'appearance.edit');
 @endphp
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
-    </head>
+        <style>
+            .aqila-header-wrap {
+                padding: 0;
+                transition: padding 300ms ease;
+            }
+            .aqila-header-shell {
+                width: 100%;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+                border-radius: 0;
+                transition:
+                    border-radius 300ms ease,
+                    box-shadow 300ms ease,
+                    border-color 300ms ease;
+            }
+            @media (min-width: 1024px) {
+                .aqila-header-wrap.is-scrolled {
+                    padding: 0.5rem 1.5rem 0;
+                }
+                .aqila-header-shell.is-scrolled {
+                    margin-left: auto;
+                    margin-right: auto;
+                    max-width: 80rem;
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    border-radius: 9999px;
+                    box-shadow: 0 10px 15px -3px rgba(79, 29, 98, 0.15), 0 4px 6px -4px rgba(79, 29, 98, 0.15);
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .aqila-header-wrap,
+                .aqila-header-shell {
+                    transition: none;
+                }
+            }
+        </style>
+    <!-- ap-scroll-guard-css -->
+<style>
+    html, body { overflow-anchor: none !important; }
+</style>
+</head>
     <body class="aqila-public flex min-h-screen flex-col bg-lavender-gray font-sans text-ink-slate antialiased selection:bg-soft-lavender selection:text-deep-violet">
-        @php
-            $marqueeItems = $activeAnnouncements->isNotEmpty()
-                ? $activeAnnouncements->map(fn ($announcement): array => [
-                    'badgeLabel' => match ($announcement->style) {
-                        'promo' => 'Promo',
-                        'warning' => 'Info Penting',
-                        default => 'Pengumuman',
-                    },
-                    'badgeClasses' => match ($announcement->style) {
-                        'promo' => 'bg-persada-green text-ink-slate',
-                        'warning' => 'bg-amber-300 text-ink-slate',
-                        default => 'bg-light-mint text-ink-slate',
-                    },
-                    'dotClasses' => 'bg-deep-violet',
-                    'message' => $announcement->message,
-                ])->all()
-                : [[
-                    'badgeLabel' => 'Bimbel Aqila Persada',
-                    'badgeClasses' => 'bg-light-mint text-ink-slate',
-                    'dotClasses' => 'bg-persada-green',
-                    'message' => 'Kelas Reguler di Cabang Resmi & Privat ke Rumah',
-                ]];
-        @endphp
         <div class="border-b border-white/10 bg-deep-violet text-xs text-white sm:text-sm">
             <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2 sm:px-6 lg:px-8">
                 <div class="aqila-marquee min-w-0 flex-1 overflow-hidden">
@@ -107,19 +240,17 @@
         </div>
 
         <header
-            x-data="{ scrolled: false, mobileMenuOpen: false, openMenu: null }"
+            x-data="{ scrolled: false, openMenu: null }"
             x-init="scrolled = window.scrollY > 40"
             @scroll.window.passive="scrolled = window.scrollY > 40"
-            @keydown.escape.window="openMenu = null; mobileMenuOpen = false"
-            x-on:livewire:navigated.window="scrolled = window.scrollY > 40; openMenu = null; mobileMenuOpen = false"
-            class="sticky top-0 z-50 w-full transition-all duration-300"
-            :class="scrolled ? 'px-3 pt-2 sm:px-6' : ''"
+            @keydown.escape.window="openMenu = null"
+            x-on:livewire:navigated.window="scrolled = window.scrollY > 40; openMenu = null"
+            class="aqila-header-wrap sticky top-0 z-50 w-full"
+            :class="scrolled ? 'is-scrolled' : ''"
         >
             <div
-                class="transition-all duration-300"
-                :class="scrolled
-                    ? 'mx-auto max-w-7xl rounded-2xl border border-white/20 bg-deep-violet/95 shadow-lg shadow-deep-violet/20 backdrop-blur-lg md:rounded-full'
-                    : 'w-full border-b border-white/15 bg-deep-violet/90 backdrop-blur-lg'"
+                class="aqila-header-shell bg-deep-violet"
+                :class="scrolled ? 'is-scrolled' : ''"
             >
                 <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
                     <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5 text-white" wire:navigate>
@@ -132,11 +263,6 @@
                         </span>
                     </a>
 
-                    @php
-                        $onHomePage = request()->routeIs('home');
-                        $isInfoActive = request()->routeIs('blog.*', 'faq.*', 'page.*');
-                        $isPortalActive = request()->routeIs('student.*', 'mentor.*', 'dashboard', 'profile.edit', 'security.edit', 'appearance.edit');
-                    @endphp
                     <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
                         <a
                             href="{{ route('branches.index') }}"
@@ -250,8 +376,12 @@
                                     title="{{ $authUser->name }}"
                                     class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border p-0.5 pr-2 transition duration-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-light-mint {{ $isPortalActive ? 'border-light-mint/70 bg-white/20 text-white' : 'border-white/25 bg-white/10 text-white/90 hover:bg-white/20 hover:text-white' }}"
                                 >
-                                    <span class="flex size-8 items-center justify-center rounded-full bg-white text-xs font-extrabold text-deep-violet shadow-xs">
-                                        {{ $authUser->initials() }}
+                                    <span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-xs font-extrabold text-deep-violet shadow-xs">
+                                        @if ($authAvatarUrl !== null)
+                                            <img src="{{ $authAvatarUrl }}" alt="" class="size-full object-cover">
+                                        @else
+                                            {{ $authUser->initials() }}
+                                        @endif
                                     </span>
                                     <svg
                                         class="size-3.5 transition-transform duration-200"
@@ -277,8 +407,12 @@
                                     class="absolute right-0 top-full z-50 mt-2.5 w-64 origin-top-right rounded-2xl border border-muted-border bg-white p-2 shadow-xl shadow-deep-violet/15 dark:shadow-black/40"
                                 >
                                     <div class="mb-1.5 flex items-center gap-3 rounded-xl bg-soft-lavender/65 p-3">
-                                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-deep-violet text-sm font-extrabold text-white shadow-xs">
-                                            {{ $authUser->initials() }}
+                                        <span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-deep-violet text-sm font-extrabold text-white shadow-xs">
+                                            @if ($authAvatarUrl !== null)
+                                                <img src="{{ $authAvatarUrl }}" alt="{{ $authUser->name }}" class="size-full object-cover">
+                                            @else
+                                                {{ $authUser->initials() }}
+                                            @endif
                                         </span>
                                         <div class="min-w-0 flex-1">
                                             <p class="truncate text-sm font-bold text-ink-slate">{{ $authUser->name }}</p>
@@ -289,172 +423,35 @@
                                         </div>
                                     </div>
 
-                                    @if ($isMentorRole)
+                                    @foreach ($accountPortalLinks as $link)
                                         <a
-                                            href="{{ route('mentor.dashboard') }}"
+                                            href="{{ $link['href'] }}"
                                             role="menuitem"
                                             @click="openMenu = null"
-                                            @if (request()->routeIs('mentor.dashboard')) aria-current="page" @endif
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('mentor.dashboard') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
-                                            wire:navigate
+                                            @if ($link['active']) aria-current="page" @endif
+                                            @if ($link['navigate']) wire:navigate @endif
+                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ $link['active'] ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
                                         >
-                                            <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
-                                            </svg>
-                                            {{ __('Portal Mentor') }}
+                                            <x-portal.icon :name="$link['icon']" size="size-4" class="opacity-75" />
+                                            {{ __($link['label']) }}
                                         </a>
-                                        <a
-                                            href="{{ route('mentor.sessions') }}"
-                                            role="menuitem"
-                                            @click="openMenu = null"
-                                            @if (request()->routeIs('mentor.sessions')) aria-current="page" @endif
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('mentor.sessions') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
-                                            wire:navigate
-                                        >
-                                            <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-                                            </svg>
-                                            {{ __('Jadwal & Sesi') }}
-                                        </a>
-                                        <a
-                                            href="{{ route('mentor.profile') }}"
-                                            role="menuitem"
-                                            @click="openMenu = null"
-                                            @if (request()->routeIs('mentor.profile')) aria-current="page" @endif
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('mentor.profile') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
-                                            wire:navigate
-                                        >
-                                            <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z" />
-                                            </svg>
-                                            {{ __('Profil & Dokumen') }}
-                                        </a>
-                                    @elseif ($isAffiliateOnly)
-                                        <a
-                                            href="{{ route('student.affiliate') }}"
-                                            role="menuitem"
-                                            @click="openMenu = null"
-                                            @if (request()->routeIs('student.affiliate')) aria-current="page" @endif
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('student.affiliate') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
-                                            wire:navigate
-                                        >
-                                            <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
-                                            </svg>
-                                            {{ __('Portal Afiliator') }}
-                                        </a>
-                                    @elseif ($isStudentRole)
-                                        <a
-                                            href="{{ route('student.dashboard') }}"
-                                            role="menuitem"
-                                            @click="openMenu = null"
-                                            @if (request()->routeIs('student.dashboard')) aria-current="page" @endif
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('student.dashboard') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
-                                            wire:navigate
-                                        >
-                                            <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
-                                            </svg>
-                                            {{ __('Area Siswa') }}
-                                        </a>
-                                        <a
-                                            href="{{ route('student.sessions') }}"
-                                            role="menuitem"
-                                            @click="openMenu = null"
-                                            @if (request()->routeIs('student.sessions')) aria-current="page" @endif
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('student.sessions') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
-                                            wire:navigate
-                                        >
-                                            <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-                                            </svg>
-                                            {{ __('Jadwal Belajar') }}
-                                        </a>
-                                        <a
-                                            href="{{ route('student.invoices') }}"
-                                            role="menuitem"
-                                            @click="openMenu = null"
-                                            @if (request()->routeIs('student.invoices')) aria-current="page" @endif
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('student.invoices') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
-                                            wire:navigate
-                                        >
-                                            <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                                            </svg>
-                                            {{ __('Tagihan Saya') }}
-                                        </a>
-                                        @if ($hasMentorApplication)
+                                    @endforeach
+
+                                    @if ($accountSettingsLinks !== [])
+                                        <div class="my-1.5 border-t border-muted-border/70"></div>
+                                        @foreach ($accountSettingsLinks as $link)
                                             <a
-                                                href="{{ route('mentor.profile') }}"
+                                                href="{{ $link['href'] }}"
                                                 role="menuitem"
                                                 @click="openMenu = null"
-                                                @if (request()->routeIs('mentor.profile')) aria-current="page" @endif
-                                                class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('mentor.profile') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
+                                                @if ($link['active']) aria-current="page" @endif
                                                 wire:navigate
+                                                class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ $link['active'] ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
                                             >
-                                                <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                                </svg>
-                                                {{ __('Status Pengajuan Mentor') }}
+                                                <x-portal.icon :name="$link['icon']" size="size-4" class="opacity-75" />
+                                                {{ __($link['label']) }}
                                             </a>
-                                        @endif
-                                    @elseif ($showAdminLink)
-                                        <a
-                                            href="{{ url('/admin') }}"
-                                            role="menuitem"
-                                            @click="openMenu = null"
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink-slate transition duration-150 hover:bg-soft-lavender hover:text-deep-violet"
-                                        >
-                                            <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-                                            </svg>
-                                            {{ __('Panel Admin') }}
-                                        </a>
-                                    @else
-                                        <a
-                                            href="{{ route('dashboard') }}"
-                                            role="menuitem"
-                                            @click="openMenu = null"
-                                            @if (request()->routeIs('dashboard')) aria-current="page" @endif
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('dashboard') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
-                                            wire:navigate
-                                        >
-                                            <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-                                            </svg>
-                                            {{ __('Status Akun') }}
-                                        </a>
-                                    @endif
-
-                                    @if ($showWebPortalLinks)
-                                        <div class="my-1.5 border-t border-muted-border/70"></div>
-                                        <a
-                                            href="{{ route('profile.edit') }}"
-                                            role="menuitem"
-                                            @click="openMenu = null"
-                                            @if (request()->routeIs('profile.edit')) aria-current="page" @endif
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('profile.edit') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
-                                            wire:navigate
-                                        >
-                                            <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                                            </svg>
-                                            {{ __('Pengaturan Akun') }}
-                                        </a>
-                                        <a
-                                            href="{{ route('security.edit') }}"
-                                            role="menuitem"
-                                            @click="openMenu = null"
-                                            @if (request()->routeIs('security.edit')) aria-current="page" @endif
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('security.edit') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
-                                            wire:navigate
-                                        >
-                                            <svg class="size-4 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-                                            </svg>
-                                            {{ __('Keamanan Akun') }}
-                                        </a>
+                                        @endforeach
                                     @endif
 
                                     <div class="my-1.5 border-t border-muted-border/70"></div>
@@ -465,9 +462,7 @@
                                             role="menuitem"
                                             class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-rose-600 transition duration-150 hover:bg-rose-50 hover:text-rose-700"
                                         >
-                                            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
-                                            </svg>
+                                            <x-portal.icon name="logout" size="size-4" />
                                             {{ __('Keluar') }}
                                         </button>
                                     </form>
@@ -478,7 +473,6 @@
                                 {{ __('Masuk') }}
                             </a>
                         @endauth
-
 
                         <a href="{{ route('booking.create') }}" class="group ml-2 inline-flex items-center gap-1.5 rounded-full bg-persada-green px-4 py-2 text-sm font-bold text-ink-slate shadow-sm transition duration-200 hover:bg-light-mint active:scale-[0.98]" wire:navigate>
                             {{ __('Pesan Kelas') }}
@@ -492,136 +486,16 @@
                         <a href="{{ route('booking.create') }}" class="inline-flex items-center rounded-full bg-persada-green px-3.5 py-1.5 text-xs font-bold text-ink-slate transition duration-200 hover:bg-light-mint active:scale-[0.98] sm:text-sm" wire:navigate>
                             {{ __('Pesan Kelas') }}
                         </a>
-                        <button
-                            type="button"
-                            @click="mobileMenuOpen = !mobileMenuOpen"
-                            :aria-expanded="mobileMenuOpen.toString()"
-                            aria-label="Buka menu navigasi"
-                            class="inline-flex size-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:bg-white/20"
-                        >
-                            <svg x-show="!mobileMenuOpen" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                            </svg>
-                            <svg x-show="mobileMenuOpen" x-cloak class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                            </svg>
-                        </button>
                     </div>
-                </div>
-
-                <div
-                    x-show="mobileMenuOpen"
-                    x-cloak
-                    x-transition:enter="transition ease-out duration-200"
-                    x-transition:enter-start="opacity-0 -translate-y-1"
-                    x-transition:enter-end="opacity-100 translate-y-0"
-                    x-transition:leave="transition ease-in duration-150"
-                    x-transition:leave-start="opacity-100 translate-y-0"
-                    x-transition:leave-end="opacity-0 -translate-y-1"
-                    class="border-t border-white/15 px-4 py-3 lg:hidden"
-                >
-                    <nav class="flex flex-col gap-1" aria-label="Navigasi seluler">
-                        <a href="{{ route('branches.index') }}" @click="mobileMenuOpen = false" class="rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                            {{ __('Cabang') }}
-                        </a>
-                        <a href="{{ route('blog.index') }}" @click="mobileMenuOpen = false" class="rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                            {{ __('Blog') }}
-                        </a>
-                        <a href="{{ route('faq.index') }}" @click="mobileMenuOpen = false" class="rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                            {{ __('FAQ') }}
-                        </a>
-                        @foreach ($footerPages as $footerPage)
-                            <a href="{{ route('page.show', $footerPage->slug) }}" @click="mobileMenuOpen = false" class="rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                {{ $footerPage->title }}
-                            </a>
-                        @endforeach
-                        @auth
-                            <div class="mt-2 border-t border-white/15 pt-3">
-                                <div class="mb-2 flex items-center gap-3 rounded-xl bg-white/10 p-3">
-                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-xs font-extrabold text-deep-violet">
-                                        {{ $authUser->initials() }}
-                                    </span>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="truncate text-sm font-bold text-white">{{ $authUser->name }}</p>
-                                        <p class="truncate text-xs text-white/75">{{ $authUser->email }}</p>
-                                        <span class="mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide {{ $userRoleBadgeMobileClasses }}">
-                                            {{ $userRoleLabel }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                @if ($isMentorRole)
-                                    <a href="{{ route('mentor.dashboard') }}" @click="mobileMenuOpen = false" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                        {{ __('Portal Mentor') }}
-                                    </a>
-                                    <a href="{{ route('mentor.sessions') }}" @click="mobileMenuOpen = false" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                        {{ __('Jadwal & Sesi') }}
-                                    </a>
-                                    <a href="{{ route('mentor.profile') }}" @click="mobileMenuOpen = false" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                        {{ __('Profil & Dokumen') }}
-                                    </a>
-                                @elseif ($isAffiliateOnly)
-                                    <a href="{{ route('student.affiliate') }}" @click="mobileMenuOpen = false" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                        {{ __('Portal Afiliator') }}
-                                    </a>
-                                @elseif ($isStudentRole)
-                                    <a href="{{ route('student.dashboard') }}" @click="mobileMenuOpen = false" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                        {{ __('Area Siswa') }}
-                                    </a>
-                                    <a href="{{ route('student.sessions') }}" @click="mobileMenuOpen = false" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                        {{ __('Jadwal Belajar') }}
-                                    </a>
-                                    <a href="{{ route('student.invoices') }}" @click="mobileMenuOpen = false" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                        {{ __('Tagihan Saya') }}
-                                    </a>
-                                    @if ($hasMentorApplication)
-                                        <a href="{{ route('mentor.profile') }}" @click="mobileMenuOpen = false" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                            {{ __('Status Pengajuan Mentor') }}
-                                        </a>
-                                    @endif
-                                @elseif ($showAdminLink)
-                                    <a href="{{ url('/admin') }}" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10">
-                                        {{ __('Panel Admin') }}
-                                    </a>
-                                @else
-                                    <a href="{{ route('dashboard') }}" @click="mobileMenuOpen = false" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                        {{ __('Status Akun') }}
-                                    </a>
-                                @endif
-
-                                @if ($showWebPortalLinks)
-                                    <div class="my-1.5 border-t border-white/15"></div>
-                                    <a href="{{ route('profile.edit') }}" @click="mobileMenuOpen = false" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                        {{ __('Pengaturan Akun') }}
-                                    </a>
-                                    <a href="{{ route('security.edit') }}" @click="mobileMenuOpen = false" class="block rounded-xl px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10" wire:navigate>
-                                        {{ __('Keamanan Akun') }}
-                                    </a>
-                                @endif
-
-                                <div class="my-1.5 border-t border-white/15"></div>
-                                <form method="POST" action="{{ route('logout') }}" class="w-full">
-                                    @csrf
-                                    <button type="submit" class="w-full cursor-pointer rounded-xl px-3 py-2 text-left text-sm font-semibold text-rose-200 transition hover:bg-rose-500/20 hover:text-white">
-                                        {{ __('Keluar') }}
-                                    </button>
-                                </form>
-                            </div>
-                        @else
-                            <a href="{{ route('login') }}" @click="mobileMenuOpen = false" class="rounded-xl px-3 py-2 text-sm font-semibold text-light-mint transition hover:bg-white/10" wire:navigate>
-                                {{ __('Masuk') }}
-                            </a>
-                        @endauth
-                    </nav>
                 </div>
             </div>
         </header>
 
-        <main wire:transition.navigate class="{{ request()->routeIs('home') ? 'w-full flex-1' : 'mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-8' }}">
+        <main wire:transition.navigate class="{{ $onHomePage ? 'w-full flex-1' : 'mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-8' }}">
             {{ $slot }}
         </main>
 
-        <footer class="{{ request()->routeIs('home') ? '' : 'mt-8 ' }}border-t border-deep-violet/15 bg-ink-slate text-white">
+        <footer class="{{ $onHomePage ? '' : 'mt-8 ' }}{{ $hasMobileBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0 ' : '' }}border-t border-deep-violet/15 bg-ink-slate text-white">
             <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
                 <div class="space-y-3 sm:col-span-2">
                     <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 text-white" wire:navigate>
@@ -694,12 +568,12 @@
 
         <div
             x-data="{ visible: false }"
-            x-init="visible = window.scrollY > 420"
-            @scroll.window.passive="visible = window.scrollY > 420"
-            x-on:livewire:navigated.window="visible = window.scrollY > 420"
-            class="pointer-events-none fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2.5 sm:right-6 sm:bottom-6"
+            x-init="visible = window.scrollY > 300"
+            @scroll.window.passive="visible = window.scrollY > 300"
+            x-on:livewire:navigated.window="visible = window.scrollY > 300"
+            class="pointer-events-none fixed right-4 z-40 flex flex-col items-end gap-2.5 sm:right-6 {{ $hasMobileBottomNav ? 'bottom-[calc(5.75rem+env(safe-area-inset-bottom))] lg:bottom-6' : 'bottom-5 sm:bottom-6' }}"
         >
-            @if ($footerWhatsappUrl !== null)
+            @if ($footerWhatsappUrl !== null && ! $isPortalRoute)
                 <a
                     href="{{ $footerWhatsappUrl }}"
                     target="_blank"
@@ -726,19 +600,160 @@
                 @click="window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })"
                 aria-label="Kembali ke atas"
                 title="Kembali ke atas"
-                class="pointer-events-auto inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-deep-violet text-white shadow-lg shadow-deep-violet/25 transition duration-200 hover:-translate-y-0.5 hover:bg-aqila-purple focus:outline-hidden focus-visible:ring-2 focus-visible:ring-persada-green focus-visible:ring-offset-2 active:scale-95"
+                class="pointer-events-auto inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-deep-violet text-white shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-aqila-purple focus:outline-hidden focus-visible:ring-2 focus-visible:ring-persada-green focus-visible:ring-offset-2 active:scale-95"
             >
                 <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path fill-rule="evenodd" d="M10 17a.75.75 0 0 1-.75-.75V5.612L5.29 9.77a.75.75 0 0 1-1.08-1.04l5.25-5.5a.75.75 0 0 1 1.08 0l5.25 5.5a.75.75 0 1 1-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0 1 10 17Z" clip-rule="evenodd" />
                 </svg>
             </button>
         </div>
+
+        @unless ($isPortalRoute)
+            <x-mobile-bottom-nav
+                label="Navigasi Publik"
+                :primary="$publicBottomPrimary"
+                :overflow="$publicBottomOverflow"
+                :show-logout="$authUser !== null"
+            />
+        @endunless
+
         @persist('toast')
-            <flux:toast.group>
+            <flux:toast.group position="top end">
                 <flux:toast />
             </flux:toast.group>
         @endpersist
 
         @fluxScripts
-    </body>
+    <!-- ap-scroll-guard -->
+<script>
+(() => {
+    if (window.__apScrollGuardLoaded) return;
+    window.__apScrollGuardLoaded = true;
+
+    const storageKey = () => 'ap_scroll:' + location.pathname + location.search;
+    const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+    const isReload = navEntry?.type === 'reload';
+
+    if ('scrollRestoration' in history && isReload) {
+        history.scrollRestoration = 'manual';
+    }
+
+    const saveScroll = () => {
+        try {
+            sessionStorage.setItem(storageKey(), String(Math.round(window.scrollY)));
+        } catch (_) {}
+    };
+
+    let saveTimer;
+    window.addEventListener('scroll', () => {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveScroll, 120);
+    }, { passive: true });
+    window.addEventListener('beforeunload', saveScroll);
+    window.addEventListener('pagehide', saveScroll);
+
+    let restoreTimers = [];
+    let activeLockY = null;
+    let activeLockX = null;
+    let lockUntil = 0;
+
+    const cancelAllLocks = () => {
+        restoreTimers.forEach((id) => clearTimeout(id));
+        restoreTimers = [];
+        activeLockY = null;
+        if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+    };
+
+    ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => {
+        window.addEventListener(ev, cancelAllLocks, { passive: true });
+    });
+    window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+            cancelAllLocks();
+        }
+    }, { passive: true });
+
+    const restoreOnReload = () => {
+        if (!isReload || location.hash) return;
+        let raw = null;
+        try { raw = sessionStorage.getItem(storageKey()); } catch (_) {}
+        const target = raw !== null ? parseInt(raw, 10) : NaN;
+        if (!Number.isFinite(target) || target < 0) return;
+
+        const apply = () => {
+            const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            window.scrollTo({ top: Math.min(target, maxY), left: 0, behavior: 'instant' });
+        };
+
+        apply();
+        requestAnimationFrame(apply);
+        restoreTimers.push(setTimeout(apply, 180));
+        restoreTimers.push(setTimeout(apply, 450));
+        window.addEventListener('load', () => {
+            if (restoreTimers.length) apply();
+            if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+        }, { once: true });
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', restoreOnReload, { once: true });
+    } else {
+        restoreOnReload();
+    }
+
+    const applyLivewireLock = () => {
+        if (activeLockY === null || Date.now() > lockUntil) return;
+        if (Math.abs(window.scrollY - activeLockY) > 4 || Math.abs(window.scrollX - activeLockX) > 4) {
+            const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            window.scrollTo({
+                top: Math.min(activeLockY, maxY),
+                left: activeLockX,
+                behavior: 'instant'
+            });
+        }
+    };
+
+    const attachLivewireGuard = () => {
+        if (!window.Livewire || window.__apLwGuardAttached) return;
+        window.__apLwGuardAttached = true;
+
+        if (typeof window.Livewire.interceptMessage === 'function') {
+            window.Livewire.interceptMessage(({ onSuccess }) => {
+                const startHref = location.href;
+                onSuccess(({ payload, onMorphed, onRender }) => {
+                    if (payload?.effects?.redirect || location.href !== startHref) return;
+                    activeLockY = window.scrollY;
+                    activeLockX = window.scrollX;
+                    lockUntil = Date.now() + 350;
+                    onMorphed(() => {
+                        applyLivewireLock();
+                        requestAnimationFrame(applyLivewireLock);
+                    });
+                    onRender(() => {
+                        applyLivewireLock();
+                        restoreTimers.push(setTimeout(applyLivewireLock, 90));
+                    });
+                });
+            });
+        } else if (typeof window.Livewire.hook === 'function') {
+            window.Livewire.hook('commit', ({ succeed }) => {
+                const startHref = location.href;
+                succeed(() => {
+                    if (location.href !== startHref) return;
+                    activeLockY = window.scrollY;
+                    activeLockX = window.scrollX;
+                    lockUntil = Date.now() + 350;
+                    queueMicrotask(applyLivewireLock);
+                    requestAnimationFrame(applyLivewireLock);
+                });
+            });
+        }
+    };
+
+    document.addEventListener('livewire:init', attachLivewireGuard);
+    attachLivewireGuard();
+})();
+</script>
+<!-- /ap-scroll-guard -->
+</body>
 </html>
