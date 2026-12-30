@@ -21,14 +21,14 @@
                 placeholder="email@contoh.com"
             />
 
-            <flux:button variant="primary" type="submit" class="min-h-11 w-full cursor-pointer" data-test="email-password-reset-link-button">
+            <flux:button variant="primary" type="submit" class="min-h-11 w-full cursor-pointer rounded-xl font-semibold" data-test="email-password-reset-link-button">
                 {{ __('Kirim tautan atur ulang') }}
             </flux:button>
         </form>
 
-        <div class="space-x-1 text-center text-sm text-ink-slate/70 rtl:space-x-reverse">
+        <div class="border-t border-muted-border/70 pt-4 text-center text-sm text-ink-slate/70">
             <span>{{ __('Atau kembali ke halaman') }}</span>
-            <a href="{{ route('login') }}" wire:navigate class="font-bold text-deep-violet transition hover:text-aqila-purple hover:underline">
+            <a href="{{ route('login') }}" wire:navigate class="ml-1 inline-flex min-h-11 items-center rounded-md font-semibold text-deep-violet transition hover:text-aqila-purple hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-deep-violet sm:min-h-0">
                 {{ __('masuk') }}
             </a>
         </div>

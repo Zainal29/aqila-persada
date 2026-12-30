@@ -73,7 +73,7 @@
                         </div>
 
                         @error('recovery_code')
-                            <p class="mt-1 text-sm font-medium text-rose-600">
+                            <p role="alert" class="mt-1 text-sm font-medium text-rose-700">
                                 {{ $message }}
                             </p>
                         @enderror
@@ -82,7 +82,7 @@
                     <flux:button
                         variant="primary"
                         type="submit"
-                        class="min-h-11 w-full cursor-pointer"
+                        class="min-h-11 w-full cursor-pointer rounded-xl font-semibold"
                     >
                         {{ __('Lanjutkan') }}
                     </flux:button>
@@ -93,7 +93,7 @@
                     <button
                         type="button"
                         @click="toggleInput()"
-                        class="cursor-pointer font-semibold text-deep-violet underline underline-offset-2 transition hover:text-aqila-purple"
+                        class="inline-flex min-h-11 cursor-pointer items-center rounded-md font-semibold text-deep-violet underline underline-offset-2 transition hover:text-aqila-purple focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-deep-violet sm:min-h-0"
                     >
                         <span x-show="!showRecoveryInput">{{ __('kode pemulihan') }}</span>
                         <span x-show="showRecoveryInput">{{ __('kode autentikasi') }}</span>

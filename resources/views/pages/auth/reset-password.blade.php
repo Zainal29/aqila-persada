@@ -1,7 +1,7 @@
 <x-layouts::auth :title="__('Atur Ulang Kata Sandi')">
     <div class="flex flex-col gap-6">
         <div class="space-y-3 text-center">
-            <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-xs font-bold uppercase tracking-wider text-deep-violet">
+            <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-xs font-bold uppercase tracking-wide text-deep-violet">
                 {{ __('Pemulihan Akses') }}
             </span>
 
@@ -55,7 +55,7 @@
             />
 
             <div class="flex items-center justify-end pt-1">
-                <flux:button type="submit" variant="primary" class="min-h-11 w-full cursor-pointer" data-test="reset-password-button">
+                <flux:button type="submit" variant="primary" class="min-h-11 w-full cursor-pointer rounded-xl font-semibold" data-test="reset-password-button">
                     {{ __('Simpan kata sandi baru') }}
                 </flux:button>
             </div>

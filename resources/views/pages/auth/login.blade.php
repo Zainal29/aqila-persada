@@ -15,7 +15,7 @@
             <flux:button
                 href="{{ route('auth.google.redirect') }}"
                 variant="outline"
-                class="min-h-11 w-full cursor-pointer justify-center gap-2.5 rounded-xl border-muted-border bg-white font-semibold text-ink-slate hover:bg-[#faf8fc]"
+                class="min-h-11 w-full cursor-pointer justify-center gap-2.5 rounded-xl border-muted-border bg-white font-semibold text-ink-slate hover:bg-lavender-gray"
             >
                 <svg class="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09Z" />
@@ -56,7 +56,7 @@
                         <a
                             href="{{ route('password.request') }}"
                             wire:navigate
-                            class="text-xs font-semibold text-deep-violet transition hover:text-aqila-purple hover:underline"
+                            class="inline-flex min-h-11 items-center rounded-md text-xs font-semibold text-deep-violet transition hover:text-aqila-purple hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-deep-violet sm:min-h-0"
                         >
                             {{ __('Lupa kata sandi?') }}
                         </a>
@@ -87,7 +87,7 @@
 
         <div class="border-t border-muted-border/70 pt-4 text-center text-sm text-ink-slate/70">
             <span>{{ __('Belum punya akun?') }}</span>
-            <a href="{{ route('register') }}" wire:navigate class="ml-1 font-semibold text-deep-violet transition hover:text-aqila-purple hover:underline">
+            <a href="{{ route('register') }}" wire:navigate class="ml-1 inline-flex min-h-11 items-center rounded-md font-semibold text-deep-violet transition hover:text-aqila-purple hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-deep-violet sm:min-h-0">
                 {{ __('Daftar sekarang') }}
             </a>
         </div>

@@ -7,9 +7,9 @@
     html, body { overflow-anchor: none !important; }
 </style>
 </head>
-    <body class="min-h-screen bg-[#f6f4f8] font-sans text-ink-slate antialiased selection:bg-soft-lavender selection:text-deep-violet">
+    <body class="min-h-screen bg-lavender-gray font-sans text-ink-slate antialiased selection:bg-soft-lavender selection:text-deep-violet">
         <div class="relative grid min-h-dvh flex-col items-center justify-center lg:max-w-none lg:grid-cols-2">
-            <div class="relative hidden h-full flex-col justify-between border-r border-white/10 bg-[#2b1335] p-12 text-white lg:flex">
+            <div class="relative hidden h-full flex-col justify-between border-r border-white/10 bg-deep-ink p-12 text-white lg:flex">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-3 text-white transition hover:opacity-90" wire:navigate>
                     <span class="flex size-10 shrink-0 items-center justify-center">
                         <x-app-logo-icon variant="on-purple" class="size-full scale-[1.1] object-contain" />
@@ -18,7 +18,7 @@
                 </a>
 
                 <div class="max-w-md space-y-5">
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#b9f0a8]">Portal Belajar Resmi</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-light-mint">Portal Belajar Resmi</p>
                     <p class="font-display text-3xl font-bold leading-[1.18] tracking-tight text-white">
                         Pendampingan belajar terarah untuk TK, SD, SMP, dan SMA bersama mentor terverifikasi.
                     </p>
@@ -40,7 +40,7 @@
                         <span class="font-display text-lg font-bold tracking-tight">{{ config('app.name', 'Aqila Persada') }}</span>
                     </a>
 
-                    <div class="overflow-hidden rounded-2xl border border-muted-border bg-white p-7 shadow-[0_1px_2px_rgba(30,27,36,0.04),0_14px_34px_-14px_rgba(43,19,53,0.12)] sm:p-8">
+                    <div class="overflow-hidden rounded-2xl border border-muted-border bg-white p-7 shadow-sm sm:p-8">
                         {{ $slot }}
                     </div>
                 </div>
