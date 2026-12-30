@@ -204,6 +204,7 @@ window.bookingDistanceMap = (config = {}) => ({
     _hudTextEl: null,
     _hudBadgeEl: null,
     _hudCopyBtn: null,
+    _copyLiveEl: null,
     _fitBtn: null,
     _homeBtn: null,
     _copyTimer: null,
@@ -291,6 +292,8 @@ window.bookingDistanceMap = (config = {}) => ({
             return;
         }
 
+        container.style.isolation = 'isolate';
+
         if (this.map) {
             this.map.resize();
 
@@ -326,11 +329,19 @@ window.bookingDistanceMap = (config = {}) => ({
             }
 
             this.map.on('style.load', () => {
+                if (this._destroyed) {
+                    return;
+                }
+
                 this._styleReady = true;
                 this.renderRouteLine();
             });
 
             this.map.on('load', () => {
+                if (this._destroyed) {
+                    return;
+                }
+
                 this.mapLoaded = true;
                 this._styleReady = true;
                 this.mapError = false;
@@ -358,10 +369,22 @@ window.bookingDistanceMap = (config = {}) => ({
             });
 
             this.map.on('error', (event) => {
-                const isSingleTileError = this.mapLoaded && Boolean(event?.tile || event?.sourceId);
+                if (this._destroyed) {
+                    return;
+                }
 
-                if (isSingleTileError) {
-                    console.warn('Map tile error:', event);
+                const errMsg = String(event?.error?.message || '').toLowerCase();
+                const isGlyphOrSpriteError = errMsg.includes('glyph')
+                    || errMsg.includes('sprite')
+                    || errMsg.includes('font')
+                    || errMsg.includes('pbf')
+                    || errMsg.includes('abort');
+                const isSingleTileError = this.mapLoaded && Boolean(event?.tile || event?.sourceId);
+                const isSatelliteOverlayError = this.mapStyle === 'satellite'
+                    && (event?.sourceId === 'openmaptiles' || isGlyphOrSpriteError);
+
+                if (isSingleTileError || isGlyphOrSpriteError || isSatelliteOverlayError) {
+                    console.warn('Map non-fatal error:', event);
 
                     return;
                 }
@@ -551,14 +574,37 @@ window.bookingDistanceMap = (config = {}) => ({
     },
 
     ensureMarkerLayerStyles() {
-        if (document.getElementById('aqila-map-popup-zfix')) {
-            return;
+        const styleId = 'aqila-map-popup-zfix';
+        let style = document.getElementById(styleId);
+
+        if (!style) {
+            style = document.createElement('style');
+            style.id = styleId;
+            document.head.appendChild(style);
         }
 
-        const style = document.createElement('style');
-        style.id = 'aqila-map-popup-zfix';
-        style.textContent = '.maplibregl-popup { z-index: 50 !important; } .maplibregl-marker:hover { z-index: 40 !important; } .aqila-pin-dragging svg { transform: translateY(-4px) scale(1.07); transition: transform 120ms ease; } .aqila-map-btn:hover:not(:disabled) { background-color: #f8fafc !important; } .aqila-map-btn:disabled { opacity: 0.45; cursor: not-allowed !important; }';
-        document.head.appendChild(style);
+        style.textContent = [
+            '.maplibregl-popup { z-index: 40 !important; }',
+            '.maplibregl-marker:hover, .maplibregl-marker:focus-within { z-index: 20 !important; }',
+            '.aqila-pin-dragging { z-index: 22 !important; }',
+            '.aqila-pin-dragging svg { transform: translateY(-4px) scale(1.07); transition: transform 120ms ease; }',
+            '.aqila-map-overlay-top { position: absolute; top: 10px; left: 10px; z-index: 30; pointer-events: none; max-width: calc(100% - 64px); }',
+            '.aqila-map-overlay-bottom { position: absolute; bottom: 10px; left: 10px; z-index: 30; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; max-width: calc(100% - 170px); }',
+            '.aqila-map-btn { min-height: 32px; padding: 5px 10px; font-size: 11px; }',
+            '.aqila-map-copy-btn { min-height: 24px; padding: 2px 8px; font-size: 10px; }',
+            '.aqila-map-btn:hover:not(:disabled) { background-color: #f8fafc !important; }',
+            '.aqila-map-btn:disabled { opacity: 0.45; cursor: not-allowed !important; }',
+            '.aqila-map-btn:focus-visible, .aqila-map-copy-btn:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }',
+            '.aqila-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }',
+            '@media (max-width: 560px) {',
+            '  .aqila-map-overlay-bottom { bottom: 36px; max-width: calc(100% - 20px); }',
+            '  [data-pin-badge] { max-width: 145px !important; }',
+            '}',
+            '@media (pointer: coarse) {',
+            '  .aqila-map-btn { min-height: 44px; min-width: 44px; padding: 8px 12px; font-size: 12px; }',
+            '  .aqila-map-copy-btn { min-height: 36px; min-width: 44px; padding: 4px 10px; font-size: 11px; }',
+            '}',
+        ].join('\n');
     },
 
     parsePinLabel(rawLabel) {
@@ -716,7 +762,7 @@ window.bookingDistanceMap = (config = {}) => ({
         ) || null;
     },
 
-    syncLiveCoordinateInputs(lat, lng) {
+    syncLiveCoordinateInputs(lat, lng, dispatch = false) {
         if (!this.isValidCoord(lat, lng)) {
             return;
         }
@@ -726,13 +772,25 @@ window.bookingDistanceMap = (config = {}) => ({
         const latInput = this.findCoordinateInput('lat');
         const lngInput = this.findCoordinateInput('lng');
 
-        if (latInput && document.activeElement !== latInput) {
-            latInput.value = latStr;
-        }
+        const updateInput = (input, value) => {
+            if (!input || document.activeElement === input) {
+                return;
+            }
 
-        if (lngInput && document.activeElement !== lngInput) {
-            lngInput.value = lngStr;
-        }
+            input.value = value;
+
+            if (dispatch) {
+                const hasLiveModel = Array.from(input.attributes).some(
+                    (attr) => attr.name.startsWith('wire:model') && attr.name.includes('.live'),
+                );
+                if (!hasLiveModel) {
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+        };
+
+        updateInput(latInput, latStr);
+        updateInput(lngInput, lngStr);
     },
 
     syncLiveGoogleMapsLinks(lat, lng) {
@@ -747,6 +805,18 @@ window.bookingDistanceMap = (config = {}) => ({
 
         document.querySelectorAll('a[href^="https://www.google.com/maps/"]').forEach((link) => {
             if (link.closest('.maplibregl-popup')) {
+                return;
+            }
+
+            const role = link.getAttribute('data-booking-map-link');
+            if (role === 'student') {
+                link.href = studentUrl;
+
+                return;
+            }
+            if (role === 'route' && routeUrl) {
+                link.href = routeUrl;
+
                 return;
             }
 
@@ -896,7 +966,7 @@ window.bookingDistanceMap = (config = {}) => ({
             badge.style.border = '2px solid #ffffff';
             badge.style.boxShadow = '0 2px 8px rgba(15, 23, 42, 0.4)';
             badge.style.whiteSpace = 'nowrap';
-            badge.style.zIndex = '15';
+            badge.style.zIndex = '8';
             badge.textContent = distanceText;
 
             this.distanceBadgeMarker = new Marker({ element: badge, anchor: 'center' })
@@ -914,13 +984,7 @@ window.bookingDistanceMap = (config = {}) => ({
         }
 
         const topWrap = document.createElement('div');
-        topWrap.className = 'aqila-map-overlay';
-        topWrap.style.position = 'absolute';
-        topWrap.style.top = '10px';
-        topWrap.style.left = '10px';
-        topWrap.style.zIndex = '25';
-        topWrap.style.pointerEvents = 'none';
-        topWrap.style.maxWidth = 'calc(100% - 64px)';
+        topWrap.className = 'aqila-map-overlay aqila-map-overlay-top';
 
         const hud = document.createElement('div');
         hud.style.display = 'inline-flex';
@@ -957,13 +1021,13 @@ window.bookingDistanceMap = (config = {}) => ({
 
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
+        copyBtn.className = 'aqila-map-copy-btn';
         copyBtn.textContent = 'Salin';
+        copyBtn.setAttribute('aria-label', 'Salin koordinat titik rumah');
         copyBtn.style.backgroundColor = 'rgba(255, 255, 255, 0.16)';
         copyBtn.style.color = '#ffffff';
         copyBtn.style.border = 'none';
         copyBtn.style.borderRadius = '6px';
-        copyBtn.style.padding = '2px 7px';
-        copyBtn.style.fontSize = '10px';
         copyBtn.style.fontWeight = '700';
         copyBtn.style.cursor = 'pointer';
         copyBtn.style.display = 'none';
@@ -972,32 +1036,27 @@ window.bookingDistanceMap = (config = {}) => ({
             this.copyStudentCoords();
         });
 
-        hud.append(statusBadge, hudText, copyBtn);
+        const copyLive = document.createElement('span');
+        copyLive.className = 'aqila-sr-only';
+        copyLive.setAttribute('aria-live', 'polite');
+
+        hud.append(statusBadge, hudText, copyBtn, copyLive);
         topWrap.appendChild(hud);
 
         const bottomWrap = document.createElement('div');
-        bottomWrap.className = 'aqila-map-overlay';
-        bottomWrap.style.position = 'absolute';
-        bottomWrap.style.bottom = '10px';
-        bottomWrap.style.left = '10px';
-        bottomWrap.style.zIndex = '25';
-        bottomWrap.style.display = 'flex';
-        bottomWrap.style.flexWrap = 'wrap';
-        bottomWrap.style.gap = '6px';
-        bottomWrap.style.pointerEvents = 'none';
+        bottomWrap.className = 'aqila-map-overlay aqila-map-overlay-bottom';
 
-        const makeActionBtn = (label, onClick) => {
+        const makeActionBtn = (label, ariaLabel, onClick) => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'aqila-map-btn';
             btn.textContent = label;
+            btn.setAttribute('aria-label', ariaLabel);
             btn.style.pointerEvents = 'auto';
             btn.style.backgroundColor = '#ffffff';
             btn.style.color = '#0f172a';
             btn.style.border = '1px solid #cbd5e1';
             btn.style.borderRadius = '8px';
-            btn.style.padding = '5px 9px';
-            btn.style.fontSize = '11px';
             btn.style.fontWeight = '700';
             btn.style.lineHeight = '1.15';
             btn.style.cursor = 'pointer';
@@ -1010,9 +1069,9 @@ window.bookingDistanceMap = (config = {}) => ({
             return btn;
         };
 
-        const fitBtn = makeActionBtn('Pas-kan', () => this.fitAllPoints(true));
-        const originBtn = makeActionBtn('Pusat', () => this.focusOrigin());
-        const homeBtn = makeActionBtn('Rumah', () => this.focusStudent());
+        const fitBtn = makeActionBtn('Pas-kan', 'Tampilkan kedua titik di peta', () => this.fitAllPoints(true));
+        const originBtn = makeActionBtn('Pusat', 'Fokus ke titik asal', () => this.focusOrigin());
+        const homeBtn = makeActionBtn('Rumah', 'Fokus ke titik rumah siswa', () => this.focusStudent());
 
         bottomWrap.append(fitBtn, originBtn, homeBtn);
         container.append(topWrap, bottomWrap);
@@ -1022,6 +1081,7 @@ window.bookingDistanceMap = (config = {}) => ({
         this._hudBadgeEl = statusBadge;
         this._hudTextEl = hudText;
         this._hudCopyBtn = copyBtn;
+        this._copyLiveEl = copyLive;
         this._fitBtn = fitBtn;
         this._homeBtn = homeBtn;
 
@@ -1067,20 +1127,28 @@ window.bookingDistanceMap = (config = {}) => ({
         }
 
         const text = `${Number(this.studentLat).toFixed(7)}, ${Number(this.studentLng).toFixed(7)}`;
-        const showDone = (label) => {
+        const showDone = (label, liveMsg) => {
             this._hudCopyBtn.textContent = label;
+            if (this._copyLiveEl) {
+                this._copyLiveEl.textContent = liveMsg;
+            }
             clearTimeout(this._copyTimer);
             this._copyTimer = setTimeout(() => {
                 if (this._hudCopyBtn) {
                     this._hudCopyBtn.textContent = 'Salin';
                 }
+                if (this._copyLiveEl) {
+                    this._copyLiveEl.textContent = '';
+                }
             }, 1500);
         };
 
         if (navigator.clipboard?.writeText) {
-            navigator.clipboard.writeText(text).then(() => showDone('Tersalin')).catch(() => showDone('Gagal'));
+            navigator.clipboard.writeText(text)
+                .then(() => showDone('Tersalin', 'Koordinat berhasil disalin'))
+                .catch(() => showDone('Gagal', 'Gagal menyalin koordinat'));
         } else {
-            showDone('Salin manual');
+            showDone('Salin manual', 'Clipboard tidak tersedia, salin koordinat secara manual');
         }
     },
 
@@ -1121,8 +1189,29 @@ window.bookingDistanceMap = (config = {}) => ({
                 .extend([Number(this.originLng), Number(this.originLat)])
                 .extend([Number(this.studentLng), Number(this.studentLat)]);
 
+            const container = this.map.getContainer();
+            const width = container?.clientWidth || 360;
+            const height = container?.clientHeight || 320;
+            const isCompact = width < 560;
+
+            const topHudHeight = this._overlayTopEl?.offsetHeight || (isCompact ? 46 : 42);
+            const bottomBarHeight = this._overlayBottomEl?.offsetHeight || (isCompact ? 44 : 40);
+
+            const desiredTop = isCompact ? Math.max(58, topHudHeight + 20) : Math.max(76, topHudHeight + 32);
+            const desiredBottom = isCompact ? Math.max(58, bottomBarHeight + 44) : Math.max(56, bottomBarHeight + 20);
+            const desiredLeft = isCompact ? 34 : 52;
+            const desiredRight = isCompact ? 50 : 76;
+
+            const maxVertPad = Math.max(16, Math.floor((height - 60) / 2));
+            const maxHorizPad = Math.max(16, Math.floor((width - 60) / 2));
+
             this.map.fitBounds(bounds, {
-                padding: { top: 96, right: 90, bottom: 72, left: 60 },
+                padding: {
+                    top: Math.min(desiredTop, maxVertPad),
+                    bottom: Math.min(desiredBottom, maxVertPad),
+                    left: Math.min(desiredLeft, maxHorizPad),
+                    right: Math.min(desiredRight, maxHorizPad),
+                },
                 maxZoom: 17,
                 duration: animate ? 550 : 0,
             });
@@ -1130,6 +1219,13 @@ window.bookingDistanceMap = (config = {}) => ({
             this.focusStudent();
         } else if (hasOrigin) {
             this.focusOrigin();
+        }
+    },
+
+    clearUserLocationMarker() {
+        if (this.userLocationMarker) {
+            this.userLocationMarker.remove();
+            this.userLocationMarker = null;
         }
     },
 
@@ -1150,7 +1246,7 @@ window.bookingDistanceMap = (config = {}) => ({
             el.style.border = '3px solid #ffffff';
             el.style.boxShadow = '0 0 0 6px rgba(37, 99, 235, 0.25), 0 2px 6px rgba(15, 23, 42, 0.35)';
             el.style.cursor = 'pointer';
-            el.style.zIndex = '10';
+            el.style.zIndex = '5';
 
             const gpsBadge = document.createElement('div');
             gpsBadge.textContent = 'Lokasi Anda';
@@ -1218,7 +1314,7 @@ window.bookingDistanceMap = (config = {}) => ({
                 title: parsedLabel.title,
                 subtitle: parsedLabel.subtitle,
                 placement: 'top',
-                zIndex: '20',
+                zIndex: '10',
             });
 
             this.originMarker = new Marker({ element: originEl, anchor: 'bottom' })
@@ -1289,6 +1385,7 @@ window.bookingDistanceMap = (config = {}) => ({
                 this.studentMarker.remove();
                 this.studentMarker = null;
             }
+            this.clearUserLocationMarker();
             this.clearRouteLine();
             this.updateCoordHud();
 
@@ -1310,7 +1407,7 @@ window.bookingDistanceMap = (config = {}) => ({
                 badgeText: '#ffffff',
                 title: 'Titik Rumah',
                 placement: 'right',
-                zIndex: '30',
+                zIndex: '15',
                 draggable: true,
             });
 
@@ -1346,7 +1443,7 @@ window.bookingDistanceMap = (config = {}) => ({
 
                 this.studentLat = liveLat;
                 this.studentLng = liveLng;
-                this.syncLiveCoordinateInputs(liveLat, liveLng);
+                this.syncLiveCoordinateInputs(liveLat, liveLng, false);
                 this.syncLiveGoogleMapsLinks(liveLat, liveLng);
                 this.renderRouteLine();
                 this.updateCoordHud();
@@ -1362,7 +1459,7 @@ window.bookingDistanceMap = (config = {}) => ({
 
                 this.studentLat = nextLat;
                 this.studentLng = nextLng;
-                this.syncLiveCoordinateInputs(nextLat, nextLng);
+                this.syncLiveCoordinateInputs(nextLat, nextLng, true);
                 this.syncLiveGoogleMapsLinks(nextLat, nextLng);
                 this.renderRouteLine();
                 this.updateCoordHud();
@@ -1398,6 +1495,8 @@ window.bookingDistanceMap = (config = {}) => ({
     },
 
     destroy() {
+        this.clearUserLocationMarker();
+        this._copyLiveEl = null;
         this._destroyed = true;
 
         if (this._onOriginUpdated) {

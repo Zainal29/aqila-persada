@@ -24,6 +24,7 @@
 
 @php
     $resolvedPickerId = $pickerId ?: ($latField.'-'.$lngField);
+    $searchInputId = 'map-search-'.\Illuminate\Support\Str::slug($resolvedPickerId, '-');
     $hasInitialCoord = is_numeric($initialLat)
         && is_numeric($initialLng)
         && (float) $initialLat >= -90
@@ -63,13 +64,20 @@
         errorText: '',
         mapError: false,
         busy: false,
+        _destroyed: false,
         _onReady: null,
         _onSync: null,
         _onRadiusInput: null,
         _radiusInputEl: null,
         _readyTimer: null,
+        _searchCtrl: null,
+        _reverseCtrl: null,
+        _reverseTimer: null,
+        _reverseSeq: 0,
 
         init() {
+            this._destroyed = false;
+
             this._onReady = () => {
                 if (this._readyTimer) {
                     clearTimeout(this._readyTimer);
@@ -91,13 +99,19 @@
             window.addEventListener('portal-map-picker-sync', this._onSync);
 
             if (this.radiusInputName) {
-                this._radiusInputEl = document.querySelector('[name=' + JSON.stringify(this.radiusInputName) + ']');
+                const selector = '[name=' + JSON.stringify(this.radiusInputName) + ']';
+                const scope = this.$el.closest('form');
+                this._radiusInputEl = (scope ? scope.querySelector(selector) : null) || document.querySelector(selector);
                 if (this._radiusInputEl) {
                     this._onRadiusInput = () => {
                         const km = Number(this._radiusInputEl.value);
+                        const isClamped = Number.isFinite(km) && km > 100;
                         const meters = Number.isFinite(km) && km > 0 ? Math.min(km, 100) * 1000 : 0;
                         this.radiusMeters = meters > 0 ? meters : null;
                         this.$refs.mapContainer?.__portalMapCtrl?.setRadius(meters, true);
+                        if (isClamped) {
+                            this.statusText = 'Pratinjau radius pada peta dibatasi maksimal 100 km.';
+                        }
                     };
                     this._radiusInputEl.addEventListener('input', this._onRadiusInput);
                     this._radiusInputEl.addEventListener('change', this._onRadiusInput);
@@ -109,7 +123,7 @@
                     this.mountMap();
                 } else {
                     this._readyTimer = setTimeout(() => {
-                        if (!this.$refs.mapContainer?.__portalMapCtrl) {
+                        if (!this._destroyed && !this.$refs.mapContainer?.__portalMapCtrl) {
                             this.mapError = true;
                         }
                     }, 8000);
@@ -117,14 +131,35 @@
             });
         },
 
+        cancelPendingReverse() {
+            this._reverseSeq += 1;
+            if (this._reverseTimer) {
+                clearTimeout(this._reverseTimer);
+                this._reverseTimer = null;
+            }
+            if (this._reverseCtrl) {
+                this._reverseCtrl.abort();
+                this._reverseCtrl = null;
+            }
+        },
+
         destroy() {
+            this._destroyed = true;
+            this.cancelPendingReverse();
+            if (this._searchCtrl) {
+                this._searchCtrl.abort();
+                this._searchCtrl = null;
+            }
             if (this._onReady) window.removeEventListener('portal-map-picker:ready', this._onReady);
             if (this._onSync) window.removeEventListener('portal-map-picker-sync', this._onSync);
             if (this._radiusInputEl && this._onRadiusInput) {
                 this._radiusInputEl.removeEventListener('input', this._onRadiusInput);
                 this._radiusInputEl.removeEventListener('change', this._onRadiusInput);
             }
-            if (this._readyTimer) clearTimeout(this._readyTimer);
+            if (this._readyTimer) {
+                clearTimeout(this._readyTimer);
+                this._readyTimer = null;
+            }
             const el = this.$refs.mapContainer;
             if (el?.__portalMapCtrl) {
                 el.__portalMapCtrl.destroy();
@@ -134,7 +169,7 @@
 
         mountMap() {
             const el = this.$refs.mapContainer;
-            if (!el || el.__portalMapCtrl || typeof window.createPortalMap !== 'function') return;
+            if (this._destroyed || !el || el.__portalMapCtrl || typeof window.createPortalMap !== 'function') return;
 
             try {
                 this.mapError = false;
@@ -149,14 +184,16 @@
                     radiusCenterLng: this.radiusCenterLng,
                     onPick: (lat, lng, reverse) => {
                         this.applyCoords(lat, lng, reverse, false, null, true);
-                        this.statusText = 'Koordinat diperbarui dari peta.';
+                        this.statusText = reverse && this.addressField
+                            ? 'Koordinat diperbarui. Alamat akan disesuaikan otomatis dari peta.'
+                            : 'Koordinat diperbarui dari peta.';
                         this.errorText = '';
                     },
                     onReady: () => {
-                        this.mapError = false;
+                        if (!this._destroyed) this.mapError = false;
                     },
                     onError: () => {
-                        this.mapError = true;
+                        if (!this._destroyed) this.mapError = true;
                     },
                 });
             } catch {
@@ -175,7 +212,7 @@
             const nLat = Number(lat);
             const nLng = Number(lng);
             if (!Number.isFinite(nLat) || !Number.isFinite(nLng) || nLat < -90 || nLat > 90 || nLng < -180 || nLng > 180) {
-                return;
+                return false;
             }
 
             this.lat = nLat.toFixed(7);
@@ -194,22 +231,50 @@
             if (reverse && this.addressField) {
                 this.reverseGeocode(nLat, nLng);
             }
+
+            return true;
         },
 
         async searchLocation() {
             const q = this.searchQuery.trim();
             if (!q) return;
+
+            this.cancelPendingReverse();
+            if (this._searchCtrl) {
+                this._searchCtrl.abort();
+            }
+
+            const ctrl = new AbortController();
+            this._searchCtrl = ctrl;
             this.busy = true;
             this.errorText = '';
             this.statusText = 'Mencari lokasi...';
+
             try {
                 const res = await fetch(
                     'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q=' + encodeURIComponent(q),
-                    { headers: { 'Accept-Language': 'id' } }
+                    {
+                        headers: { 'Accept-Language': 'id' },
+                        signal: ctrl.signal,
+                    }
                 );
+
+                if (this._destroyed || this._searchCtrl !== ctrl) return;
+
+                if (res.status === 429) {
+                    this.statusText = '';
+                    this.errorText = 'Terlalu banyak pencarian dalam waktu singkat. Tunggu beberapa detik lalu coba lagi.';
+                    return;
+                }
+
+                if (!res.ok) {
+                    throw new Error('HTTP ' + res.status);
+                }
+
                 const data = await res.json();
-                if (Array.isArray(data) && data.length > 0) {
-                    this.applyCoords(data[0].lat, data[0].lon, false, true, this.radiusMeters ? null : 16, true);
+                if (this._destroyed || this._searchCtrl !== ctrl) return;
+
+                if (Array.isArray(data) && data.length > 0 && this.applyCoords(data[0].lat, data[0].lon, false, true, this.radiusMeters ? null : 16, true)) {
                     if (this.addressField && data[0].display_name && typeof this.$wire !== 'undefined') {
                         this.$wire.set(this.addressField, data[0].display_name, false);
                     }
@@ -218,47 +283,103 @@
                     this.statusText = '';
                     this.errorText = 'Alamat tidak ditemukan. Coba tambahkan nama kota atau kecamatan.';
                 }
-            } catch {
+            } catch (err) {
+                if (err?.name === 'AbortError' || this._destroyed) return;
                 this.statusText = '';
                 this.errorText = 'Gagal mencari alamat. Anda tetap dapat mengklik peta secara langsung.';
             } finally {
-                this.busy = false;
+                if (this._searchCtrl === ctrl) {
+                    this._searchCtrl = null;
+                    this.busy = false;
+                }
             }
         },
 
-        async reverseGeocode(lat, lng) {
-            try {
-                const res = await fetch(
-                    'https://nominatim.openstreetmap.org/reverse?format=json&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng),
-                    { headers: { 'Accept-Language': 'id' } }
-                );
-                const data = await res.json();
-                if (data?.display_name && typeof this.$wire !== 'undefined') {
-                    this.$wire.set(this.addressField, data.display_name, false);
+        reverseGeocode(lat, lng) {
+            if (!this.addressField) return;
+
+            this.cancelPendingReverse();
+            const seq = this._reverseSeq;
+
+            this._reverseTimer = setTimeout(async () => {
+                this._reverseTimer = null;
+                if (this._destroyed || seq !== this._reverseSeq) return;
+
+                const ctrl = new AbortController();
+                this._reverseCtrl = ctrl;
+
+                try {
+                    const res = await fetch(
+                        'https://nominatim.openstreetmap.org/reverse?format=json&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng),
+                        {
+                            headers: { 'Accept-Language': 'id' },
+                            signal: ctrl.signal,
+                        }
+                    );
+                    if (!res.ok || this._destroyed || seq !== this._reverseSeq) return;
+                    const data = await res.json();
+                    if (this._destroyed || seq !== this._reverseSeq) return;
+                    if (data?.display_name && typeof this.$wire !== 'undefined') {
+                        this.$wire.set(this.addressField, data.display_name, false);
+                    }
+                } catch (err) {
+                    if (err?.name !== 'AbortError') {
+                        console.warn('Reverse geocode gagal:', err);
+                    }
+                } finally {
+                    if (this._reverseCtrl === ctrl) {
+                        this._reverseCtrl = null;
+                    }
                 }
-            } catch {}
+            }, 450);
         },
 
         useCurrentLocation() {
+            this.errorText = '';
+            this.statusText = '';
+
             if (!navigator.geolocation) {
-                this.errorText = 'Browser ini tidak mendukung deteksi lokasi GPS.';
+                this.errorText = 'Browser ini tidak mendukung deteksi lokasi GPS. Klik peta atau isi koordinat manual.';
                 return;
             }
+
+            if (!window.isSecureContext) {
+                this.errorText = 'Deteksi lokasi membutuhkan HTTPS atau localhost. Buka lewat HTTPS/localhost atau klik peta manual.';
+                return;
+            }
+
             this.busy = true;
-            this.errorText = '';
             this.statusText = 'Mengambil koordinat GPS...';
+
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    this.applyCoords(pos.coords.latitude, pos.coords.longitude, true, true, this.radiusMeters ? null : 16, true);
-                    this.statusText = 'Koordinat GPS perangkat berhasil digunakan.';
+                    if (this._destroyed) return;
                     this.busy = false;
+                    const ok = this.applyCoords(pos.coords.latitude, pos.coords.longitude, true, true, this.radiusMeters ? null : 16, true);
+                    if (!ok) {
+                        this.statusText = '';
+                        this.errorText = 'Koordinat dari perangkat tidak valid. Silakan klik peta manual.';
+                        return;
+                    }
+                    const accuracy = Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null;
+                    this.statusText = accuracy !== null
+                        ? 'Lokasi GPS terdeteksi (±' + accuracy + ' m). Geser pin jika belum pas.'
+                        : 'Koordinat GPS perangkat berhasil digunakan.';
                 },
-                () => {
+                (err) => {
+                    if (this._destroyed) return;
+                    this.busy = false;
                     this.statusText = '';
-                    this.errorText = 'Izin lokasi ditolak. Silakan klik langsung pada peta.';
-                    this.busy = false;
+
+                    if (err?.code === err?.PERMISSION_DENIED) {
+                        this.errorText = 'Izin lokasi ditolak di browser. Aktifkan izin lokasi lalu coba lagi atau klik peta manual.';
+                    } else if (err?.code === err?.TIMEOUT) {
+                        this.errorText = 'Waktu pencarian lokasi GPS habis. Pastikan GPS aktif lalu coba lagi.';
+                    } else {
+                        this.errorText = 'Lokasi saat ini belum bisa dideteksi. Klik peta atau isi koordinat manual.';
+                    }
                 },
-                { enableHighAccuracy: true, timeout: 10000 }
+                { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
             );
         },
 
@@ -290,10 +411,15 @@
             </span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-xl border border-muted-border bg-white p-0.5">
+            <div
+                class="inline-flex rounded-xl border border-muted-border bg-white p-0.5"
+                role="group"
+                aria-label="{{ __('Jenis tampilan peta') }}"
+            >
                 <button
                     type="button"
                     @click="setMapStyle('street')"
+                    :aria-pressed="(mapStyle === 'street').toString()"
                     :class="mapStyle === 'street' ? 'bg-deep-violet text-white shadow-xs' : 'text-ink-slate/75 hover:text-ink-slate'"
                     class="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-3 py-1 text-xs font-bold transition duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-aqila-purple focus-visible:ring-offset-1 sm:min-h-8 sm:px-2.5"
                 >
@@ -302,6 +428,7 @@
                 <button
                     type="button"
                     @click="setMapStyle('satellite')"
+                    :aria-pressed="(mapStyle === 'satellite').toString()"
                     :class="mapStyle === 'satellite' ? 'bg-deep-violet text-white shadow-xs' : 'text-ink-slate/75 hover:text-ink-slate'"
                     class="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-3 py-1 text-xs font-bold transition duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-aqila-purple focus-visible:ring-offset-1 sm:min-h-8 sm:px-2.5"
                 >
@@ -321,7 +448,9 @@
     </div>
 
     <div class="flex flex-col gap-2 sm:flex-row">
+        <label for="{{ $searchInputId }}" class="sr-only">{{ __('Cari alamat atau lokasi') }}</label>
         <input
+            id="{{ $searchInputId }}"
             type="text"
             x-model="searchQuery"
             @keydown.enter.prevent="searchLocation()"

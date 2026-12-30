@@ -25,7 +25,7 @@
     $isStudentRole = $showWebPortalLinks && ! $isMentorRole && ! $isAffiliateOnly;
     $hasMentorApplication = $isStudentRole && $authUser->mentorProfile()->exists();
     $isPortalRoute = request()->routeIs('student.*', 'mentor.*', 'affiliate.*');
-    $hasMobileBottomNav = ! $isPortalRoute || ($showWebPortalLinks && request()->routeIs('student.*', 'mentor.*'));
+    $hasMobileBottomNav = ! $isPortalRoute || ($showWebPortalLinks && request()->routeIs('student.*', 'mentor.*', 'affiliate.*'));
 
     $userRoleLabel = match (true) {
         $authUser === null => '',
@@ -172,7 +172,7 @@
 
     $onHomePage = request()->routeIs('home');
     $isInfoActive = request()->routeIs('blog.*', 'faq.*', 'page.*');
-    $isPortalActive = request()->routeIs('student.*', 'mentor.*', 'dashboard', 'profile.edit', 'security.edit', 'appearance.edit');
+    $isPortalActive = request()->routeIs('student.*', 'mentor.*', 'affiliate.*', 'dashboard', 'profile.edit', 'security.edit', 'appearance.edit');
 @endphp
 
 <!DOCTYPE html>
@@ -203,7 +203,7 @@
                     max-width: 80rem;
                     border: 1px solid rgba(255, 255, 255, 0.2);
                     border-radius: 9999px;
-                    box-shadow: 0 10px 15px -3px rgba(79, 29, 98, 0.15), 0 4px 6px -4px rgba(79, 29, 98, 0.15);
+                    box-shadow: 0 10px 15px -3px rgba(107, 35, 128, 0.15), 0 4px 6px -4px rgba(107, 35, 128, 0.15);
                 }
             }
             @media (prefers-reduced-motion: reduce) {
@@ -580,7 +580,7 @@
                     rel="noopener noreferrer"
                     aria-label="Chat WhatsApp Bimbel Aqila Persada"
                     title="Chat WhatsApp"
-                    class="pointer-events-auto inline-flex size-11 items-center justify-center rounded-full border border-white/25 bg-persada-green text-ink-slate shadow-lg shadow-deep-violet/20 transition duration-200 hover:-translate-y-0.5 hover:bg-light-mint focus:outline-hidden focus-visible:ring-2 focus-visible:ring-deep-violet focus-visible:ring-offset-2 active:scale-95"
+                    class="pointer-events-auto inline-flex size-11 items-center justify-center rounded-full border border-white/25 bg-persada-green text-ink-slate shadow-lg shadow-deep-violet/20 transition duration-200 motion-safe:hover:-translate-y-0.5 hover:bg-light-mint focus:outline-hidden focus-visible:ring-2 focus-visible:ring-deep-violet focus-visible:ring-offset-2 active:scale-95"
                 >
                     <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M12.04 2a9.94 9.94 0 0 0-8.48 15.14L2 22l5.02-1.52A9.94 9.94 0 1 0 12.04 2Zm5.8 14.12c-.24.67-1.4 1.28-1.93 1.36-.5.08-1.13.11-1.82-.11a16.4 16.4 0 0 1-1.65-.61c-2.9-1.25-4.8-4.18-4.95-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.2-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.2-.29.39-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.36Z" />
@@ -600,7 +600,7 @@
                 @click="window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })"
                 aria-label="Kembali ke atas"
                 title="Kembali ke atas"
-                class="pointer-events-auto inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-deep-violet text-white shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-aqila-purple focus:outline-hidden focus-visible:ring-2 focus-visible:ring-persada-green focus-visible:ring-offset-2 active:scale-95"
+                class="pointer-events-auto inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-deep-violet text-white shadow-md transition duration-200 motion-safe:hover:-translate-y-0.5 hover:bg-aqila-purple focus:outline-hidden focus-visible:ring-2 focus-visible:ring-persada-green focus-visible:ring-offset-2 active:scale-95"
             >
                 <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path fill-rule="evenodd" d="M10 17a.75.75 0 0 1-.75-.75V5.612L5.29 9.77a.75.75 0 0 1-1.08-1.04l5.25-5.5a.75.75 0 0 1 1.08 0l5.25 5.5a.75.75 0 1 1-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0 1 10 17Z" clip-rule="evenodd" />
@@ -653,16 +653,30 @@
     window.addEventListener('pagehide', saveScroll);
 
     let restoreTimers = [];
+    let livewireLockTimer = null;
     let activeLockY = null;
     let activeLockX = null;
     let lockUntil = 0;
+    let allowScrollUntil = 0;
 
     const cancelAllLocks = () => {
         restoreTimers.forEach((id) => clearTimeout(id));
         restoreTimers = [];
+        if (livewireLockTimer !== null) {
+            clearTimeout(livewireLockTimer);
+            livewireLockTimer = null;
+        }
         activeLockY = null;
+        activeLockX = null;
+        lockUntil = 0;
         if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
     };
+
+    window.addEventListener('ap:allow-scroll', () => {
+        allowScrollUntil = Date.now() + 600;
+        cancelAllLocks();
+    });
+    document.addEventListener('livewire:navigating', cancelAllLocks);
 
     ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => {
         window.addEventListener(ev, cancelAllLocks, { passive: true });
@@ -702,15 +716,62 @@
     }
 
     const applyLivewireLock = () => {
-        if (activeLockY === null || Date.now() > lockUntil) return;
+        if (activeLockY === null || activeLockX === null || Date.now() > lockUntil) return;
+        if (Date.now() < allowScrollUntil) {
+            cancelAllLocks();
+            return;
+        }
         if (Math.abs(window.scrollY - activeLockY) > 4 || Math.abs(window.scrollX - activeLockX) > 4) {
             const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
             window.scrollTo({
                 top: Math.min(activeLockY, maxY),
                 left: activeLockX,
-                behavior: 'instant'
+                behavior: 'instant',
             });
         }
+    };
+
+    const parseSnapshot = (raw) => {
+        if (!raw) return null;
+        if (typeof raw === 'object') return raw;
+        if (typeof raw === 'string') {
+            try { return JSON.parse(raw); } catch (_) { return null; }
+        }
+        return null;
+    };
+
+    const shouldSkipLock = (effects, rawSnapshot) => {
+        if (effects?.redirect) return true;
+        if (Date.now() < allowScrollUntil) return true;
+        if (Array.isArray(effects?.dispatches) && effects.dispatches.some((d) => typeof d?.name === 'string' && /scroll/i.test(d.name))) {
+            return true;
+        }
+        const snapshot = parseSnapshot(rawSnapshot);
+        const errs = snapshot?.memo?.errors;
+        if (errs && typeof errs === 'object' && Object.keys(errs).length > 0) {
+            return true;
+        }
+        return false;
+    };
+
+    const startLock = () => {
+        if (livewireLockTimer !== null) {
+            clearTimeout(livewireLockTimer);
+            livewireLockTimer = null;
+        }
+        activeLockY = window.scrollY;
+        activeLockX = window.scrollX;
+        lockUntil = Date.now() + 120;
+    };
+
+    const scheduleLockCheck = (delay = 60) => {
+        if (livewireLockTimer !== null) {
+            clearTimeout(livewireLockTimer);
+        }
+        livewireLockTimer = setTimeout(() => {
+            livewireLockTimer = null;
+            applyLivewireLock();
+        }, delay);
     };
 
     const attachLivewireGuard = () => {
@@ -720,31 +781,34 @@
         if (typeof window.Livewire.interceptMessage === 'function') {
             window.Livewire.interceptMessage(({ onSuccess }) => {
                 const startHref = location.href;
+                const startHash = location.hash;
                 onSuccess(({ payload, onMorphed, onRender }) => {
-                    if (payload?.effects?.redirect || location.href !== startHref) return;
-                    activeLockY = window.scrollY;
-                    activeLockX = window.scrollX;
-                    lockUntil = Date.now() + 350;
+                    if (location.href !== startHref || location.hash !== startHash || shouldSkipLock(payload?.effects, payload?.snapshot)) {
+                        return;
+                    }
+                    startLock();
                     onMorphed(() => {
                         applyLivewireLock();
                         requestAnimationFrame(applyLivewireLock);
                     });
                     onRender(() => {
                         applyLivewireLock();
-                        restoreTimers.push(setTimeout(applyLivewireLock, 90));
+                        scheduleLockCheck(60);
                     });
                 });
             });
         } else if (typeof window.Livewire.hook === 'function') {
             window.Livewire.hook('commit', ({ succeed }) => {
                 const startHref = location.href;
-                succeed(() => {
-                    if (location.href !== startHref) return;
-                    activeLockY = window.scrollY;
-                    activeLockX = window.scrollX;
-                    lockUntil = Date.now() + 350;
+                const startHash = location.hash;
+                succeed(({ snapshot, effects }) => {
+                    if (location.href !== startHref || location.hash !== startHash || shouldSkipLock(effects, snapshot)) {
+                        return;
+                    }
+                    startLock();
                     queueMicrotask(applyLivewireLock);
                     requestAnimationFrame(applyLivewireLock);
+                    scheduleLockCheck(60);
                 });
             });
         }

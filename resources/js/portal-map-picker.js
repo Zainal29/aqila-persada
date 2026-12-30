@@ -186,7 +186,7 @@ window.createPortalMap = (container, config = {}) => {
 
     const primaryColor = config.markerColor || '#6b2380';
     const secondaryPulse = Boolean(config.secondaryPulse);
-    const secondaryColor = config.secondaryColor || (secondaryPulse ? '#16a34a' : '#2f6e1f');
+    const secondaryColor = config.secondaryColor || (secondaryPulse ? '#16a34a' : '#276318');
     const showRouteLine = config.showRouteLine !== false;
 
     let currentRadius = Number.isFinite(Number(config.radiusMeters)) && Number(config.radiusMeters) > 0
@@ -317,7 +317,7 @@ window.createPortalMap = (container, config = {}) => {
             };
             const routeColor = isSat
                 ? (secondaryPulse ? '#4ade80' : '#86efac')
-                : (secondaryPulse ? '#16a34a' : '#2f6e1f');
+                : (secondaryPulse ? '#16a34a' : '#276318');
 
             const existingRoute = map.getSource('aqila-route-source');
             if (existingRoute) {
@@ -372,7 +372,7 @@ window.createPortalMap = (container, config = {}) => {
     map.on('style.load', () => {
         try {
             syncOverlays();
-        } catch {}
+        } catch (err) { console.warn('Gagal menyinkronkan overlay peta:', err); }
     });
 
     if (hasInitial || hasSecondary) {
@@ -386,7 +386,7 @@ window.createPortalMap = (container, config = {}) => {
                 radiusCenterLng = lng;
                 try {
                     syncOverlays();
-                } catch {}
+                } catch (err) { console.warn('Gagal menyinkronkan overlay peta:', err); }
             }
         };
 
@@ -410,7 +410,7 @@ window.createPortalMap = (container, config = {}) => {
         mapLoaded = true;
         try {
             syncOverlays();
-        } catch {}
+        } catch (err) { console.warn('Gagal menyinkronkan overlay peta:', err); }
         config.onReady?.();
     });
 
@@ -442,7 +442,7 @@ window.createPortalMap = (container, config = {}) => {
                 radiusCenterLng = nLng;
                 try {
                     syncOverlays();
-                } catch {}
+                } catch (err) { console.warn('Gagal menyinkronkan overlay peta:', err); }
             }
             if (currentRadius > 0 && zoom === null) {
                 const b = new LngLatBounds();
@@ -461,7 +461,7 @@ window.createPortalMap = (container, config = {}) => {
             currentRadius = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
             try {
                 syncOverlays();
-            } catch {}
+            } catch (err) { console.warn('Gagal menyinkronkan overlay peta:', err); }
             if (shouldFit && currentRadius > 0 && isValidCoord(radiusCenterLat, radiusCenterLng)) {
                 const b = new LngLatBounds();
                 extendBoundsWithCircle(b, radiusCenterLng, radiusCenterLat, currentRadius);

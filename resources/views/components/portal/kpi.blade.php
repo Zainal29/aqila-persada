@@ -29,7 +29,7 @@
     <a
         href="{{ $href }}"
         wire:navigate
-        {{ $attributes->merge(['class' => $baseClasses.' transition duration-200 hover:-translate-y-0.5 hover:border-aqila-purple/40 hover:shadow-md']) }}
+        {{ $attributes->merge(['class' => $baseClasses.' transition duration-200 motion-safe:hover:-translate-y-0.5 hover:border-aqila-purple/40 hover:shadow-md']) }}
     >
         <div class="flex items-start justify-between gap-3">
             <p class="text-xs font-bold uppercase tracking-wide text-ink-slate/65">{{ $label }}</p>

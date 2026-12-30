@@ -142,7 +142,7 @@
             showRouteLine: @js((bool) $showRouteLine),
             zoom: Number(@js($zoom)),
             mapStyle: @js($defaultStyle === 'satellite' ? 'satellite' : 'street'),
-            copied: false,
+            copied: false, _copyTimer: null, copyFailed: false,
             mapError: false,
             _onReady: null,
             _readyTimer: null,
@@ -173,7 +173,7 @@
 
             destroy() {
                 if (this._onReady) window.removeEventListener('portal-map-picker:ready', this._onReady);
-                if (this._readyTimer) clearTimeout(this._readyTimer);
+                if (this._readyTimer) clearTimeout(this._readyTimer); if (this._copyTimer) clearTimeout(this._copyTimer);
                 const el = this.$refs.mapContainer;
                 if (el?.__portalMapCtrl) {
                     el.__portalMapCtrl.destroy();
@@ -225,9 +225,9 @@
                 const text = this.latText + ', ' + this.lngText;
                 if (navigator.clipboard?.writeText) {
                     navigator.clipboard.writeText(text).then(() => {
-                        this.copied = true;
-                        setTimeout(() => { this.copied = false; }, 1800);
-                    }).catch(() => {});
+                        clearTimeout(this._copyTimer); this.copyFailed = false; this.copied = true;
+                        this._copyTimer = setTimeout(() => { this.copied = false; }, 1800);
+                    }).catch((err) => { console.warn('Gagal menyalin koordinat:', err); clearTimeout(this._copyTimer); this.copied = false; this.copyFailed = true; this._copyTimer = setTimeout(() => { this.copyFailed = false; }, 2200); });
                 }
             }
         }"
@@ -247,10 +247,10 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <div class="inline-flex rounded-xl border border-muted-border bg-white p-0.5 shadow-xs">
+                <div class="inline-flex rounded-xl border border-muted-border bg-white p-0.5 shadow-xs" role="group" aria-label="{{ __('Jenis tampilan peta') }}">
                     <button
                         type="button"
-                        @click="setMapStyle('street')"
+                        @click="setMapStyle('street')" :aria-pressed="(mapStyle === 'street').toString()"
                         :class="mapStyle === 'street' ? 'bg-deep-violet text-white shadow-xs' : 'text-ink-slate/75 hover:text-ink-slate'"
                         class="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-3 py-1 text-xs font-bold transition duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-aqila-purple focus-visible:ring-offset-1 sm:min-h-8 sm:px-2.5"
                     >
@@ -258,7 +258,7 @@
                     </button>
                     <button
                         type="button"
-                        @click="setMapStyle('satellite')"
+                        @click="setMapStyle('satellite')" :aria-pressed="(mapStyle === 'satellite').toString()"
                         :class="mapStyle === 'satellite' ? 'bg-deep-violet text-white shadow-xs' : 'text-ink-slate/75 hover:text-ink-slate'"
                         class="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-3 py-1 text-xs font-bold transition duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-aqila-purple focus-visible:ring-offset-1 sm:min-h-8 sm:px-2.5"
                     >
@@ -271,7 +271,7 @@
                     @click="copyCoords()"
                     class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-muted-border bg-white px-3 py-1.5 text-xs font-bold text-ink-slate/85 shadow-xs transition duration-150 hover:bg-soft-lavender/60 hover:text-deep-violet focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-aqila-purple focus-visible:ring-offset-2 sm:min-h-9 sm:px-2.5"
                 >
-                    <span x-text="copied ? 'Tersalin' : 'Salin'"></span>
+                    <span x-text="copied ? 'Tersalin' : (copyFailed ? 'Gagal' : 'Salin')"></span>
                 </button>
 
                 @if ($directionsUrl !== null)
