@@ -71,7 +71,7 @@ new #[Title('Halaman Informasi')] #[Layout('layouts::public')] class extends Com
     </a>
 
     <header class="aqila-enter rounded-2xl border border-muted-border bg-white p-6 shadow-xs sm:p-8">
-        <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-xs font-bold uppercase tracking-wider text-deep-violet">
+        <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-xs font-bold uppercase tracking-wide text-deep-violet">
             Informasi Resmi
         </span>
         <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-ink-slate sm:text-4xl">

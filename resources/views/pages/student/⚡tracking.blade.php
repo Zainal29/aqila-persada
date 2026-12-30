@@ -76,7 +76,7 @@ new #[Title('Lacak Mentor Privat')] #[Layout('layouts::public')] class extends C
 
         <div class="relative flex flex-wrap items-center justify-between gap-4">
             <div class="max-w-2xl space-y-2">
-                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint">
+                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-light-mint">
                     Portal Siswa
                 </span>
                 <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
@@ -133,7 +133,7 @@ new #[Title('Lacak Mentor Privat')] #[Layout('layouts::public')] class extends C
 
                 <div class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                     <div class="rounded-xl border border-muted-border bg-lavender-gray/60 p-4">
-                        <div class="text-xs font-bold uppercase tracking-wider text-deep-violet">{{ __('Koordinat Mentor Terbaru') }}</div>
+                        <div class="text-xs font-bold uppercase tracking-wide text-deep-violet">{{ __('Koordinat Mentor Terbaru') }}</div>
                         @if ($tracking !== null)
                             <div class="mt-1.5 font-bold tabular-nums text-ink-slate">
                                 {{ $tracking->lat }}, {{ $tracking->lng }}
@@ -147,7 +147,7 @@ new #[Title('Lacak Mentor Privat')] #[Layout('layouts::public')] class extends C
                     </div>
 
                     <div class="rounded-xl border border-muted-border bg-lavender-gray/60 p-4">
-                        <div class="text-xs font-bold uppercase tracking-wider text-deep-violet">{{ __('Titik Tujuan Rumah Anda') }}</div>
+                        <div class="text-xs font-bold uppercase tracking-wide text-deep-violet">{{ __('Titik Tujuan Rumah Anda') }}</div>
                         <div class="mt-1.5 font-bold tabular-nums text-ink-slate">
                             @if ($session->order?->student_lat !== null && $session->order?->student_lng !== null)
                                 {{ $session->order->student_lat }}, {{ $session->order->student_lng }}

@@ -358,7 +358,7 @@ new #[Title('Program Afiliator')] #[Layout('layouts::public')] class extends Com
 
                 <div class="hidden overflow-x-auto rounded-xl border border-muted-border md:block">
                     <table class="w-full text-left text-sm">
-                        <thead class="border-b border-muted-border bg-lavender-gray/70 text-xs font-bold uppercase tracking-wider text-ink-slate/70">
+                        <thead class="border-b border-muted-border bg-lavender-gray/70 text-xs font-bold uppercase tracking-wide text-ink-slate/70">
                             <tr>
                                 <th class="px-4 py-3 whitespace-nowrap">{{ __('Tanggal') }}</th>
                                 <th class="px-4 py-3 whitespace-nowrap">{{ __('Pesanan') }}</th>

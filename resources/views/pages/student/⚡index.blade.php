@@ -103,7 +103,7 @@ new #[Title('Dasbor Siswa')] #[Layout('layouts::public')] class extends Componen
 
         <div class="relative flex flex-wrap items-center justify-between gap-5">
             <div class="max-w-2xl space-y-2">
-                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint">
+                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-light-mint">
                     Portal Siswa
                 </span>
                 <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
@@ -137,7 +137,7 @@ new #[Title('Dasbor Siswa')] #[Layout('layouts::public')] class extends Componen
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs transition hover:border-aqila-purple/35">
-            <span class="inline-flex items-center rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-deep-violet">
+            <span class="inline-flex items-center rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-deep-violet">
                 {{ __('Sisa Kuota Sesi Aktif') }}
             </span>
             <div class="mt-3 text-3xl font-extrabold tabular-nums text-ink-slate">{{ $this->remainingSessions }}</div>
@@ -147,7 +147,7 @@ new #[Title('Dasbor Siswa')] #[Layout('layouts::public')] class extends Componen
         </div>
 
         <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs transition hover:border-aqila-purple/35">
-            <span class="inline-flex items-center rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-deep-violet">
+            <span class="inline-flex items-center rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-deep-violet">
                 {{ __('Tagihan Terbuka') }}
             </span>
             <div class="mt-3 text-3xl font-extrabold tabular-nums text-ink-slate">{{ $this->openInvoices->count() }}</div>
@@ -157,7 +157,7 @@ new #[Title('Dasbor Siswa')] #[Layout('layouts::public')] class extends Componen
         </div>
 
         <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs transition hover:border-aqila-purple/35">
-            <span class="inline-flex items-center rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-deep-violet">
+            <span class="inline-flex items-center rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-deep-violet">
                 {{ __('Akses Materi & Rapor QR') }}
             </span>
             <div class="mt-3">

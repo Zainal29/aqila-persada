@@ -25,19 +25,19 @@
             <div class="p-6 sm:p-8">
                 <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="rounded-xl border border-muted-border/70 bg-lavender-gray p-4">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-ink-slate/60">{{ __('Nama Siswa') }}</dt>
+                        <dt class="text-xs font-bold uppercase tracking-wide text-ink-slate/60">{{ __('Nama Siswa') }}</dt>
                         <dd class="mt-1 text-base font-extrabold text-ink-slate">{{ $studentName }}</dd>
                     </div>
                     <div class="rounded-xl border border-muted-border/70 bg-lavender-gray p-4">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-ink-slate/60">{{ __('Jenjang') }}</dt>
+                        <dt class="text-xs font-bold uppercase tracking-wide text-ink-slate/60">{{ __('Jenjang') }}</dt>
                         <dd class="mt-1 text-base font-bold text-deep-violet">{{ $gradeLevel }}</dd>
                     </div>
                     <div class="rounded-xl border border-muted-border/70 bg-lavender-gray p-4">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-ink-slate/60">{{ __('Tanggal Terbit') }}</dt>
+                        <dt class="text-xs font-bold uppercase tracking-wide text-ink-slate/60">{{ __('Tanggal Terbit') }}</dt>
                         <dd class="mt-1 text-sm font-bold text-ink-slate">{{ $issuedAt->translatedFormat('d M Y, H:i') }}</dd>
                     </div>
                     <div class="rounded-xl border border-muted-border/70 bg-lavender-gray p-4">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-ink-slate/60">{{ __('Status Pesanan') }}</dt>
+                        <dt class="text-xs font-bold uppercase tracking-wide text-ink-slate/60">{{ __('Status Pesanan') }}</dt>
                         <dd class="mt-1 text-sm font-bold text-persada-green-ink">{{ \App\Support\StatusLabel::order($orderStatus) }}</dd>
                     </div>
                 </dl>

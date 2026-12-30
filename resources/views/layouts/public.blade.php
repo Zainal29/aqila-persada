@@ -532,7 +532,7 @@
                 </div>
 
                 <div class="space-y-3">
-                    <p class="text-xs font-bold uppercase tracking-wider text-light-mint">Navigasi</p>
+                    <p class="text-xs font-bold uppercase tracking-wide text-light-mint">Navigasi</p>
                     <ul class="space-y-0.5 text-sm text-white/80 lg:space-y-2">
                         <li><a href="{{ route('home') }}" class="inline-flex min-h-11 items-center transition hover:text-light-mint lg:min-h-0" wire:navigate>Beranda</a></li>
                         <li><a href="{{ route('booking.create') }}" class="inline-flex min-h-11 items-center transition hover:text-light-mint lg:min-h-0" wire:navigate>Pesan Kelas</a></li>
@@ -543,7 +543,7 @@
                 </div>
 
                 <div class="space-y-3">
-                    <p class="text-xs font-bold uppercase tracking-wider text-light-mint">Informasi</p>
+                    <p class="text-xs font-bold uppercase tracking-wide text-light-mint">Informasi</p>
                     @if ($footerPages->isNotEmpty())
                         <ul class="space-y-0.5 text-sm text-white/80 lg:space-y-2">
                             @foreach ($footerPages as $footerPage)

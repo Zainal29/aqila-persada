@@ -1181,7 +1181,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                     <x-app-logo-icon class="size-7 object-contain" />
                                 </span>
                                 <div class="leading-tight">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-ink-slate/55">Ringkasan Layanan</p>
+                                    <p class="text-[11px] font-bold uppercase tracking-wide text-ink-slate/55">Ringkasan Layanan</p>
                                     <p class="font-display text-base font-bold text-ink-slate">Mode Belajar Aqila</p>
                                 </div>
                             </div>
@@ -1328,7 +1328,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
     {{-- 2. MATA PELAJARAN (Marquee kalem & halus) --}}
     <div class="border-b border-muted-border bg-white">
         <div class="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-8 lg:px-10">
-            <span class="shrink-0 text-[11px] font-bold uppercase tracking-wider text-ink-slate/55">Mata Pelajaran</span>
+            <span class="shrink-0 text-[11px] font-bold uppercase tracking-wide text-ink-slate/55">Mata Pelajaran</span>
             <div class="aqila-marquee ap-subject-marquee min-w-0 flex-1">
                 @for ($track = 0; $track < 2; $track++)
                     <div class="aqila-marquee-group" @if ($track === 1) aria-hidden="true" @endif>
@@ -1349,7 +1349,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div data-ap-reveal class="mb-10 flex flex-wrap items-end justify-between gap-6">
                 <div class="max-w-2xl space-y-2.5">
-                    <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-deep-violet">
+                    <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-deep-violet">
                         Tentang &amp; Format Belajar
                     </span>
                     <h2 class="font-display text-2xl font-bold leading-tight tracking-tight text-ink-slate sm:text-3xl">
@@ -1465,7 +1465,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div data-ap-reveal class="flex flex-wrap items-end justify-between gap-6 pb-10">
                 <div class="space-y-2">
-                    <span class="inline-flex items-center rounded-full bg-light-mint px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-persada-green-ink">
+                    <span class="inline-flex items-center rounded-full bg-light-mint px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-persada-green-ink">
                         Jenjang Pendidikan
                     </span>
                     <h2 class="font-display text-2xl font-bold leading-tight tracking-tight text-ink-slate sm:text-3xl">
@@ -1510,7 +1510,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                             class="ap-stack-panel ap-level-panel {{ $isGreen ? 'is-green' : '' }} p-6 sm:p-8"
                         >
                             <div class="flex flex-wrap items-center justify-between gap-3">
-                                <span class="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider {{ $isGreen ? 'bg-light-mint text-persada-green-ink' : 'bg-soft-lavender text-deep-violet' }}">
+                                <span class="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide {{ $isGreen ? 'bg-light-mint text-persada-green-ink' : 'bg-soft-lavender text-deep-violet' }}">
                                     {{ $level['focus'] }}
                                 </span>
                                 <span class="text-xs font-semibold tabular-nums text-ink-slate/60">{{ $level['num'] }} &middot; {{ $level['age'] }}</span>
@@ -1563,7 +1563,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
     <section id="formula-3t" class="ap-surface-plum w-full text-white">
         <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div data-ap-reveal class="max-w-2xl space-y-3 pb-12">
-                <p class="ap-hero-mint text-xs font-bold uppercase tracking-wider">Formula Belajar 3T</p>
+                <p class="ap-hero-mint text-xs font-bold uppercase tracking-wide">Formula Belajar 3T</p>
                 <h2 class="font-display text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">
                     Bukan sekadar hafalan, tapi pendampingan utuh.
                 </h2>
@@ -1643,7 +1643,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div data-ap-reveal class="flex flex-wrap items-end justify-between gap-6 pb-6">
                 <div class="space-y-2">
-                    <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-deep-violet">
+                    <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-deep-violet">
                         Katalog Program
                     </span>
                     <h2 class="font-display text-2xl font-bold leading-tight tracking-tight text-ink-slate sm:text-3xl">
@@ -1755,7 +1755,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                             <div class="flex flex-1 flex-col justify-between p-6">
                                 <div class="space-y-3">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider {{ $isPrivate ? 'bg-light-mint text-persada-green-ink' : 'bg-soft-lavender text-deep-violet' }}">
+                                        <span class="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide {{ $isPrivate ? 'bg-light-mint text-persada-green-ink' : 'bg-soft-lavender text-deep-violet' }}">
                                             {{ $isPrivate ? 'Privat' : 'Reguler' }}
                                         </span>
                                         <span class="rounded-full border border-muted-border bg-lavender-gray px-2.5 py-0.5 text-xs font-semibold text-ink-slate/70">
@@ -1822,7 +1822,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
                 <div data-ap-reveal class="mb-10 flex flex-wrap items-end justify-between gap-4">
                     <div class="space-y-2">
-                        <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-deep-violet">
+                        <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-deep-violet">
                             Cerita Mereka
                         </span>
                         <h2 class="font-display text-2xl font-bold leading-tight tracking-tight text-ink-slate sm:text-3xl">
@@ -1889,7 +1889,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
                 <div data-ap-reveal class="flex flex-wrap items-end justify-between gap-6 pb-10">
                     <div class="space-y-2">
-                        <span class="inline-flex items-center rounded-full bg-light-mint px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-persada-green-ink">
+                        <span class="inline-flex items-center rounded-full bg-light-mint px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-persada-green-ink">
                             Pustaka Edukasi
                         </span>
                         <h2 class="font-display text-2xl font-bold leading-tight tracking-tight text-ink-slate sm:text-3xl">
@@ -1929,7 +1929,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                     </div>
                                 @else
                                     <div class="ap-surface-plum flex aspect-[16/9] w-full flex-col justify-between p-7 text-white">
-                                        <span class="w-fit rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
+                                        <span class="w-fit rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
                                             {{ filled($leadPost->category) ? $leadPost->category : 'Artikel Edukasi' }}
                                         </span>
                                         <p class="font-display max-w-md text-xl font-bold leading-snug sm:text-2xl">{{ $leadPost->title }}</p>
@@ -1939,7 +1939,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                             <div class="space-y-2.5 p-6">
                                 <div class="flex flex-wrap items-center gap-2 text-xs text-ink-slate/60">
                                     @if (filled($leadPost->category))
-                                        <span class="font-bold uppercase tracking-wider text-deep-violet">{{ $leadPost->category }}</span>
+                                        <span class="font-bold uppercase tracking-wide text-deep-violet">{{ $leadPost->category }}</span>
                                         <span aria-hidden="true">&middot;</span>
                                     @endif
                                     @if ($leadPost->published_at !== null)
@@ -1985,7 +1985,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                     <div class="space-y-2 p-6">
                                         <div class="flex flex-wrap items-center gap-2 text-xs text-ink-slate/60">
                                             @if (filled($post->category))
-                                                <span class="font-bold uppercase tracking-wider text-deep-violet">{{ $post->category }}</span>
+                                                <span class="font-bold uppercase tracking-wide text-deep-violet">{{ $post->category }}</span>
                                                 <span aria-hidden="true">&middot;</span>
                                             @endif
                                             @if ($post->published_at !== null)
@@ -2031,7 +2031,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                         </div>
                                     @else
                                         <div class="ap-surface-plum flex aspect-video w-full items-end p-5 text-white">
-                                            <span class="rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
+                                            <span class="rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
                                                 {{ filled($post->category) ? $post->category : 'Artikel Edukasi' }}
                                             </span>
                                         </div>
@@ -2040,7 +2040,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                 <div class="space-y-2 p-6">
                                     <div class="flex flex-wrap items-center gap-2 text-xs text-ink-slate/60">
                                         @if (filled($post->category))
-                                            <span class="font-bold uppercase tracking-wider text-deep-violet">{{ $post->category }}</span>
+                                            <span class="font-bold uppercase tracking-wide text-deep-violet">{{ $post->category }}</span>
                                             <span aria-hidden="true">&middot;</span>
                                         @endif
                                         @if ($post->published_at !== null)
@@ -2070,7 +2070,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             <div class="mx-auto grid max-w-7xl gap-10 px-5 pt-16 sm:px-8 sm:pt-20 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-10">
                 <div data-ap-reveal class="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
                     <div class="space-y-2">
-                        <span class="inline-flex items-center rounded-full bg-light-mint px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-persada-green-ink">
+                        <span class="inline-flex items-center rounded-full bg-light-mint px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-persada-green-ink">
                             Bantuan &amp; Wilayah
                         </span>
                         <h2 class="font-display text-2xl font-bold leading-tight tracking-tight text-ink-slate sm:text-3xl">
@@ -2088,7 +2088,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
 
                     @if ($serviceAreas !== [])
                         <div class="rounded-2xl border border-muted-border bg-lavender-gray p-5">
-                            <h3 class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-slate/60">
+                            <h3 class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-slate/60">
                                 <flux:icon.map-pin class="size-3.5 text-persada-green-ink" />
                                 Wilayah Layanan Semarang
                             </h3>
@@ -2154,7 +2154,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                 </div>
 
                 <div class="relative z-10 max-w-xl space-y-3">
-                    <p class="ap-hero-mint text-xs font-bold uppercase tracking-wider">Pendaftaran Online</p>
+                    <p class="ap-hero-mint text-xs font-bold uppercase tracking-wide">Pendaftaran Online</p>
                     <h2 class="font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
                         Siap mulai belajar di Bimbel Aqila Persada?
                     </h2>

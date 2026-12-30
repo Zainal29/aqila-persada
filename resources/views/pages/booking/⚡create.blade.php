@@ -2494,7 +2494,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
         >
             <div style="--enter-i: 1" class="aqila-enter flex flex-wrap items-end justify-between gap-2">
                 <div class="space-y-1">
-                    <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-deep-violet">
+                    <span class="inline-flex items-center rounded-full bg-soft-lavender px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-deep-violet">
                         Katalog Program
                     </span>
                     <h2 id="daftar-paket-heading" class="text-2xl font-extrabold tracking-tight text-ink-slate">
@@ -2713,7 +2713,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
                             class="aqila-enter flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-aqila-purple/30 bg-soft-lavender/35 p-4 sm:p-5"
                         >
                             <div class="space-y-2">
-                                <div class="text-xs font-bold uppercase tracking-wider text-deep-violet">
+                                <div class="text-xs font-bold uppercase tracking-wide text-deep-violet">
                                     {{ __('Paket Terpilih') }}
                                 </div>
                                 <div class="text-lg font-extrabold text-ink-slate">
@@ -3928,7 +3928,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
 
                             @if ($this->openInvoices->isNotEmpty())
                                 <div class="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50/75 p-3.5">
-                                    <div class="text-xs font-bold uppercase tracking-wider text-amber-800">
+                                    <div class="text-xs font-bold uppercase tracking-wide text-amber-800">
                                         {{ __('Tagihan Aktif Anda') }}
                                     </div>
                                     <ul class="space-y-1.5">
