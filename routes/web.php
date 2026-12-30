@@ -8,8 +8,6 @@ use App\Http\Controllers\PayoutProofController;
 use App\Http\Controllers\ReportVerificationController;
 use App\Http\Controllers\SessionNoShowPhotoController;
 use App\Http\Controllers\SitemapController;
-use App\Http\Controllers\Webhooks\XenditWebhookController;
-use App\Http\Middleware\VerifyXenditWebhookToken;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -55,10 +53,6 @@ Route::get('/pencairan/mentor/{payout}/bukti', [PayoutProofController::class, 's
 Route::get('/afiliator', fn () => redirect()->route('student.affiliate'))
     ->middleware(['auth', 'portal.web', 'portal.student'])
     ->name('affiliate.portal');
-
-Route::post('/webhooks/xendit', XenditWebhookController::class)
-    ->middleware([VerifyXenditWebhookToken::class, 'throttle:60,1'])
-    ->name('webhooks.xendit');
 
 Route::middleware(['auth', 'portal.web', 'portal.student'])->prefix('siswa')->group(function () {
     Route::livewire('/', 'pages::student.index')->name('student.dashboard');
