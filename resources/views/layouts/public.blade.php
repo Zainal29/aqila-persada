@@ -39,10 +39,10 @@
     };
 
     $userRoleBadgeClasses = match (true) {
-        $isBlockedUser => 'bg-rose-100 text-rose-700',
+        $isBlockedUser => 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200',
         $showAdminLink => 'bg-deep-violet text-white',
         $isMentorRole => 'bg-aqila-purple/15 text-deep-violet',
-        $isAffiliateOnly => 'bg-amber-100 text-amber-800',
+        $isAffiliateOnly => 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200',
         default => 'bg-light-mint text-persada-green-ink',
     };
 
@@ -267,7 +267,7 @@
                         <a
                             href="{{ route('branches.index') }}"
                             @if (request()->routeIs('branches.*')) aria-current="page" @endif
-                            class="rounded-full px-3 py-1.5 text-sm font-medium transition duration-200 {{ request()->routeIs('branches.*') ? 'bg-white/15 text-white' : 'text-white/90 hover:bg-white/10 hover:text-white' }}"
+                            class="inline-flex min-h-10 items-center rounded-full px-3 py-2 text-sm font-medium transition duration-200 {{ request()->routeIs('branches.*') ? 'bg-white/15 text-white' : 'text-white/90 hover:bg-white/10 hover:text-white' }}"
                             wire:navigate
                         >
                             {{ __('Cabang') }}
@@ -279,7 +279,7 @@
                                 @click="openMenu = openMenu === 'info' ? null : 'info'"
                                 :aria-expanded="(openMenu === 'info').toString()"
                                 aria-haspopup="menu"
-                                class="inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium transition duration-200 {{ $isInfoActive ? 'bg-white/15 text-white' : 'text-white/90 hover:bg-white/10 hover:text-white' }}"
+                                class="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-full px-3 py-2 text-sm font-medium transition duration-200 {{ $isInfoActive ? 'bg-white/15 text-white' : 'text-white/90 hover:bg-white/10 hover:text-white' }}"
                             >
                                 {{ __('Informasi') }}
                                 <svg
@@ -303,14 +303,14 @@
                                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                                 x-transition:leave-end="opacity-0 translate-y-1 scale-95"
                                 role="menu"
-                                class="absolute left-0 top-full z-50 mt-2.5 w-56 origin-top-left rounded-2xl border border-muted-border bg-white p-1.5 shadow-xl shadow-deep-violet/15 dark:shadow-black/40"
+                                class="absolute left-0 top-full z-50 mt-2.5 w-56 origin-top-left rounded-2xl border border-muted-border bg-white p-1.5 shadow-xl shadow-deep-violet/15"
                             >
                                 <a
                                     href="{{ $onHomePage ? '#program' : route('home').'#program' }}"
                                     role="menuitem"
                                     @click="openMenu = null"
                                     @if (! $onHomePage) wire:navigate @endif
-                                    class="flex items-center rounded-xl px-3 py-2 text-sm font-medium text-ink-slate transition duration-150 hover:bg-soft-lavender hover:text-deep-violet"
+                                    class="flex min-h-10 items-center rounded-xl px-3 py-2 text-sm font-medium text-ink-slate transition duration-150 hover:bg-soft-lavender hover:text-deep-violet"
                                 >
                                     {{ __('Program & Paket') }}
                                 </a>
@@ -319,7 +319,7 @@
                                     role="menuitem"
                                     @click="openMenu = null"
                                     @if (! $onHomePage) wire:navigate @endif
-                                    class="flex items-center rounded-xl px-3 py-2 text-sm font-medium text-ink-slate transition duration-150 hover:bg-soft-lavender hover:text-deep-violet"
+                                    class="flex min-h-10 items-center rounded-xl px-3 py-2 text-sm font-medium text-ink-slate transition duration-150 hover:bg-soft-lavender hover:text-deep-violet"
                                 >
                                     {{ __('Formula 3T') }}
                                 </a>
@@ -329,7 +329,7 @@
                                     role="menuitem"
                                     @click="openMenu = null"
                                     @if (request()->routeIs('blog.*')) aria-current="page" @endif
-                                    class="flex items-center rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('blog.*') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
+                                    class="flex min-h-10 items-center rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('blog.*') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
                                     wire:navigate
                                 >
                                     {{ __('Blog & Artikel') }}
@@ -339,7 +339,7 @@
                                     role="menuitem"
                                     @click="openMenu = null"
                                     @if (request()->routeIs('faq.*')) aria-current="page" @endif
-                                    class="flex items-center rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('faq.*') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
+                                    class="flex min-h-10 items-center rounded-xl px-3 py-2 text-sm transition duration-150 {{ request()->routeIs('faq.*') ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
                                     wire:navigate
                                 >
                                     {{ __('FAQ & Testimoni') }}
@@ -355,7 +355,7 @@
                                             role="menuitem"
                                             @click="openMenu = null"
                                             @if ($isCurrentPage) aria-current="page" @endif
-                                            class="flex items-center rounded-xl px-3 py-2 text-sm transition duration-150 {{ $isCurrentPage ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
+                                            class="flex min-h-10 items-center rounded-xl px-3 py-2 text-sm transition duration-150 {{ $isCurrentPage ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
                                             wire:navigate
                                         >
                                             {{ $footerPage->title }}
@@ -374,7 +374,7 @@
                                     aria-haspopup="menu"
                                     aria-label="{{ __('Menu profil akun') }}"
                                     title="{{ $authUser->name }}"
-                                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border p-0.5 pr-2 transition duration-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-light-mint {{ $isPortalActive ? 'border-light-mint/70 bg-white/20 text-white' : 'border-white/25 bg-white/10 text-white/90 hover:bg-white/20 hover:text-white' }}"
+                                    class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border p-0.5 pr-2 transition duration-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-light-mint {{ $isPortalActive ? 'border-light-mint/70 bg-white/20 text-white' : 'border-white/25 bg-white/10 text-white/90 hover:bg-white/20 hover:text-white' }}"
                                 >
                                     <span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-xs font-extrabold text-deep-violet shadow-xs">
                                         @if ($authAvatarUrl !== null)
@@ -404,7 +404,7 @@
                                     x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                                     x-transition:leave-end="opacity-0 translate-y-1 scale-95"
                                     role="menu"
-                                    class="absolute right-0 top-full z-50 mt-2.5 w-64 origin-top-right rounded-2xl border border-muted-border bg-white p-2 shadow-xl shadow-deep-violet/15 dark:shadow-black/40"
+                                    class="absolute right-0 top-full z-50 mt-2.5 w-64 origin-top-right rounded-2xl border border-muted-border bg-white p-2 shadow-xl shadow-deep-violet/15"
                                 >
                                     <div class="mb-1.5 flex items-center gap-3 rounded-xl bg-soft-lavender/65 p-3">
                                         <span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-deep-violet text-sm font-extrabold text-white shadow-xs">
@@ -417,7 +417,7 @@
                                         <div class="min-w-0 flex-1">
                                             <p class="truncate text-sm font-bold text-ink-slate">{{ $authUser->name }}</p>
                                             <p class="truncate text-xs text-ink-slate/65">{{ $authUser->email }}</p>
-                                            <span class="mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide {{ $userRoleBadgeClasses }}">
+                                            <span class="mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide {{ $userRoleBadgeClasses }}">
                                                 {{ $userRoleLabel }}
                                             </span>
                                         </div>
@@ -430,7 +430,7 @@
                                             @click="openMenu = null"
                                             @if ($link['active']) aria-current="page" @endif
                                             @if ($link['navigate']) wire:navigate @endif
-                                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ $link['active'] ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
+                                            class="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ $link['active'] ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
                                         >
                                             <x-portal.icon :name="$link['icon']" size="size-4" class="opacity-75" />
                                             {{ __($link['label']) }}
@@ -446,7 +446,7 @@
                                                 @click="openMenu = null"
                                                 @if ($link['active']) aria-current="page" @endif
                                                 wire:navigate
-                                                class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ $link['active'] ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
+                                                class="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition duration-150 {{ $link['active'] ? 'bg-soft-lavender font-semibold text-deep-violet' : 'font-medium text-ink-slate hover:bg-soft-lavender hover:text-deep-violet' }}"
                                             >
                                                 <x-portal.icon :name="$link['icon']" size="size-4" class="opacity-75" />
                                                 {{ __($link['label']) }}
@@ -460,7 +460,7 @@
                                         <button
                                             type="submit"
                                             role="menuitem"
-                                            class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-rose-600 transition duration-150 hover:bg-rose-50 hover:text-rose-700"
+                                            class="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-rose-700 transition duration-150 hover:bg-rose-50 hover:text-rose-800"
                                         >
                                             <x-portal.icon name="logout" size="size-4" />
                                             {{ __('Keluar') }}
@@ -469,12 +469,12 @@
                                 </div>
                             </div>
                         @else
-                            <a href="{{ route('login') }}" class="rounded-full px-3 py-1.5 text-sm font-semibold text-white/95 transition duration-200 hover:bg-white/10 hover:text-light-mint" wire:navigate>
+                            <a href="{{ route('login') }}" class="inline-flex min-h-10 items-center rounded-full px-3 py-2 text-sm font-semibold text-white/95 transition duration-200 hover:bg-white/10 hover:text-light-mint" wire:navigate>
                                 {{ __('Masuk') }}
                             </a>
                         @endauth
 
-                        <a href="{{ route('booking.create') }}" class="group ml-2 inline-flex items-center gap-1.5 rounded-full bg-persada-green px-4 py-2 text-sm font-bold text-ink-slate shadow-sm transition duration-200 hover:bg-light-mint active:scale-[0.98]" wire:navigate>
+                        <a href="{{ route('booking.create') }}" class="group ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-persada-green px-4 py-2 text-sm font-bold text-ink-slate shadow-sm transition duration-200 hover:bg-light-mint active:scale-[0.98]" wire:navigate>
                             {{ __('Pesan Kelas') }}
                             <svg class="size-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
@@ -483,7 +483,7 @@
                     </nav>
 
                     <div class="flex items-center gap-2 lg:hidden">
-                        <a href="{{ route('booking.create') }}" class="inline-flex items-center rounded-full bg-persada-green px-3.5 py-1.5 text-xs font-bold text-ink-slate transition duration-200 hover:bg-light-mint active:scale-[0.98] sm:text-sm" wire:navigate>
+                        <a href="{{ route('booking.create') }}" class="inline-flex min-h-11 items-center rounded-full bg-persada-green px-4 text-xs font-bold text-ink-slate transition duration-200 hover:bg-light-mint active:scale-[0.98] sm:text-sm" wire:navigate>
                             {{ __('Pesan Kelas') }}
                         </a>
                     </div>
@@ -533,22 +533,22 @@
 
                 <div class="space-y-3">
                     <p class="text-xs font-bold uppercase tracking-wider text-light-mint">Navigasi</p>
-                    <ul class="space-y-2 text-sm text-white/80">
-                        <li><a href="{{ route('home') }}" class="transition hover:text-light-mint" wire:navigate>Beranda</a></li>
-                        <li><a href="{{ route('booking.create') }}" class="transition hover:text-light-mint" wire:navigate>Pesan Kelas</a></li>
-                        <li><a href="{{ route('branches.index') }}" class="transition hover:text-light-mint" wire:navigate>Cabang &amp; Jadwal</a></li>
-                        <li><a href="{{ route('blog.index') }}" class="transition hover:text-light-mint" wire:navigate>Blog &amp; Artikel</a></li>
-                        <li><a href="{{ route('faq.index') }}" class="transition hover:text-light-mint" wire:navigate>FAQ &amp; Testimoni</a></li>
+                    <ul class="space-y-0.5 text-sm text-white/80 lg:space-y-2">
+                        <li><a href="{{ route('home') }}" class="inline-flex min-h-11 items-center transition hover:text-light-mint lg:min-h-0" wire:navigate>Beranda</a></li>
+                        <li><a href="{{ route('booking.create') }}" class="inline-flex min-h-11 items-center transition hover:text-light-mint lg:min-h-0" wire:navigate>Pesan Kelas</a></li>
+                        <li><a href="{{ route('branches.index') }}" class="inline-flex min-h-11 items-center transition hover:text-light-mint lg:min-h-0" wire:navigate>Cabang &amp; Jadwal</a></li>
+                        <li><a href="{{ route('blog.index') }}" class="inline-flex min-h-11 items-center transition hover:text-light-mint lg:min-h-0" wire:navigate>Blog &amp; Artikel</a></li>
+                        <li><a href="{{ route('faq.index') }}" class="inline-flex min-h-11 items-center transition hover:text-light-mint lg:min-h-0" wire:navigate>FAQ &amp; Testimoni</a></li>
                     </ul>
                 </div>
 
                 <div class="space-y-3">
                     <p class="text-xs font-bold uppercase tracking-wider text-light-mint">Informasi</p>
                     @if ($footerPages->isNotEmpty())
-                        <ul class="space-y-2 text-sm text-white/80">
+                        <ul class="space-y-0.5 text-sm text-white/80 lg:space-y-2">
                             @foreach ($footerPages as $footerPage)
                                 <li>
-                                    <a href="{{ route('page.show', $footerPage->slug) }}" class="transition hover:text-light-mint" wire:navigate>
+                                    <a href="{{ route('page.show', $footerPage->slug) }}" class="inline-flex min-h-11 items-center transition hover:text-light-mint lg:min-h-0" wire:navigate>
                                         {{ $footerPage->title }}
                                     </a>
                                 </li>
@@ -624,200 +624,6 @@
         @endpersist
 
         @fluxScripts
-    <!-- ap-scroll-guard -->
-<script>
-(() => {
-    if (window.__apScrollGuardLoaded) return;
-    window.__apScrollGuardLoaded = true;
-
-    const storageKey = () => 'ap_scroll:' + location.pathname + location.search;
-    const navEntry = performance.getEntriesByType?.('navigation')?.[0];
-    const isReload = navEntry?.type === 'reload';
-
-    if ('scrollRestoration' in history && isReload) {
-        history.scrollRestoration = 'manual';
-    }
-
-    const saveScroll = () => {
-        try {
-            sessionStorage.setItem(storageKey(), String(Math.round(window.scrollY)));
-        } catch (_) {}
-    };
-
-    let saveTimer;
-    window.addEventListener('scroll', () => {
-        clearTimeout(saveTimer);
-        saveTimer = setTimeout(saveScroll, 120);
-    }, { passive: true });
-    window.addEventListener('beforeunload', saveScroll);
-    window.addEventListener('pagehide', saveScroll);
-
-    let restoreTimers = [];
-    let livewireLockTimer = null;
-    let activeLockY = null;
-    let activeLockX = null;
-    let lockUntil = 0;
-    let allowScrollUntil = 0;
-
-    const cancelAllLocks = () => {
-        restoreTimers.forEach((id) => clearTimeout(id));
-        restoreTimers = [];
-        if (livewireLockTimer !== null) {
-            clearTimeout(livewireLockTimer);
-            livewireLockTimer = null;
-        }
-        activeLockY = null;
-        activeLockX = null;
-        lockUntil = 0;
-        if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
-    };
-
-    window.addEventListener('ap:allow-scroll', () => {
-        allowScrollUntil = Date.now() + 600;
-        cancelAllLocks();
-    });
-    document.addEventListener('livewire:navigating', cancelAllLocks);
-
-    ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => {
-        window.addEventListener(ev, cancelAllLocks, { passive: true });
-    });
-    window.addEventListener('keydown', (e) => {
-        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
-            cancelAllLocks();
-        }
-    }, { passive: true });
-
-    const restoreOnReload = () => {
-        if (!isReload || location.hash) return;
-        let raw = null;
-        try { raw = sessionStorage.getItem(storageKey()); } catch (_) {}
-        const target = raw !== null ? parseInt(raw, 10) : NaN;
-        if (!Number.isFinite(target) || target < 0) return;
-
-        const apply = () => {
-            const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-            window.scrollTo({ top: Math.min(target, maxY), left: 0, behavior: 'instant' });
-        };
-
-        apply();
-        requestAnimationFrame(apply);
-        restoreTimers.push(setTimeout(apply, 180));
-        restoreTimers.push(setTimeout(apply, 450));
-        window.addEventListener('load', () => {
-            if (restoreTimers.length) apply();
-            if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
-        }, { once: true });
-    };
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', restoreOnReload, { once: true });
-    } else {
-        restoreOnReload();
-    }
-
-    const applyLivewireLock = () => {
-        if (activeLockY === null || activeLockX === null || Date.now() > lockUntil) return;
-        if (Date.now() < allowScrollUntil) {
-            cancelAllLocks();
-            return;
-        }
-        if (Math.abs(window.scrollY - activeLockY) > 4 || Math.abs(window.scrollX - activeLockX) > 4) {
-            const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-            window.scrollTo({
-                top: Math.min(activeLockY, maxY),
-                left: activeLockX,
-                behavior: 'instant',
-            });
-        }
-    };
-
-    const parseSnapshot = (raw) => {
-        if (!raw) return null;
-        if (typeof raw === 'object') return raw;
-        if (typeof raw === 'string') {
-            try { return JSON.parse(raw); } catch (_) { return null; }
-        }
-        return null;
-    };
-
-    const shouldSkipLock = (effects, rawSnapshot) => {
-        if (effects?.redirect) return true;
-        if (Date.now() < allowScrollUntil) return true;
-        if (Array.isArray(effects?.dispatches) && effects.dispatches.some((d) => typeof d?.name === 'string' && /scroll/i.test(d.name))) {
-            return true;
-        }
-        const snapshot = parseSnapshot(rawSnapshot);
-        const errs = snapshot?.memo?.errors;
-        if (errs && typeof errs === 'object' && Object.keys(errs).length > 0) {
-            return true;
-        }
-        return false;
-    };
-
-    const startLock = () => {
-        if (livewireLockTimer !== null) {
-            clearTimeout(livewireLockTimer);
-            livewireLockTimer = null;
-        }
-        activeLockY = window.scrollY;
-        activeLockX = window.scrollX;
-        lockUntil = Date.now() + 120;
-    };
-
-    const scheduleLockCheck = (delay = 60) => {
-        if (livewireLockTimer !== null) {
-            clearTimeout(livewireLockTimer);
-        }
-        livewireLockTimer = setTimeout(() => {
-            livewireLockTimer = null;
-            applyLivewireLock();
-        }, delay);
-    };
-
-    const attachLivewireGuard = () => {
-        if (!window.Livewire || window.__apLwGuardAttached) return;
-        window.__apLwGuardAttached = true;
-
-        if (typeof window.Livewire.interceptMessage === 'function') {
-            window.Livewire.interceptMessage(({ onSuccess }) => {
-                const startHref = location.href;
-                const startHash = location.hash;
-                onSuccess(({ payload, onMorphed, onRender }) => {
-                    if (location.href !== startHref || location.hash !== startHash || shouldSkipLock(payload?.effects, payload?.snapshot)) {
-                        return;
-                    }
-                    startLock();
-                    onMorphed(() => {
-                        applyLivewireLock();
-                        requestAnimationFrame(applyLivewireLock);
-                    });
-                    onRender(() => {
-                        applyLivewireLock();
-                        scheduleLockCheck(60);
-                    });
-                });
-            });
-        } else if (typeof window.Livewire.hook === 'function') {
-            window.Livewire.hook('commit', ({ succeed }) => {
-                const startHref = location.href;
-                const startHash = location.hash;
-                succeed(({ snapshot, effects }) => {
-                    if (location.href !== startHref || location.hash !== startHash || shouldSkipLock(effects, snapshot)) {
-                        return;
-                    }
-                    startLock();
-                    queueMicrotask(applyLivewireLock);
-                    requestAnimationFrame(applyLivewireLock);
-                    scheduleLockCheck(60);
-                });
-            });
-        }
-    };
-
-    document.addEventListener('livewire:init', attachLivewireGuard);
-    attachLivewireGuard();
-})();
-</script>
-<!-- /ap-scroll-guard -->
+    @include('partials.scroll-guard')
 </body>
 </html>
