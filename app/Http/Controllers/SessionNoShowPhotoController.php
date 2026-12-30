@@ -27,7 +27,9 @@ class SessionNoShowPhotoController extends Controller
         $isStudent = $order instanceof Order && $order->student_id === $user->id;
         $mentorProfile = MentorProfile::query()->where('user_id', $user->id)->first();
         $assignedMentorId = $classSession->mentor_id ?? ($order instanceof Order ? $order->mentor_id : null);
-        $isMentor = $mentorProfile instanceof MentorProfile && $assignedMentorId === $mentorProfile->id;
+        $isMentor = $mentorProfile instanceof MentorProfile
+            && $mentorProfile->status === 'approved'
+            && $assignedMentorId === $mentorProfile->id;
 
         if (! $isAdmin && ! $isStudent && ! $isMentor) {
             abort(403);

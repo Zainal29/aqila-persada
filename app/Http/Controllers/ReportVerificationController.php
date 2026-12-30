@@ -6,13 +6,12 @@ use App\Models\Order;
 use App\Models\StudentReport;
 use App\Models\User;
 use App\Services\ReportQrService;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 class ReportVerificationController extends Controller
 {
-    public function verify(string $token): View
+    public function verify(string $token): Response
     {
         $report = StudentReport::query()
             ->with(['student', 'order'])
@@ -26,12 +25,14 @@ class ReportVerificationController extends Controller
         $student = $report->student;
         $order = $report->order;
 
-        return view('reports.verify', [
+        return response()->view('reports.verify', [
             'report' => $report,
             'studentName' => $student instanceof User ? $student->name : '-',
             'gradeLevel' => $order instanceof Order ? $order->grade_level : '-',
             'orderStatus' => $order instanceof Order ? $order->status : '-',
             'issuedAt' => $report->issued_at,
+        ], 200, [
+            'X-Robots-Tag' => 'noindex, nofollow',
         ]);
     }
 
@@ -46,6 +47,7 @@ class ReportVerificationController extends Controller
             'Content-Type' => 'image/svg+xml; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="'.$filename.'"',
             'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 }

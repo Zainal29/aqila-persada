@@ -41,6 +41,11 @@ class MentorProfile extends Model
         'verified_at',
     ];
 
+    protected $hidden = [
+        'home_lat',
+        'home_lng',
+    ];
+
     protected function casts(): array
     {
         return [
