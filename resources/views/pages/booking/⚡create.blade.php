@@ -1345,7 +1345,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
 
         .apb-badge-reguler {
             background: var(--color-light-mint);
-            color: #2f6e1f;
+            color: var(--color-persada-green-ink);
         }
 
         .apb-badge-picked {
@@ -1407,7 +1407,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
 
         .apb-pkg-thumb-reguler {
             background: linear-gradient(135deg, #edf9e8 0%, #d4efc9 100%);
-            color: #2f6e1f;
+            color: var(--color-persada-green-ink);
         }
 
         .apb-pkg-grade-code {
@@ -1575,7 +1575,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
 
         .apb-mentor-avatar.is-auto {
             background: var(--color-light-mint);
-            color: #2f6e1f;
+            color: var(--color-persada-green-ink);
         }
 
         .apb-mentor-card.is-selected .apb-mentor-avatar {
@@ -1625,7 +1625,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
 
         .apb-mentor-pill.is-green {
             background: var(--color-light-mint);
-            color: #2f6e1f;
+            color: var(--color-persada-green-ink);
         }
 
         .apb-mentor-radio {
@@ -1702,7 +1702,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
 
         .apb-schedule-shell.is-complete .apb-summary-icon {
             background: var(--color-light-mint);
-            color: #2f6e1f;
+            color: var(--color-persada-green-ink);
         }
 
         .apb-summary-kicker {
@@ -1814,7 +1814,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
         .apb-duration-badge {
             font-size: 0.66rem;
             font-weight: 700;
-            color: #2f6e1f;
+            color: var(--color-persada-green-ink);
             background: var(--color-light-mint);
             padding: 0.18rem 0.52rem;
             border-radius: 9999px;
@@ -2419,7 +2419,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
     <section class="aqila-enter hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
         <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
         <div class="relative max-w-2xl space-y-3">
-            <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+            <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-light-mint">
                 Pendaftaran Kelas
             </span>
             <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -2702,7 +2702,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
         <div class="space-y-6 lg:col-span-2">
-            <section id="detail-pemesanan" style="--enter-i: 2" class="aqila-enter overflow-hidden rounded-2xl border border-deep-violet/25 bg-white shadow-md shadow-deep-violet/10 dark:border-muted-border dark:shadow-black/30">
+            <section id="detail-pemesanan" style="--enter-i: 2" class="aqila-enter overflow-hidden rounded-2xl border border-deep-violet/25 bg-white shadow-md shadow-deep-violet/10">
                 <div class="h-1.5 w-full bg-deep-violet"></div>
                 <div class="space-y-5 p-6 sm:p-8">
                     <h2 class="text-xl font-extrabold text-ink-slate">{{ __('Detail Pemesanan') }}</h2>
@@ -2723,7 +2723,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
                                     <span @class([
                                         'rounded-full px-2.5 py-0.5',
                                         'bg-soft-lavender text-deep-violet' => $lockedPackage->class_type === 'privat',
-                                        'bg-light-mint text-[#2f6e1f]' => $lockedPackage->class_type !== 'privat',
+                                        'bg-light-mint text-persada-green-ink' => $lockedPackage->class_type !== 'privat',
                                     ])>
                                         {{ $lockedPackage->class_type === 'privat' ? __('Privat (Mentor ke Rumah)') : __('Reguler (di Cabang)') }}
                                     </span>
@@ -3020,7 +3020,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
                                         {{ __('Di aplikasi Google Maps, cari rumah/warung patokan → tekan Bagikan → Salin link, lalu tempel di sini. Pin bakal pindah otomatis.') }}
                                     </p>
                                     @if ($googleMapsStatus !== '')
-                                        <p class="aqila-enter rounded-lg border border-persada-green/35 bg-light-mint/70 px-3 py-1.5 text-xs font-semibold text-[#2f6e1f]">
+                                        <p class="aqila-enter rounded-lg border border-persada-green/35 bg-light-mint/70 px-3 py-1.5 text-xs font-semibold text-persada-green-ink">
                                             {{ $googleMapsStatus }}
                                         </p>
                                     @endif
@@ -3105,7 +3105,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
                                             x-show="locationStatus && !locationError"
                                             x-cloak
                                             x-text="locationStatus"
-                                            class="rounded-xl border border-persada-green/35 bg-light-mint/70 px-3 py-2 text-xs font-semibold text-[#2f6e1f]"
+                                            class="rounded-xl border border-persada-green/35 bg-light-mint/70 px-3 py-2 text-xs font-semibold text-persada-green-ink"
                                         ></div>
 
                                         <div
@@ -3769,7 +3769,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
                             @if ($this->affiliateFeedback !== null)
                                 <p @class([
                                     'mt-1 text-sm font-medium',
-                                    'text-[#2f6e1f]' => $this->affiliateFeedback['valid'],
+                                    'text-persada-green-ink' => $this->affiliateFeedback['valid'],
                                     'text-rose-600' => ! $this->affiliateFeedback['valid'],
                                 ])>
                                     {{ $this->affiliateFeedback['message'] }}
@@ -3800,7 +3800,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
         </div>
 
         <aside style="--enter-i: 3" class="aqila-enter space-y-4 lg:sticky lg:top-24">
-            <div class="overflow-hidden rounded-2xl border border-deep-violet/25 bg-white shadow-md shadow-deep-violet/10 dark:border-muted-border dark:shadow-black/30">
+            <div class="overflow-hidden rounded-2xl border border-deep-violet/25 bg-white shadow-md shadow-deep-violet/10">
                 <div class="h-1.5 w-full bg-deep-violet"></div>
                 <div class="space-y-4 p-6">
                     <h2 class="text-lg font-extrabold text-ink-slate">{{ __('Ringkasan Biaya') }}</h2>

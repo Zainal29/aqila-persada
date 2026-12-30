@@ -78,7 +78,7 @@ new #[Title('Blog & Artikel')] #[Layout('layouts::public')] class extends Compon
     <section class="aqila-enter hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
         <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
         <div class="relative max-w-2xl space-y-3">
-            <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint">
                 Pustaka Edukasi
             </span>
             <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Blog &amp; Artikel</h1>
@@ -124,7 +124,7 @@ new #[Title('Blog & Artikel')] #[Layout('layouts::public')] class extends Compon
                         </div>
                     @else
                         <div class="hero-showcase-gradient flex aspect-video w-full items-end p-5 text-white">
-                            <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-sm">
+                            <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold">
                                 {{ filled($post->category) ? $post->category : 'Artikel Edukasi' }}
                             </span>
                         </div>

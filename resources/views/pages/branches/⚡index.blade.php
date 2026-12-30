@@ -59,7 +59,7 @@ new #[Title('Cabang & Jadwal')] #[Layout('layouts::public')] class extends Compo
         <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
         <div class="relative flex flex-wrap items-end justify-between gap-6">
             <div class="max-w-2xl space-y-3">
-                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint">
                     Lokasi Resmi
                 </span>
                 <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Cabang &amp; Jadwal Kelas</h1>

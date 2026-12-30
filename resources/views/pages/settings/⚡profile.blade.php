@@ -284,7 +284,7 @@ new #[Layout('layouts::public')] class extends Component
                     @endif
 
                     @if ($this->avatarPreviewUrl !== null)
-                        <span class="absolute inset-x-0 bottom-0 bg-deep-violet/85 py-0.5 text-center text-[10px] font-bold text-white">
+                        <span class="absolute inset-x-0 bottom-0 bg-deep-violet/85 py-0.5 text-center text-[11px] font-bold text-white">
                             Pratinjau
                         </span>
                     @endif

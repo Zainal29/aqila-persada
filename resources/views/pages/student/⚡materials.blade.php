@@ -92,7 +92,7 @@ new #[Title('Materi & Rapor QR')] #[Layout('layouts::public')] class extends Com
         <div class="pointer-events-none absolute -bottom-24 -left-16 size-48 rounded-full bg-light-mint/15 blur-3xl"></div>
 
         <div class="relative max-w-2xl space-y-2">
-            <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+            <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint">
                 Portal Siswa
             </span>
             <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">

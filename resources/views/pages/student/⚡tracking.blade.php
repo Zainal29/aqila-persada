@@ -76,7 +76,7 @@ new #[Title('Lacak Mentor Privat')] #[Layout('layouts::public')] class extends C
 
         <div class="relative flex flex-wrap items-center justify-between gap-4">
             <div class="max-w-2xl space-y-2">
-                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint">
                     Portal Siswa
                 </span>
                 <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
@@ -87,7 +87,7 @@ new #[Title('Lacak Mentor Privat')] #[Layout('layouts::public')] class extends C
                 </p>
             </div>
 
-            <span class="inline-flex items-center gap-2 rounded-full border border-light-mint/50 bg-light-mint/20 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-sm">
+            <span class="inline-flex items-center gap-2 rounded-full border border-light-mint/50 bg-light-mint/20 px-3.5 py-1.5 text-xs font-bold text-white">
                 <span class="size-2 rounded-full bg-light-mint"></span>
                 {{ __('Pembaruan Otomatis') }}
             </span>

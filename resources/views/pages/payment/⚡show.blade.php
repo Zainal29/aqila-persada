@@ -349,11 +349,11 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
 ?>
 @php
     $statusBadgeClasses = match ($this->statusColor()) {
-        'amber' => 'border-amber-300 bg-amber-100 text-amber-950 dark:border-amber-600/70 dark:bg-amber-950/90 dark:text-amber-200',
-        'blue' => 'border-sky-300 bg-sky-100 text-sky-950 dark:border-sky-600/70 dark:bg-sky-950/90 dark:text-sky-200',
-        'green' => 'border-persada-green/50 bg-light-mint text-[#235417] dark:border-emerald-600/70 dark:bg-emerald-950/90 dark:text-emerald-200',
-        'red' => 'border-rose-300 bg-rose-100 text-rose-950 dark:border-rose-600/70 dark:bg-rose-950/90 dark:text-rose-200',
-        default => 'border-muted-border bg-white text-deep-violet dark:border-muted-border dark:bg-ink-slate dark:text-white',
+        'amber' => 'border-amber-200 bg-amber-50 text-amber-900',
+        'blue' => 'border-sky-200 bg-sky-50 text-sky-900',
+        'green' => 'border-persada-green/30 bg-light-mint text-persada-green-ink',
+        'red' => 'border-rose-200 bg-rose-50 text-rose-800',
+        default => 'border-muted-border bg-white text-deep-violet',
     };
 
     $statusDotClasses = match ($this->statusColor()) {
@@ -361,20 +361,20 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
         'blue' => 'bg-sky-500',
         'green' => 'bg-persada-green',
         'red' => 'bg-rose-500',
-        default => 'bg-deep-violet dark:bg-aqila-purple',
+        default => 'bg-deep-violet',
     };
 @endphp
 
 <div class="mx-auto max-w-4xl space-y-6">
     <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-slate/65 sm:text-sm">
-        <a href="{{ url('/') }}" class="transition hover:text-deep-violet" wire:navigate>{{ __('Beranda') }}</a>
+        <a href="{{ url('/') }}" class="inline-flex min-h-11 items-center transition hover:text-deep-violet sm:min-h-0" wire:navigate>{{ __('Beranda') }}</a>
         <span aria-hidden="true">/</span>
-        <a href="{{ route('booking.create') }}" class="transition hover:text-deep-violet" wire:navigate>{{ __('Pemesanan') }}</a>
+        <a href="{{ route('booking.create') }}" class="inline-flex min-h-11 items-center transition hover:text-deep-violet sm:min-h-0" wire:navigate>{{ __('Pemesanan') }}</a>
         <span aria-hidden="true">/</span>
         <span class="font-semibold text-ink-slate">{{ __('Pembayaran Tagihan') }}</span>
     </nav>
 
-    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl p-6 text-white shadow-lg shadow-deep-violet/15 sm:p-8">
+    <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl p-6 text-white shadow-sm sm:p-8">
         <div class="relative flex flex-wrap items-start justify-between gap-6">
             <div class="space-y-2.5">
                 <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold tracking-wide {{ $statusBadgeClasses }}">
@@ -382,14 +382,14 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                     {{ $this->statusLabel() }}
                 </span>
                 <div class="space-y-1">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-white/80">{{ __('Pembayaran Tagihan') }}</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-white/80">{{ __('Pembayaran Tagihan') }}</p>
                     <h1 class="text-2xl font-extrabold tracking-tight tabular-nums text-white sm:text-3xl">
                         {{ $invoice->invoice_number }}
                     </h1>
                 </div>
             </div>
 
-            <div class="rounded-2xl border border-white/20 bg-white/10 px-5 py-4 backdrop-blur-sm">
+            <div class="rounded-2xl border border-white/20 bg-white/10 px-5 py-4">
                 <p class="text-xs font-medium text-white/80">{{ __('Total Tagihan') }}</p>
                 <p class="mt-1 text-2xl font-extrabold tracking-tight tabular-nums text-white sm:text-3xl">
                     Rp {{ number_format((float) $invoice->amount, 0, ',', '.') }}
@@ -425,15 +425,15 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                 <dt class="text-xs font-medium uppercase tracking-wide text-ink-slate/60">{{ __('Batas Pembayaran') }}</dt>
                 <dd class="mt-1 text-sm font-semibold text-ink-slate">
                     @if ($invoice->deadline_paused_at !== null)
-                        <span class="text-sky-800 dark:text-sky-300">
-                            {{ __('Batas waktu ditahan — menunggu pemeriksaan Admin Pusat') }}
+                        <span class="text-sky-800">
+                            {{ __('Batas waktu ditahan, menunggu pemeriksaan Admin Pusat') }}
                         </span>
                     @elseif ($invoice->status === InvoiceStatus::Paid)
-                        <span class="text-[#235417] dark:text-emerald-300">
+                        <span class="text-persada-green-ink">
                             {{ __('Sudah dibayar pada :date', ['date' => $invoice->paid_at?->translatedFormat('d M Y, H:i') ?? '-']) }}
                         </span>
                     @elseif ($invoice->status === InvoiceStatus::Expired)
-                        <span class="text-rose-700 dark:text-rose-300">
+                        <span class="text-rose-700">
                             {{ __('Kedaluwarsa pada :date', ['date' => $invoice->expired_at?->translatedFormat('d M Y, H:i') ?? $invoice->payment_deadline_at->translatedFormat('d M Y, H:i')]) }}
                         </span>
                     @else
@@ -466,7 +466,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                                 }"
                                 x-show="remaining !== ''"
                                 x-text="remaining"
-                                class="inline-flex items-center rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-xs font-bold tabular-nums text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200"
+                                class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold tabular-nums text-amber-900"
                             ></span>
                         </div>
                     @endif
@@ -474,12 +474,12 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
             </div>
 
             @if ($this->hasUnderpaidHistory || $this->verifiedSum > 0)
-                <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 sm:col-span-2 dark:border-amber-700/70 dark:bg-amber-950/40">
-                    <dt class="text-xs font-semibold uppercase tracking-wide text-amber-900 dark:text-amber-200">{{ __('Sisa yang Harus Dibayar') }}</dt>
-                    <dd class="mt-1 text-2xl font-extrabold tabular-nums text-amber-900 dark:text-amber-200">
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 sm:col-span-2">
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-amber-900">{{ __('Sisa yang Harus Dibayar') }}</dt>
+                    <dd class="mt-1 text-2xl font-extrabold tabular-nums text-amber-900">
                         Rp {{ number_format($this->remainingAmount, 0, ',', '.') }}
                     </dd>
-                    <p class="mt-0.5 text-xs text-amber-800/80 dark:text-amber-300/90">
+                    <p class="mt-0.5 text-xs text-amber-800">
                         {{ __('Terverifikasi sebelumnya: Rp :amount', ['amount' => number_format($this->verifiedSum, 0, ',', '.')]) }}
                     </p>
                 </div>
@@ -495,7 +495,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
     </section>
 
     @if ($invoice->status === InvoiceStatus::Paid)
-        <div role="status" class="flex items-start gap-3 rounded-2xl border border-persada-green/40 bg-light-mint p-5 text-[#235417] dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-200">
+        <div role="status" class="flex items-start gap-3 rounded-2xl border border-persada-green/30 bg-light-mint p-5 text-persada-green-ink">
             <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.5 12.5 2.5 2.5 4.5-5" />
@@ -509,7 +509,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
         </div>
     @elseif ($invoice->status === InvoiceStatus::Expired)
         <div class="space-y-4">
-            <div role="alert" class="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200">
+            <div role="alert" class="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-rose-800">
                 <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <circle cx="12" cy="12" r="9" />
                     <path stroke-linecap="round" d="m9.5 9.5 5 5m0-5-5 5" />
@@ -551,14 +551,14 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                     wire:click="switchMethod('xendit')"
                     @class([
                         'flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-violet',
-                        'border-deep-violet bg-soft-lavender/70 ring-1 ring-deep-violet/25 dark:border-aqila-purple dark:bg-soft-lavender' => $activeMethod === 'xendit',
+                        'border-deep-violet bg-soft-lavender/70 ring-1 ring-deep-violet/25' => $activeMethod === 'xendit',
                         'border-muted-border bg-white hover:border-deep-violet/50' => $activeMethod !== 'xendit',
                     ])
                 >
                     <span
                         @class([
                             'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border',
-                            'border-deep-violet bg-deep-violet text-white dark:border-aqila-purple dark:bg-aqila-purple' => $activeMethod === 'xendit',
+                            'border-deep-violet bg-deep-violet text-white' => $activeMethod === 'xendit',
                             'border-muted-border bg-white' => $activeMethod !== 'xendit',
                         ])
                         aria-hidden="true"
@@ -584,14 +584,14 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                     wire:click="switchMethod('manual_transfer')"
                     @class([
                         'flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-violet',
-                        'border-deep-violet bg-soft-lavender/70 ring-1 ring-deep-violet/25 dark:border-aqila-purple dark:bg-soft-lavender' => $activeMethod === 'manual_transfer',
+                        'border-deep-violet bg-soft-lavender/70 ring-1 ring-deep-violet/25' => $activeMethod === 'manual_transfer',
                         'border-muted-border bg-white hover:border-deep-violet/50' => $activeMethod !== 'manual_transfer',
                     ])
                 >
                     <span
                         @class([
                             'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border',
-                            'border-deep-violet bg-deep-violet text-white dark:border-aqila-purple dark:bg-aqila-purple' => $activeMethod === 'manual_transfer',
+                            'border-deep-violet bg-deep-violet text-white' => $activeMethod === 'manual_transfer',
                             'border-muted-border bg-white' => $activeMethod !== 'manual_transfer',
                         ])
                         aria-hidden="true"
@@ -612,7 +612,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
             @if ($activeMethod === 'xendit')
                 <div id="panel-xendit" role="tabpanel" aria-labelledby="tab-xendit" class="space-y-4 border-t border-muted-border pt-5">
                     @if ($this->hasUnderpaidHistory || $this->hasPendingManualProof)
-                        <div role="status" class="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
+                        <div role="status" class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                             <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
                             </svg>
@@ -621,7 +621,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                     @endif
 
                     @if ($xenditError !== null)
-                        <div role="alert" aria-live="polite" class="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200">
+                        <div role="alert" aria-live="polite" class="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
                             <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9" />
                                 <path stroke-linecap="round" d="m9.5 9.5 5 5m0-5-5 5" />
@@ -630,7 +630,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                         </div>
                     @endif
 
-                    <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-muted-border bg-soft-lavender/40 p-4 dark:bg-soft-lavender/60">
+                    <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-muted-border bg-soft-lavender/40 p-4">
                         <p class="max-w-xl text-sm leading-relaxed text-ink-slate/80">
                             {{ __('Anda akan diarahkan ke halaman pembayaran aman Xendit sebesar Rp :amount.', ['amount' => number_format((float) $invoice->amount, 0, ',', '.')]) }}
                         </p>
@@ -650,7 +650,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
             @else
                 <div id="panel-manual" role="tabpanel" aria-labelledby="tab-manual" class="space-y-5 border-t border-muted-border pt-5">
                     <div
-                        class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-deep-violet/20 bg-soft-lavender/60 p-4 dark:bg-soft-lavender"
+                        class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-deep-violet/20 bg-soft-lavender/60 p-4"
                         x-data="{
                             copied: false,
                             account: @js($this->centralBankAccount),
@@ -678,7 +678,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                             <button
                                 type="button"
                                 @click="copy()"
-                                class="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-deep-violet/25 bg-white px-3.5 py-2 text-xs font-semibold text-deep-violet transition hover:border-deep-violet hover:bg-soft-lavender focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-violet"
+                                class="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-deep-violet/25 bg-white px-4 py-2 text-xs font-semibold text-deep-violet transition hover:border-deep-violet hover:bg-soft-lavender focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-violet"
                             >
                                 <span x-show="!copied">{{ __('Salin') }}</span>
                                 <span x-show="copied" x-cloak>{{ __('Tersalin') }}</span>
@@ -687,7 +687,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                     </div>
 
                     @if ($manualSuccess !== null)
-                        <div role="status" aria-live="polite" class="flex items-start gap-3 rounded-xl border border-persada-green/40 bg-light-mint p-4 text-sm text-[#235417] dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-200">
+                        <div role="status" aria-live="polite" class="flex items-start gap-3 rounded-xl border border-persada-green/30 bg-light-mint p-4 text-sm text-persada-green-ink">
                             <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.5 12.5 2.5 2.5 4.5-5" />
@@ -697,7 +697,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                     @endif
 
                     @if ($manualError !== null)
-                        <div role="alert" aria-live="polite" class="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200">
+                        <div role="alert" aria-live="polite" class="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
                             <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9" />
                                 <path stroke-linecap="round" d="m9.5 9.5 5 5m0-5-5 5" />
@@ -707,7 +707,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                     @endif
 
                     @if ($invoice->deadline_paused_at !== null)
-                        <div role="status" class="flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 dark:border-sky-800/70 dark:bg-sky-950/50 dark:text-sky-200">
+                        <div role="status" class="flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
                             <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
@@ -730,7 +730,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                                     class="min-h-11 w-full rounded-xl border border-muted-border bg-white px-3.5 py-2.5 text-sm tabular-nums text-ink-slate transition focus:border-deep-violet focus:outline-none focus:ring-2 focus:ring-deep-violet/20"
                                 />
                                 @error('claimedAmount')
-                                    <p class="text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
+                                    <p role="alert" class="text-sm font-medium text-rose-700">{{ $message }}</p>
                                 @enderror
                             </div>
 
@@ -750,7 +750,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                                     {{ __('Mengunggah pratinjau file...') }}
                                 </p>
                                 @error('proofFile')
-                                    <p class="text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
+                                    <p role="alert" class="text-sm font-medium text-rose-700">{{ $message }}</p>
                                 @enderror
 
                                 @if ($proofFile && $proofFile->isPreviewable())
@@ -789,10 +789,10 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                 @foreach ($this->proofHistory as $proof)
                     @php
                         $proofBadgeClasses = match ($this->proofStatusColor($proof->status)) {
-                            'amber' => 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200',
-                            'green' => 'border-persada-green/40 bg-light-mint text-[#235417] dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-200',
-                            'orange' => 'border-orange-300 bg-orange-100 text-orange-900 dark:border-orange-700/70 dark:bg-orange-950/60 dark:text-orange-200',
-                            'red' => 'border-rose-300 bg-rose-100 text-rose-900 dark:border-rose-700/70 dark:bg-rose-950/60 dark:text-rose-200',
+                            'amber' => 'border-amber-200 bg-amber-50 text-amber-900',
+                            'green' => 'border-persada-green/30 bg-light-mint text-persada-green-ink',
+                            'orange' => 'border-orange-200 bg-orange-50 text-orange-800',
+                            'red' => 'border-rose-200 bg-rose-50 text-rose-800',
                             default => 'border-muted-border bg-soft-lavender text-deep-violet',
                         };
                     @endphp
@@ -828,7 +828,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                             href="{{ route('payment.proof.show', $proof) }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-muted-border bg-white px-3.5 py-2 text-xs font-semibold text-ink-slate transition hover:border-deep-violet hover:text-deep-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-violet"
+                            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-muted-border bg-white px-4 py-2 text-xs font-semibold text-ink-slate transition hover:border-deep-violet hover:text-deep-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-violet"
                         >
                             {{ __('Lihat Bukti') }}
                         </a>

@@ -1063,7 +1063,6 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
     <section class="ap-hero relative w-full overflow-hidden">
         <div class="ap-orb ap-orb-1" aria-hidden="true"></div>
         <div class="ap-orb ap-orb-2" aria-hidden="true"></div>
-        <div class="aqila-hero-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
         <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-10">
             <div class="space-y-6 lg:col-span-7">
@@ -1083,7 +1082,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                 <div class="ap-hero-in flex flex-wrap items-center gap-3 pt-1" style="--in-delay: 270ms;">
                     <a
                         href="{{ route('booking.create') }}"
-                        class="ap-btn-primary aqila-btn-sheen inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold"
+                        class="ap-btn-primary inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold"
                         wire:navigate
                     >
                         <span>Daftar Sekarang</span>
@@ -1541,7 +1540,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                             <div class="mt-8 flex flex-wrap items-center gap-3">
                                 <a
                                     href="{{ route('booking.create') }}"
-                                    class="aqila-btn-sheen inline-flex h-11 items-center justify-center rounded-xl px-5 text-sm font-bold transition {{ $isGreen ? 'bg-persada-green text-ink-slate hover:bg-light-mint' : 'bg-deep-violet text-white hover:opacity-90' }}"
+                                    class="inline-flex h-11 items-center justify-center rounded-xl px-5 text-sm font-bold transition {{ $isGreen ? 'bg-persada-green text-ink-slate hover:bg-light-mint' : 'bg-deep-violet text-white hover:opacity-90' }}"
                                     wire:navigate
                                 >
                                     Daftar {{ $level['short'] }}
@@ -1785,7 +1784,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                     </div>
                                     <a
                                         href="{{ route('booking.create', ['paket' => $package->id]) }}"
-                                        class="aqila-btn-sheen inline-flex h-9 items-center rounded-xl px-4 text-xs font-bold transition {{ $isPrivate ? 'bg-persada-green text-ink-slate hover:bg-light-mint' : 'bg-deep-violet text-white hover:opacity-90' }}"
+                                        class="inline-flex h-9 items-center rounded-xl px-4 text-xs font-bold transition {{ $isPrivate ? 'bg-persada-green text-ink-slate hover:bg-light-mint' : 'bg-deep-violet text-white hover:opacity-90' }}"
                                         wire:navigate
                                     >
                                         Pesan
@@ -2227,7 +2226,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                         @pointermove="move($event)"
                         @pointerleave="reset()"
                         :class="tracking ? 'is-tracking' : ''"
-                        class="ap-btn-primary ap-mag aqila-btn-sheen inline-flex h-12 items-center justify-center rounded-xl px-6 text-sm font-bold"
+                        class="ap-btn-primary ap-mag inline-flex h-12 items-center justify-center rounded-xl px-6 text-sm font-bold"
                         wire:navigate
                     >
                         Daftar Sekarang

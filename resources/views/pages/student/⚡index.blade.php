@@ -103,7 +103,7 @@ new #[Title('Dasbor Siswa')] #[Layout('layouts::public')] class extends Componen
 
         <div class="relative flex flex-wrap items-center justify-between gap-5">
             <div class="max-w-2xl space-y-2">
-                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint backdrop-blur-sm">
+                <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-mint">
                     Portal Siswa
                 </span>
                 <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
@@ -125,7 +125,7 @@ new #[Title('Dasbor Siswa')] #[Layout('layouts::public')] class extends Componen
                 <a
                     href="{{ route('student.invoices') }}"
                     wire:navigate
-                    class="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/30 bg-white/15 px-4 py-2 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25"
+                    class="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/30 bg-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/25"
                 >
                     {{ __('Tagihan Saya') }}
                 </a>
