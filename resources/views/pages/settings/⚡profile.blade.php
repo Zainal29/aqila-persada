@@ -386,7 +386,7 @@ new #[Layout('layouts::public')] class extends Component
                         </p>
 
                         @if (session('status') === 'verification-link-sent')
-                            <p class="mt-3 rounded-xl border border-persada-green/35 bg-light-mint/75 px-4 py-2.5 text-sm font-semibold text-[#2f6e1f]">
+                            <p class="mt-3 rounded-xl border border-persada-green/35 bg-light-mint/75 px-4 py-2.5 text-sm font-semibold text-persada-green-ink">
                                 {{ __('A new verification link has been sent to your email address.') }}
                             </p>
                         @endif

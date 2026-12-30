@@ -118,7 +118,7 @@ new #[Title('Dasbor Siswa')] #[Layout('layouts::public')] class extends Componen
                 <a
                     href="{{ route('booking.create') }}"
                     wire:navigate
-                    class="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-4 py-2 text-sm font-bold text-deep-violet shadow-sm transition hover:bg-light-mint hover:text-[#2f6e1f]"
+                    class="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-4 py-2 text-sm font-bold text-deep-violet shadow-sm transition hover:bg-light-mint hover:text-persada-green-ink"
                 >
                     {{ __('Pesan Kelas') }}
                 </a>
@@ -162,7 +162,7 @@ new #[Title('Dasbor Siswa')] #[Layout('layouts::public')] class extends Componen
             </span>
             <div class="mt-3">
                 @if ($this->hasPaidOrder)
-                    <span class="inline-flex items-center rounded-full border border-persada-green/35 bg-light-mint px-3 py-1 text-xs font-bold text-[#2f6e1f]">
+                    <span class="inline-flex items-center rounded-full border border-persada-green/35 bg-light-mint px-3 py-1 text-xs font-bold text-persada-green-ink">
                         {{ __('Terbuka') }}
                     </span>
                 @else
@@ -177,7 +177,7 @@ new #[Title('Dasbor Siswa')] #[Layout('layouts::public')] class extends Componen
         </div>
 
         <div class="rounded-2xl border border-muted-border bg-white p-5 shadow-xs transition hover:border-aqila-purple/35">
-            <span class="inline-flex items-center rounded-full bg-light-mint px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[#2f6e1f]">
+            <span class="inline-flex items-center rounded-full bg-light-mint px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-persada-green-ink">
                 {{ __('Status Afiliator') }}
             </span>
             <div class="mt-3">
@@ -189,7 +189,7 @@ new #[Title('Dasbor Siswa')] #[Layout('layouts::public')] class extends Componen
                         {{ __('Belum Daftar') }}
                     </span>
                 @elseif ($aff->status === 'approved')
-                    <span class="inline-flex items-center rounded-full border border-persada-green/35 bg-light-mint px-3 py-1 text-xs font-bold text-[#2f6e1f]">
+                    <span class="inline-flex items-center rounded-full border border-persada-green/35 bg-light-mint px-3 py-1 text-xs font-bold text-persada-green-ink">
                         {{ __('Disetujui') }}
                     </span>
                 @elseif ($aff->status === 'pending')

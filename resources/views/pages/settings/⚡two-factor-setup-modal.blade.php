@@ -302,7 +302,7 @@ new class extends Component {
                                 <flux:icon.check
                                     x-show="copied"
                                     variant="solid"
-                                    class="text-[#2f6e1f]"
+                                    class="text-persada-green-ink"
                                 ></flux:icon.check>
                             </button>
                         @endempty

@@ -73,7 +73,7 @@ new #[Title('Tagihan Saya')] #[Layout('layouts::public')] class extends Componen
             <a
                 href="{{ route('booking.create') }}"
                 wire:navigate
-                class="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-4 py-2 text-sm font-bold text-deep-violet shadow-sm transition hover:bg-light-mint hover:text-[#2f6e1f]"
+                class="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-4 py-2 text-sm font-bold text-deep-violet shadow-sm transition hover:bg-light-mint hover:text-persada-green-ink"
             >
                 {{ __('Pesan Kelas') }}
             </a>
@@ -103,7 +103,7 @@ new #[Title('Tagihan Saya')] #[Layout('layouts::public')] class extends Componen
                     $badgeClasses = match ($this->statusColor($invoice->status)) {
                         'amber' => 'border-amber-200 bg-amber-50 text-amber-800',
                         'blue' => 'border-sky-200 bg-sky-50 text-sky-800',
-                        'green' => 'border-persada-green/35 bg-light-mint text-[#2f6e1f]',
+                        'green' => 'border-persada-green/35 bg-light-mint text-persada-green-ink',
                         default => 'border-rose-200 bg-rose-50 text-rose-800',
                     };
                 @endphp

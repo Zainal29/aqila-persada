@@ -133,7 +133,7 @@
         </flux:sidebar>
 
         <!-- Mobile User Menu -->
-        <flux:header class="border-b border-muted-border bg-white/95 backdrop-blur-md lg:hidden">
+        <flux:header class="border-b border-muted-border bg-white lg:hidden">
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
             <flux:spacer />

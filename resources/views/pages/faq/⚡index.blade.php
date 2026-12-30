@@ -107,7 +107,7 @@ new #[Title('FAQ & Testimoni')] #[Layout('layouts::public')] class extends Compo
 
     <section class="space-y-6">
         <div class="space-y-1">
-            <span class="inline-flex items-center rounded-full bg-light-mint px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-[#2f6e1f]">
+            <span class="inline-flex items-center rounded-full bg-light-mint px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-persada-green-ink">
                 Cerita Mereka
             </span>
             <h2 class="text-2xl font-extrabold tracking-tight text-ink-slate sm:text-3xl">Testimoni</h2>

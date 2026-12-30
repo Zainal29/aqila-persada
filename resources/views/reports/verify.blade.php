@@ -4,7 +4,7 @@
             <div class="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-white/10 blur-3xl"></div>
             <div class="relative flex flex-wrap items-start justify-between gap-4">
                 <div class="space-y-2">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-light-mint px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#2f6e1f]">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-light-mint px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-persada-green-ink">
                         <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
                         </svg>
@@ -38,7 +38,7 @@
                     </div>
                     <div class="rounded-xl border border-muted-border/70 bg-lavender-gray p-4">
                         <dt class="text-xs font-bold uppercase tracking-wider text-ink-slate/60">{{ __('Status Pesanan') }}</dt>
-                        <dd class="mt-1 text-sm font-bold text-[#2f6e1f]">{{ \App\Support\StatusLabel::order($orderStatus) }}</dd>
+                        <dd class="mt-1 text-sm font-bold text-persada-green-ink">{{ \App\Support\StatusLabel::order($orderStatus) }}</dd>
                     </div>
                 </dl>
             </div>

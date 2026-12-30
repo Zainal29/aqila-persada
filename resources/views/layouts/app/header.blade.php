@@ -21,7 +21,7 @@
 </style>
 </head>
     <body class="min-h-screen bg-lavender-gray font-sans text-ink-slate antialiased">
-        <flux:header container class="border-b border-muted-border bg-white/95 backdrop-blur-md">
+        <flux:header container class="border-b border-muted-border bg-white">
             <flux:sidebar.toggle class="lg:hidden mr-2" icon="bars-2" inset="left" />
 
             @if ($isAdmin)

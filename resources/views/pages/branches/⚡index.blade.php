@@ -142,7 +142,7 @@ new #[Title('Cabang & Jadwal')] #[Layout('layouts::public')] class extends Compo
                                                         @endif
                                                     </p>
                                                 </div>
-                                                <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ $remainingSeats > 0 ? 'bg-light-mint text-[#2f6e1f]' : 'border border-rose-200 bg-rose-50 text-rose-700' }}">
+                                                <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ $remainingSeats > 0 ? 'bg-light-mint text-persada-green-ink' : 'border border-rose-200 bg-rose-50 text-rose-700' }}">
                                                     {{ $remainingSeats > 0 ? 'Sisa '.$remainingSeats.' kursi' : 'Penuh' }}
                                                 </span>
                                             </li>
