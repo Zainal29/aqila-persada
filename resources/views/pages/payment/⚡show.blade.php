@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -142,6 +143,16 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
 
         $this->xenditError = null;
         $this->manualSuccess = null;
+
+        $rateLimitKey = 'xendit-create:'.(Auth::id() ?? 'guest').':'.$this->invoice->id;
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
+            $seconds = RateLimiter::availableIn($rateLimitKey);
+            $this->xenditError = "Terlalu banyak permintaan pembayaran. Silakan coba lagi dalam {$seconds} detik.";
+
+            return;
+        }
+        RateLimiter::hit($rateLimitKey, 60);
+
         $this->refreshInvoiceState();
 
         if ($this->hasUnderpaidHistory || $this->hasPendingManualProof) {
@@ -213,10 +224,23 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
 
         try {
             DB::transaction(function () use ($storedPath, $claimed, $settlementService): void {
+                // Urutan lock kanonik: Order -> Invoice -> Payment -> ManualTransferProof.
+                $orderId = $this->invoice->order_id;
+                \App\Models\Order::query()->lockForUpdate()->find($orderId);
+
                 /** @var Invoice $lockedInvoice */
                 $lockedInvoice = Invoice::query()
                     ->lockForUpdate()
                     ->findOrFail($this->invoice->id);
+
+                $uploadCount = ManualTransferProof::query()
+                    ->where('invoice_id', $lockedInvoice->id)
+                    ->where('status', '!=', 'superseded')
+                    ->count();
+
+                if ($uploadCount >= 5) {
+                    throw new RuntimeException('Batas maksimal unggah bukti transfer (5 kali) untuk tagihan ini telah tercapai. Silakan hubungi Admin Pusat.');
+                }
 
                 if (
                     $lockedInvoice->status !== InvoiceStatus::Pending
@@ -245,7 +269,7 @@ new #[Title('Pembayaran Tagihan')] #[Layout('layouts::public')] class extends Co
                 ]);
 
                 $settlementService->pauseDeadlineForProof($lockedInvoice);
-            });
+            }, 3);
         } catch (RuntimeException $exception) {
             Storage::disk('local')->delete($storedPath);
             $this->manualError = $exception->getMessage();

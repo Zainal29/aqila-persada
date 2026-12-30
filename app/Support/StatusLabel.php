@@ -66,7 +66,7 @@ class StatusLabel
                 'approved' => 'success',
                 'pending' => 'info',
                 'underpaid' => 'warning',
-                'rejected' => 'danger',
+                'rejected', 'superseded' => 'danger',
                 default => 'neutral',
             },
             'mentorProfile', 'mentor_profile', 'affiliate', 'branch', 'branchClass', 'branch_class' => match ($raw) {
@@ -169,6 +169,7 @@ class StatusLabel
             'approved' => 'Disetujui Lunas',
             'underpaid' => 'Kurang Bayar',
             'rejected' => 'Ditolak',
+            'superseded' => 'Ditutup Otomatis',
             default => self::fallback($raw),
         };
     }

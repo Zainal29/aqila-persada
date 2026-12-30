@@ -15,12 +15,13 @@ class MaterialFileController extends Controller
 
         $disk = Storage::disk('local');
 
-        if ($material->file_path === null || $material->file_path === '' || ! $disk->exists($material->file_path)) {
+        if ($material->file_path === null || $material->file_path === '' || str_contains($material->file_path, '..') || ! $disk->exists($material->file_path)) {
             abort(404);
         }
 
         return response()->download($disk->path($material->file_path), basename($material->file_path), [
             'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 }

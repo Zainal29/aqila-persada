@@ -608,6 +608,21 @@ class MentorOperationsService
     ): ClassSession {
         $profile = $this->requireApprovedMentor($user);
 
+        $allowedStatuses = $studentPresent ? ['ongoing'] : ['arrived', 'ongoing'];
+        $sessionCheck = ClassSession::query()->with('order.latestInvoice')->findOrFail($session->id);
+        $assignedMentorId = $sessionCheck->mentor_id ?? ($sessionCheck->order instanceof Order ? $sessionCheck->order->mentor_id : null);
+        if ($assignedMentorId !== $profile->id) {
+            throw new AuthorizationException('Sesi ini bukan penugasan Anda.');
+        }
+
+        if (! in_array($sessionCheck->status, $allowedStatuses, true)) {
+            throw ValidationException::withMessages([
+                'session' => $studentPresent
+                    ? 'Mulai sesi terlebih dahulu sebelum menyelesaikan sesi.'
+                    : 'Catat kedatangan terlebih dahulu sebelum menandai siswa tidak hadir.',
+            ]);
+        }
+
         $photoPath = null;
         if (! $studentPresent) {
             if (! $noShowPhoto instanceof UploadedFile) {
@@ -830,6 +845,10 @@ class MentorOperationsService
         }
 
         if ($order->branch instanceof Branch) {
+            if (! is_numeric($order->branch->lat) || ! is_numeric($order->branch->lng)) {
+                return false;
+            }
+
             return $this->distanceService->haversineKm(
                 $lat,
                 $lng,

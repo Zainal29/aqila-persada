@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\SocialAccount;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -72,11 +73,12 @@ class GoogleAuthController extends Controller
             $socialAccount = SocialAccount::query()
                 ->where('provider', 'google')
                 ->where('provider_user_id', $providerUserId)
+                ->lockForUpdate()
                 ->first();
 
             if ($socialAccount instanceof SocialAccount) {
                 /** @var User $linkedUser */
-                $linkedUser = User::query()->findOrFail($socialAccount->user_id);
+                $linkedUser = User::query()->lockForUpdate()->findOrFail($socialAccount->user_id);
 
                 if ($linkedUser->isBlocked()) {
                     return 'Akun Anda sedang diblokir dan tidak dapat masuk.';
@@ -94,7 +96,7 @@ class GoogleAuthController extends Controller
                 return $linkedUser;
             }
 
-            $existingUser = User::query()->where('email', $email)->first();
+            $existingUser = User::query()->where('email', $email)->lockForUpdate()->first();
 
             if ($existingUser instanceof User) {
                 if ($existingUser->isBlocked()) {
@@ -105,16 +107,24 @@ class GoogleAuthController extends Controller
                     return 'Alamat email Google Anda belum terverifikasi dan tidak dapat ditautkan ke akun yang sudah ada.';
                 }
 
+                if ($existingUser->email_verified_at === null) {
+                    return 'Email akun lokal Anda belum terverifikasi. Masuk dengan email dan verifikasi terlebih dahulu sebelum menautkan Google.';
+                }
+
                 if ($existingUser->two_factor_confirmed_at !== null) {
                     return 'Akun ini mengaktifkan verifikasi dua langkah. Silakan masuk menggunakan email dan kata sandi.';
                 }
 
-                SocialAccount::query()->create([
-                    'user_id' => $existingUser->id,
-                    'provider' => 'google',
-                    'provider_user_id' => $providerUserId,
-                    'avatar_url' => $avatarUrl,
-                ]);
+                try {
+                    SocialAccount::query()->create([
+                        'user_id' => $existingUser->id,
+                        'provider' => 'google',
+                        'provider_user_id' => $providerUserId,
+                        'avatar_url' => $avatarUrl,
+                    ]);
+                } catch (UniqueConstraintViolationException) {
+                    // Race condition callback konkuren: akun sudah ditautkan request lain.
+                }
 
                 return $existingUser;
             }
@@ -123,25 +133,38 @@ class GoogleAuthController extends Controller
                 return 'Alamat email Google Anda belum terverifikasi.';
             }
 
-            $newUser = User::query()->create([
-                'name' => $name,
-                'email' => $email,
-                'email_verified_at' => now(),
-                'password' => Str::password(32),
-            ]);
+            try {
+                $newUser = User::query()->create([
+                    'name' => $name,
+                    'email' => $email,
+                    'email_verified_at' => now(),
+                    'password' => Str::password(32),
+                ]);
 
-            Role::firstOrCreate(['name' => 'siswa', 'guard_name' => 'web']);
-            $newUser->assignRole('siswa');
+                Role::firstOrCreate(['name' => 'siswa', 'guard_name' => 'web']);
+                $newUser->assignRole('siswa');
 
-            SocialAccount::query()->create([
-                'user_id' => $newUser->id,
-                'provider' => 'google',
-                'provider_user_id' => $providerUserId,
-                'avatar_url' => $avatarUrl,
-            ]);
+                SocialAccount::query()->create([
+                    'user_id' => $newUser->id,
+                    'provider' => 'google',
+                    'provider_user_id' => $providerUserId,
+                    'avatar_url' => $avatarUrl,
+                ]);
 
-            return $newUser;
-        });
+                return $newUser;
+            } catch (UniqueConstraintViolationException) {
+                $existingAfterRace = User::query()->where('email', $email)->first();
+
+                if ($existingAfterRace instanceof User
+                    && ! $existingAfterRace->isBlocked()
+                    && $existingAfterRace->email_verified_at !== null
+                    && $existingAfterRace->two_factor_confirmed_at === null) {
+                    return $existingAfterRace;
+                }
+
+                return 'Login Google bertabrakan dengan permintaan lain. Silakan coba lagi.';
+            }
+        }, 3);
 
         if (is_string($result)) {
             return redirect()
@@ -149,7 +172,7 @@ class GoogleAuthController extends Controller
                 ->withErrors(['google' => $result]);
         }
 
-        Auth::login($result, remember: true);
+        Auth::login($result, remember: ! $result->isAdminStaff());
         $request->session()->regenerate();
 
         if ($result->hasAnyRole(['pemilik', 'staf_jaga', 'staf_konten'])) {

@@ -22,12 +22,13 @@ class PaymentProofController extends Controller
 
         $disk = Storage::disk('local');
 
-        if ($proof->proof_path === '' || ! $disk->exists($proof->proof_path)) {
+        if ($proof->proof_path === '' || str_contains($proof->proof_path, '..') || ! $disk->exists($proof->proof_path)) {
             abort(404);
         }
 
         return response()->file($disk->path($proof->proof_path), [
             'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 }

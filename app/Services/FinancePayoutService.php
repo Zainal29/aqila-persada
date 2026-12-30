@@ -11,6 +11,7 @@ use App\Models\MentorProfile;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -194,6 +195,12 @@ class FinancePayoutService
                     ]);
                 }
 
+                if ($session->status !== 'completed') {
+                    throw ValidationException::withMessages([
+                        'class_session_id' => 'Honor mengajar hanya dapat dicairkan untuk sesi yang sudah selesai.',
+                    ]);
+                }
+
                 $duplicate = MentorPayout::query()
                     ->where('class_session_id', $classSessionId)
                     ->where('payout_type', 'teaching')
@@ -216,14 +223,20 @@ class FinancePayoutService
                 }
             }
 
-            return MentorPayout::query()->create([
-                'mentor_id' => $mentor->id,
-                'class_session_id' => $payoutType === 'teaching' ? $classSessionId : null,
-                'branch_id' => $payoutType === 'branch_commission' ? $branchId : null,
-                'payout_type' => $payoutType,
-                'amount' => number_format((float) $validated['amount'], 2, '.', ''),
-                'status' => 'pending',
-            ]);
+            try {
+                return MentorPayout::query()->create([
+                    'mentor_id' => $mentor->id,
+                    'class_session_id' => $payoutType === 'teaching' ? $classSessionId : null,
+                    'branch_id' => $payoutType === 'branch_commission' ? $branchId : null,
+                    'payout_type' => $payoutType,
+                    'amount' => number_format((float) $validated['amount'], 2, '.', ''),
+                    'status' => 'pending',
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                throw ValidationException::withMessages([
+                    'class_session_id' => 'Honor mengajar untuk sesi ini sudah pernah dicatat.',
+                ]);
+            }
         });
     }
 

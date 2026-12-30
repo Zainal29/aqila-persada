@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ManualTransferProofs\Actions;
 use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Models\ManualTransferProof;
+use App\Models\Order;
 use App\Models\Payment;
 use App\Services\NotificationTemplateService;
 use App\Services\PaymentSettlementService;
@@ -58,6 +59,22 @@ class VerificationActions
                 try {
                     /** @var Invoice $settledInvoice */
                     $settledInvoice = DB::transaction(function () use ($record, $verifiedAmount, $adminNote, $actorId, $settlement): Invoice {
+                        // Urutan lock kanonik: Order -> Invoice -> Payment -> ManualTransferProof.
+                        $orderId = Invoice::query()->whereKey($record->invoice_id)->value('order_id');
+                        if ($orderId !== null) {
+                            Order::query()->lockForUpdate()->find($orderId);
+                        }
+
+                        /** @var Invoice $lockedInvoice */
+                        $lockedInvoice = Invoice::query()
+                            ->lockForUpdate()
+                            ->findOrFail($record->invoice_id);
+
+                        /** @var Payment $lockedPayment */
+                        $lockedPayment = Payment::query()
+                            ->lockForUpdate()
+                            ->findOrFail($record->payment_id);
+
                         /** @var ManualTransferProof $lockedProof */
                         $lockedProof = ManualTransferProof::query()
                             ->lockForUpdate()
@@ -65,21 +82,11 @@ class VerificationActions
 
                         if ($lockedProof->status !== 'pending') {
                             throw ValidationException::withMessages([
-                                'verified_amount' => 'Bukti transfer ini sudah diproses oleh admin lain.',
+                                'verified_amount' => 'Bukti transfer ini sudah diproses atau ditutup otomatis.',
                             ]);
                         }
 
-                        /** @var Invoice $lockedInvoice */
-                        $lockedInvoice = Invoice::query()
-                            ->lockForUpdate()
-                            ->findOrFail($lockedProof->invoice_id);
-
-                        /** @var Payment $lockedPayment */
-                        $lockedPayment = Payment::query()
-                            ->lockForUpdate()
-                            ->findOrFail($lockedProof->payment_id);
-
-                        if ($lockedPayment->invoice_id !== $lockedInvoice->id) {
+                        if ($lockedPayment->invoice_id !== $lockedInvoice->id || $lockedProof->invoice_id !== $lockedInvoice->id) {
                             throw ValidationException::withMessages([
                                 'verified_amount' => 'Data pembayaran tidak cocok dengan tagihan bukti transfer.',
                             ]);
@@ -91,18 +98,20 @@ class VerificationActions
                             ]);
                         }
 
-                        $existingVerified = $settlement->verifiedAmountSum($lockedInvoice);
-                        $totalVerified = round($existingVerified + $verifiedAmount, 2);
+                        $existingVerifiedSen = (int) round($settlement->verifiedAmountSum($lockedInvoice) * 100);
+                        $verifiedAmountSen = (int) round($verifiedAmount * 100);
+                        $invoiceAmountSen = (int) round(((float) $lockedInvoice->amount) * 100);
+                        $totalVerifiedSen = $existingVerifiedSen + $verifiedAmountSen;
 
-                        if ($totalVerified < round((float) $lockedInvoice->amount, 2)) {
-                            $remaining = number_format((float) $lockedInvoice->amount - $existingVerified, 0, ',', '.');
+                        if ($totalVerifiedSen < $invoiceAmountSen) {
+                            $remaining = number_format(($invoiceAmountSen - $existingVerifiedSen) / 100, 0, ',', '.');
                             throw ValidationException::withMessages([
                                 'verified_amount' => "Total terverifikasi belum mencukupi tagihan (sisa yang harus dibayar: Rp {$remaining}). Gunakan aksi Tandai Kurang Bayar.",
                             ]);
                         }
 
                         $lockedProof->status = 'approved';
-                        $lockedProof->verified_amount = number_format($verifiedAmount, 2, '.', '');
+                        $lockedProof->verified_amount = number_format($verifiedAmountSen / 100, 2, '.', '');
                         $lockedProof->admin_note = $adminNote;
                         $lockedProof->verified_by = is_int($actorId) ? $actorId : null;
                         $lockedProof->verified_at = now();
@@ -117,7 +126,7 @@ class VerificationActions
                         }
 
                         return $settledInvoice;
-                    });
+                    }, 3);
                 } catch (ValidationException $exception) {
                     Notification::make()
                         ->title('Gagal Menyetujui Bukti')
@@ -163,6 +172,22 @@ class VerificationActions
                 try {
                     /** @var array{proof: ManualTransferProof, deadline_resumed: bool} $result */
                     $result = DB::transaction(function () use ($record, $verifiedAmount, $adminNote, $actorId, $settlement): array {
+                        // Urutan lock kanonik: Order -> Invoice -> Payment -> ManualTransferProof.
+                        $orderId = Invoice::query()->whereKey($record->invoice_id)->value('order_id');
+                        if ($orderId !== null) {
+                            Order::query()->lockForUpdate()->find($orderId);
+                        }
+
+                        /** @var Invoice $lockedInvoice */
+                        $lockedInvoice = Invoice::query()
+                            ->lockForUpdate()
+                            ->findOrFail($record->invoice_id);
+
+                        /** @var Payment $lockedPayment */
+                        $lockedPayment = Payment::query()
+                            ->lockForUpdate()
+                            ->findOrFail($record->payment_id);
+
                         /** @var ManualTransferProof $lockedProof */
                         $lockedProof = ManualTransferProof::query()
                             ->lockForUpdate()
@@ -170,36 +195,27 @@ class VerificationActions
 
                         if ($lockedProof->status !== 'pending') {
                             throw ValidationException::withMessages([
-                                'verified_amount' => 'Bukti transfer ini sudah diproses oleh admin lain.',
+                                'verified_amount' => 'Bukti transfer ini sudah diproses atau ditutup otomatis.',
                             ]);
                         }
 
-                        /** @var Invoice $lockedInvoice */
-                        $lockedInvoice = Invoice::query()
-                            ->lockForUpdate()
-                            ->findOrFail($lockedProof->invoice_id);
-
-                        /** @var Payment $lockedPayment */
-                        $lockedPayment = Payment::query()
-                            ->lockForUpdate()
-                            ->findOrFail($lockedProof->payment_id);
-
-                        if ($lockedPayment->invoice_id !== $lockedInvoice->id) {
+                        if ($lockedPayment->invoice_id !== $lockedInvoice->id || $lockedProof->invoice_id !== $lockedInvoice->id) {
                             throw ValidationException::withMessages([
                                 'verified_amount' => 'Data pembayaran tidak cocok dengan tagihan bukti transfer.',
                             ]);
                         }
 
-                        $remaining = $settlement->remainingAmount($lockedInvoice);
+                        $remainingSen = (int) round($settlement->remainingAmount($lockedInvoice) * 100);
+                        $verifiedAmountSen = (int) round($verifiedAmount * 100);
 
-                        if ($verifiedAmount >= $remaining) {
+                        if ($verifiedAmountSen >= $remainingSen) {
                             throw ValidationException::withMessages([
                                 'verified_amount' => 'Nominal yang diterima sudah mencukupi sisa tagihan. Gunakan aksi Setujui Lunas.',
                             ]);
                         }
 
                         $lockedProof->status = 'underpaid';
-                        $lockedProof->verified_amount = number_format($verifiedAmount, 2, '.', '');
+                        $lockedProof->verified_amount = number_format($verifiedAmountSen / 100, 2, '.', '');
                         $lockedProof->admin_note = $adminNote;
                         $lockedProof->verified_by = is_int($actorId) ? $actorId : null;
                         $lockedProof->verified_at = now();
@@ -219,7 +235,7 @@ class VerificationActions
                             'proof' => $lockedProof,
                             'deadline_resumed' => $deadlineResumed,
                         ];
-                    });
+                    }, 3);
                 } catch (ValidationException $exception) {
                     Notification::make()
                         ->title('Gagal Menandai Kurang Bayar')
@@ -266,6 +282,22 @@ class VerificationActions
                 try {
                     /** @var array{proof: ManualTransferProof, deadline_resumed: bool} $result */
                     $result = DB::transaction(function () use ($record, $adminNote, $actorId, $settlement): array {
+                        // Urutan lock kanonik: Order -> Invoice -> Payment -> ManualTransferProof.
+                        $orderId = Invoice::query()->whereKey($record->invoice_id)->value('order_id');
+                        if ($orderId !== null) {
+                            Order::query()->lockForUpdate()->find($orderId);
+                        }
+
+                        /** @var Invoice $lockedInvoice */
+                        $lockedInvoice = Invoice::query()
+                            ->lockForUpdate()
+                            ->findOrFail($record->invoice_id);
+
+                        /** @var Payment $lockedPayment */
+                        $lockedPayment = Payment::query()
+                            ->lockForUpdate()
+                            ->findOrFail($record->payment_id);
+
                         /** @var ManualTransferProof $lockedProof */
                         $lockedProof = ManualTransferProof::query()
                             ->lockForUpdate()
@@ -273,21 +305,11 @@ class VerificationActions
 
                         if ($lockedProof->status !== 'pending') {
                             throw ValidationException::withMessages([
-                                'admin_note' => 'Bukti transfer ini sudah diproses oleh admin lain.',
+                                'admin_note' => 'Bukti transfer ini sudah diproses atau ditutup otomatis.',
                             ]);
                         }
 
-                        /** @var Invoice $lockedInvoice */
-                        $lockedInvoice = Invoice::query()
-                            ->lockForUpdate()
-                            ->findOrFail($lockedProof->invoice_id);
-
-                        /** @var Payment $lockedPayment */
-                        $lockedPayment = Payment::query()
-                            ->lockForUpdate()
-                            ->findOrFail($lockedProof->payment_id);
-
-                        if ($lockedPayment->invoice_id !== $lockedInvoice->id) {
+                        if ($lockedPayment->invoice_id !== $lockedInvoice->id || $lockedProof->invoice_id !== $lockedInvoice->id) {
                             throw ValidationException::withMessages([
                                 'admin_note' => 'Data pembayaran tidak cocok dengan tagihan bukti transfer.',
                             ]);
@@ -314,7 +336,7 @@ class VerificationActions
                             'proof' => $lockedProof,
                             'deadline_resumed' => $deadlineResumed,
                         ];
-                    });
+                    }, 3);
                 } catch (ValidationException $exception) {
                     Notification::make()
                         ->title('Gagal Menolak Bukti')

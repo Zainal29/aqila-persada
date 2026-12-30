@@ -20,7 +20,7 @@ class EnsureStudentPortalAccess
             return $next($request);
         }
 
-        if ($user->hasRole('mentor')) {
+        if ($user->hasRole('mentor') && ! $user->hasRole('siswa') && ! $user->studentOrders()->exists()) {
             if ($request->expectsJson() || $request->hasHeader('X-Livewire') || $request->routeIs('student.materials.download', 'student.reports.qr')) {
                 abort(403, 'Hanya akun siswa yang dapat mengakses halaman ini.');
             }

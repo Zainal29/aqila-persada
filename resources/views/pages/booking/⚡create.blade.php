@@ -707,12 +707,16 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
             ->whereIn('service_type', ['privat', 'keduanya'])
             ->whereNotNull('home_lat')
             ->whereNotNull('home_lng')
+            ->whereHas('user', fn ($query) => $query->whereNull('blocked_at'))
             ->orderBy('id')
             ->get();
     }
 
     /**
-     * @return array{lat: float, lng: float, label: string, maps_url: ?string}|null
+     * Titik asal publik untuk peta browser.
+     * Koordinat rumah mentor tidak dikirim presisi ke browser demi privasi.
+     *
+     * @return array{lat: float, lng: float, label: string, maps_url: ?string, is_masked: bool}|null
      */
     #[Computed]
     public function originPoint(): ?array
@@ -723,16 +727,18 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
                 ->whereKey($this->mentorId)
                 ->where('status', 'approved')
                 ->whereIn('service_type', ['privat', 'keduanya'])
+                ->whereHas('user', fn ($query) => $query->whereNull('blocked_at'))
                 ->first();
 
             if ($mentor instanceof MentorProfile && $mentor->home_lat !== null && $mentor->home_lng !== null) {
                 $mentorUser = $mentor->user;
 
                 return [
-                    'lat' => (float) $mentor->home_lat,
-                    'lng' => (float) $mentor->home_lng,
-                    'label' => $mentorUser instanceof User ? 'Mentor: '.$mentorUser->name : 'Mentor #'.$mentor->id,
+                    'lat' => round((float) $mentor->home_lat, 2),
+                    'lng' => round((float) $mentor->home_lng, 2),
+                    'label' => $mentorUser instanceof User ? 'Area Mentor: '.$mentorUser->name : 'Area Mentor #'.$mentor->id,
                     'maps_url' => null,
+                    'is_masked' => true,
                 ];
             }
 
@@ -753,6 +759,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
             'lng' => (float) $centralBranch->lng,
             'label' => 'Cabang Pusat: '.$centralBranch->name,
             'maps_url' => $centralBranch->googleMapsUrl(),
+            'is_masked' => false,
         ];
     }
 
@@ -766,9 +773,30 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
             return null;
         }
 
-        $origin = $this->originPoint;
+        $originLat = null;
+        $originLng = null;
 
-        if ($origin === null || ! is_numeric($this->studentLat) || ! is_numeric($this->studentLng)) {
+        if ($this->mentorId !== null) {
+            $mentor = MentorProfile::query()
+                ->whereKey($this->mentorId)
+                ->where('status', 'approved')
+                ->whereIn('service_type', ['privat', 'keduanya'])
+                ->whereHas('user', fn ($query) => $query->whereNull('blocked_at'))
+                ->first();
+
+            if ($mentor instanceof MentorProfile && $mentor->home_lat !== null && $mentor->home_lng !== null) {
+                $originLat = (float) $mentor->home_lat;
+                $originLng = (float) $mentor->home_lng;
+            }
+        } else {
+            $origin = $this->originPoint;
+            if ($origin !== null) {
+                $originLat = $origin['lat'];
+                $originLng = $origin['lng'];
+            }
+        }
+
+        if ($originLat === null || $originLng === null || ! is_numeric($this->studentLat) || ! is_numeric($this->studentLng)) {
             return null;
         }
 
@@ -780,8 +808,8 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
         }
 
         return app(DistanceService::class)->calculate(
-            $origin['lat'],
-            $origin['lng'],
+            $originLat,
+            $originLng,
             $lat,
             $lng,
         );
@@ -2932,7 +2960,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
                                     <span class="text-sm font-bold text-ink-slate">
                                         {{ __('Tentukan Titik Rumah di Peta') }}
                                     </span>
-                                    @if ($this->originPoint !== null)
+                                    @if ($this->originPoint !== null && ! ($this->originPoint['is_masked'] ?? false))
                                         @php
                                             $originCoordsHeader = number_format((float) $this->originPoint['lat'], 7, '.', '').','.number_format((float) $this->originPoint['lng'], 7, '.', '');
                                             $originMapsUrlHeader = $this->originPoint['maps_url']
@@ -2948,6 +2976,10 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
                                             <span>{{ __('Titik asal: :label', ['label' => $this->originPoint['label']]) }}</span>
                                             <span aria-hidden="true">↗</span>
                                         </a>
+                                    @elseif ($this->originPoint !== null)
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-soft-lavender px-2.5 py-0.5 text-xs font-semibold text-deep-violet">
+                                            {{ __('Titik asal: :label (perkiraan area)', ['label' => $this->originPoint['label']]) }}
+                                        </span>
                                     @endif
                                 </div>
 
@@ -3101,14 +3133,16 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
                                             : null;
                                     @endphp
                                     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-muted-border bg-lavender-gray/50 px-3.5 py-2.5 text-xs font-semibold">
-                                        <a
-                                            href="{{ $syncOriginMapsUrl }}"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="text-deep-violet hover:underline"
-                                        >
-                                            {{ __('Buka :label di Google Maps ↗', ['label' => $this->originPoint['label']]) }}
-                                        </a>
+                                        @if (! ($this->originPoint['is_masked'] ?? false))
+                                            <a
+                                                href="{{ $syncOriginMapsUrl }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="text-deep-violet hover:underline"
+                                            >
+                                                {{ __('Buka :label di Google Maps ↗', ['label' => $this->originPoint['label']]) }}
+                                            </a>
+                                        @endif
                                         @if ($syncStudentCoords !== null)
                                             <a
                                                 href="https://www.google.com/maps/search/?api=1&query={{ rawurlencode($syncStudentCoords) }}"

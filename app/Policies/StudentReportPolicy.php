@@ -33,7 +33,9 @@ class StudentReportPolicy
         if ($order instanceof Order && $order->mentor_id !== null) {
             $mentorProfile = $user->mentorProfile;
 
-            if ($mentorProfile instanceof MentorProfile && $mentorProfile->id === $order->mentor_id) {
+            if ($mentorProfile instanceof MentorProfile
+                && $mentorProfile->status === 'approved'
+                && $mentorProfile->id === $order->mentor_id) {
                 return true;
             }
         }

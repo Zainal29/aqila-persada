@@ -14,6 +14,8 @@ const NETWORK_ONLY_PREFIXES = [
   '/siswa',
   '/mentor',
   '/tagihan',
+  '/pesan',
+  '/rapor',
   '/pencairan',
   '/sesi',
   '/webhooks',

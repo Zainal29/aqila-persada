@@ -89,6 +89,7 @@ class OrderPolicy
         $mentorProfile = $user->mentorProfile;
 
         return $mentorProfile instanceof MentorProfile
+            && $mentorProfile->status === 'approved'
             && $mentorProfile->id === $order->mentor_id;
     }
 }

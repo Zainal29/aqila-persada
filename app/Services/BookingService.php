@@ -14,6 +14,7 @@ use App\Models\Package;
 use App\Models\Setting;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -127,12 +128,13 @@ class BookingService
 
             $affiliateId = $this->resolveAffiliateId($lockedUser, $validated['affiliate_code'] ?? null);
 
-            $basePrice = round((float) $package->price, 2);
-            $discountAmount = 0.0;
-            $subtotal = max(0.0, round($basePrice + $distanceFee - $discountAmount, 2));
+            $basePriceSen = (int) round(((float) $package->price) * 100);
+            $distanceFeeSen = (int) round($distanceFee * 100);
+            $discountAmountSen = 0;
+            $subtotalSen = max(0, $basePriceSen + $distanceFeeSen - $discountAmountSen);
             $taxPercent = max(0.0, $settings['tax_percent']);
-            $taxAmount = round($subtotal * ($taxPercent / 100), 2);
-            $totalAmount = round($subtotal + $taxAmount, 2);
+            $taxAmountSen = (int) round($subtotalSen * ($taxPercent / 100));
+            $totalAmountSen = $subtotalSen + $taxAmountSen;
 
             $sessionCount = max(1, (int) $package->session_count);
             $deadlineHours = max(1, (int) $settings['payment_deadline_hours']);
@@ -140,8 +142,7 @@ class BookingService
             $lockedUser->phone_wa = $normalizedPhoneWa;
             $lockedUser->save();
 
-            $order = Order::query()->create([
-                'order_code' => $this->generateUniqueOrderCode(),
+            $order = $this->createOrderWithRetry([
                 'student_id' => $lockedUser->id,
                 'package_id' => $package->id,
                 'branch_id' => $branchId,
@@ -155,11 +156,11 @@ class BookingService
                 'student_lng' => $studentLng,
                 'distance_km' => $distanceKm,
                 'billable_km' => $billableKm,
-                'base_price' => number_format($basePrice, 2, '.', ''),
-                'distance_fee' => number_format($distanceFee, 2, '.', ''),
-                'discount_amount' => number_format($discountAmount, 2, '.', ''),
-                'tax_amount' => number_format($taxAmount, 2, '.', ''),
-                'total_amount' => number_format($totalAmount, 2, '.', ''),
+                'base_price' => number_format($basePriceSen / 100, 2, '.', ''),
+                'distance_fee' => number_format($distanceFeeSen / 100, 2, '.', ''),
+                'discount_amount' => number_format($discountAmountSen / 100, 2, '.', ''),
+                'tax_amount' => number_format($taxAmountSen / 100, 2, '.', ''),
+                'total_amount' => number_format($totalAmountSen / 100, 2, '.', ''),
                 'total_sessions' => $sessionCount,
                 'remaining_sessions' => $sessionCount,
                 'status' => 'awaiting_payment',
@@ -178,17 +179,16 @@ class BookingService
                 ]);
             }
 
-            $invoice = Invoice::query()->create([
-                'invoice_number' => $this->generateUniqueInvoiceNumber(),
+            $invoice = $this->createInvoiceWithRetry([
                 'order_id' => $order->id,
                 'student_id' => $lockedUser->id,
-                'amount' => number_format($totalAmount, 2, '.', ''),
+                'amount' => number_format($totalAmountSen / 100, 2, '.', ''),
                 'status' => InvoiceStatus::Pending,
                 'payment_deadline_at' => now()->addHours($deadlineHours),
             ]);
 
             return $invoice->load(['order.sessions', 'order.package', 'order.branch', 'order.branchClass', 'order.mentor', 'order.affiliate', 'student']);
-        });
+        }, 3);
 
         try {
             $this->notificationTemplateService->sendInvoiceEmail(
@@ -359,6 +359,7 @@ class BookingService
                 ->whereKey((int) $validated['mentor_id'])
                 ->where('status', 'approved')
                 ->whereIn('service_type', ['privat', 'keduanya'])
+                ->whereHas('user', fn ($query) => $query->whereNull('blocked_at'))
                 ->first();
 
             if (! $mentor instanceof MentorProfile || $mentor->home_lat === null || $mentor->home_lng === null) {
@@ -444,22 +445,56 @@ class BookingService
         return $affiliate->id;
     }
 
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function createOrderWithRetry(array $attributes): Order
+    {
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            try {
+                return Order::query()->create([
+                    ...$attributes,
+                    'order_code' => $this->generateUniqueOrderCode(),
+                ]);
+            } catch (UniqueConstraintViolationException $exception) {
+                if ($attempt === 5) {
+                    throw $exception;
+                }
+            }
+        }
+
+        throw new \RuntimeException('Gagal membuat kode pesanan unik.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function createInvoiceWithRetry(array $attributes): Invoice
+    {
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            try {
+                return Invoice::query()->create([
+                    ...$attributes,
+                    'invoice_number' => $this->generateUniqueInvoiceNumber(),
+                ]);
+            } catch (UniqueConstraintViolationException $exception) {
+                if ($attempt === 5) {
+                    throw $exception;
+                }
+            }
+        }
+
+        throw new \RuntimeException('Gagal membuat nomor tagihan unik.');
+    }
+
     private function generateUniqueOrderCode(): string
     {
-        do {
-            $code = 'ORD-'.now()->format('Ymd').'-'.Str::upper(Str::random(6));
-        } while (Order::query()->where('order_code', $code)->exists());
-
-        return $code;
+        return 'ORD-'.now()->format('Ymd').'-'.Str::upper(Str::random(6));
     }
 
     private function generateUniqueInvoiceNumber(): string
     {
-        do {
-            $number = 'INV-'.now()->format('Ymd').'-'.Str::upper(Str::random(6));
-        } while (Invoice::query()->where('invoice_number', $number)->exists());
-
-        return $number;
+        return 'INV-'.now()->format('Ymd').'-'.Str::upper(Str::random(6));
     }
 
     /**

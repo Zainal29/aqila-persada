@@ -9,6 +9,7 @@ use App\Http\Controllers\ReportVerificationController;
 use App\Http\Controllers\SessionNoShowPhotoController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Webhooks\XenditWebhookController;
+use App\Http\Middleware\VerifyXenditWebhookToken;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,7 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::livewire('/pesan', 'pages::booking.create')->name('booking.create');
 
 Route::get('/rapor/verifikasi/{token}', [ReportVerificationController::class, 'verify'])
+    ->middleware('throttle:30,1')
     ->name('reports.verify');
 
 Route::livewire('/tagihan/{invoice}', 'pages::payment.show')
@@ -55,6 +57,7 @@ Route::get('/afiliator', fn () => redirect()->route('student.affiliate'))
     ->name('affiliate.portal');
 
 Route::post('/webhooks/xendit', XenditWebhookController::class)
+    ->middleware([VerifyXenditWebhookToken::class, 'throttle:60,1'])
     ->name('webhooks.xendit');
 
 Route::middleware(['auth', 'portal.web', 'portal.student'])->prefix('siswa')->group(function () {
@@ -85,7 +88,7 @@ Route::middleware(['auth', 'portal.web'])->prefix('mentor')->group(function () {
     });
 });
 
-Route::middleware('guest')->group(function () {
+Route::middleware(['guest', 'throttle:20,1'])->group(function () {
     Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
