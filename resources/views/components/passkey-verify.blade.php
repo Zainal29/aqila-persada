@@ -68,7 +68,7 @@
                         <div class="w-full border-t border-muted-border"></div>
                     </div>
                     <div class="relative flex justify-center text-xs uppercase">
-                        <span class="rounded-full border border-muted-border/70 bg-white px-3 py-0.5 font-semibold tracking-wider text-ink-slate/65">
+                        <span class="rounded-full border border-muted-border/70 bg-white px-3 py-0.5 font-semibold tracking-wide text-ink-slate/65">
                             {{ $separator }}
                         </span>
                     </div>
