@@ -240,11 +240,12 @@
         </div>
 
         <header
-            x-data="{ scrolled: false, openMenu: null }"
+            x-data="{ scrolled: false, openMenu: null, cmdOpen: false, cmdQuery: '' }"
             x-init="scrolled = window.scrollY > 40"
             @scroll.window.passive="scrolled = window.scrollY > 40"
-            @keydown.escape.window="openMenu = null"
-            x-on:livewire:navigated.window="scrolled = window.scrollY > 40; openMenu = null"
+            @keydown.escape.window="openMenu = null; cmdOpen = false"
+            @keydown.window="if (($event.ctrlKey || $event.metaKey) && $event.key.toLowerCase() === 'k') { $event.preventDefault(); openMenu = null; cmdOpen = !cmdOpen; if (cmdOpen) $nextTick(() => $refs.cmdInput?.focus()); }"
+            x-on:livewire:navigated.window="scrolled = window.scrollY > 40; openMenu = null; cmdOpen = false; cmdQuery = ''"
             class="aqila-header-wrap sticky top-0 z-50 w-full"
             :class="scrolled ? 'is-scrolled' : ''"
         >
@@ -474,7 +475,22 @@
                             </a>
                         @endauth
 
-                        <a href="{{ route('booking.create') }}" class="group ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-persada-green px-4 py-2 text-sm font-bold text-ink-slate shadow-sm transition duration-200 hover:bg-light-mint active:scale-[0.98]" wire:navigate>
+                        <button
+                            type="button"
+                            @click="openMenu = null; cmdOpen = true; $nextTick(() => $refs.cmdInput?.focus())"
+                            aria-label="Buka pencarian cepat (Ctrl+K)"
+                            title="Cari cepat (Ctrl+K)"
+                            class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90 transition duration-200 hover:bg-white/20 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-light-mint"
+                        >
+                            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8" />
+                                <path d="m21 21-4.3-4.3" />
+                            </svg>
+                            <span class="hidden xl:inline">Cari</span>
+                            <kbd class="hidden rounded bg-white/15 px-1.5 py-0.5 font-sans text-[10px] font-bold text-white/85 xl:inline">Ctrl+K</kbd>
+                        </button>
+
+                        <a href="{{ route('booking.create') }}" class="group ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-persada-green px-4 py-2 text-sm font-bold text-ink-slate shadow-sm transition duration-200 hover:bg-light-mint active:scale-[0.97]" wire:navigate>
                             {{ __('Pesan Kelas') }}
                             <svg class="size-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
@@ -483,9 +499,115 @@
                     </nav>
 
                     <div class="flex items-center gap-2 lg:hidden">
-                        <a href="{{ route('booking.create') }}" class="inline-flex min-h-11 items-center rounded-full bg-persada-green px-4 text-xs font-bold text-ink-slate transition duration-200 hover:bg-light-mint active:scale-[0.98] sm:text-sm" wire:navigate>
+                        <button
+                            type="button"
+                            @click="openMenu = null; cmdOpen = true; $nextTick(() => $refs.cmdInput?.focus())"
+                            aria-label="Buka pencarian cepat"
+                            class="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition duration-200 hover:bg-white/20 active:scale-[0.97]"
+                        >
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8" />
+                                <path d="m21 21-4.3-4.3" />
+                            </svg>
+                        </button>
+                        <a href="{{ route('booking.create') }}" class="inline-flex min-h-11 items-center rounded-full bg-persada-green px-4 text-xs font-bold text-ink-slate transition duration-200 hover:bg-light-mint active:scale-[0.97] sm:text-sm" wire:navigate>
                             {{ __('Pesan Kelas') }}
                         </a>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                x-cloak
+                x-show="cmdOpen"
+                x-transition:enter="transition ease-out duration-150"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="transition ease-in duration-100"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                class="fixed inset-0 z-[70] flex items-start justify-center bg-ink-slate/50 px-4 pt-20 sm:pt-24"
+                @click.self="cmdOpen = false"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Navigasi cepat"
+            >
+                @php
+                    $commandItems = [
+                        ['label' => 'Beranda', 'desc' => 'Kembali ke halaman utama', 'href' => route('home'), 'keywords' => 'beranda home awal', 'navigate' => true, 'external' => false],
+                        ['label' => 'Program & Paket Belajar', 'desc' => 'Lihat paket TK, SD, SMP, dan SMA', 'href' => $onHomePage ? '#program' : route('home').'#program', 'keywords' => 'program paket biaya tarif tk sd smp sma privat reguler', 'navigate' => ! $onHomePage, 'external' => false],
+                        ['label' => 'Formula Belajar 3T', 'desc' => 'Terarah, Terlatih, dan Terukur', 'href' => $onHomePage ? '#formula-3t' : route('home').'#formula-3t', 'keywords' => 'formula 3t terarah terlatih terukur metode', 'navigate' => ! $onHomePage, 'external' => false],
+                        ['label' => 'Lokasi & Peta Cabang', 'desc' => 'Lihat peta pusat Semarang dan rute', 'href' => $onHomePage ? '#lokasi' : route('home').'#lokasi', 'keywords' => 'lokasi peta alamat semarang pedurungan rute maps', 'navigate' => ! $onHomePage, 'external' => false],
+                        ['label' => 'Cabang & Jadwal Kelas', 'desc' => 'Daftar cabang resmi dan sisa kursi', 'href' => route('branches.index'), 'keywords' => 'cabang jadwal kelas kursi', 'navigate' => true, 'external' => false],
+                        ['label' => 'Pesan Kelas', 'desc' => 'Mulai pemesanan reguler atau privat', 'href' => route('booking.create'), 'keywords' => 'pesan daftar booking kelas', 'navigate' => true, 'external' => false],
+                        ['label' => 'Blog & Artikel', 'desc' => 'Tips belajar dan panduan orang tua', 'href' => route('blog.index'), 'keywords' => 'blog artikel tips edukasi', 'navigate' => true, 'external' => false],
+                        ['label' => 'FAQ & Testimoni', 'desc' => 'Jawaban pertanyaan umum', 'href' => route('faq.index'), 'keywords' => 'faq bantuan pertanyaan testimoni', 'navigate' => true, 'external' => false],
+                    ];
+                    if ($footerWhatsappUrl !== null) {
+                        $commandItems[] = ['label' => 'Tanya lewat WhatsApp', 'desc' => 'Konsultasi langsung dengan admin', 'href' => $footerWhatsappUrl, 'keywords' => 'whatsapp wa chat kontak admin konsultasi', 'navigate' => false, 'external' => true];
+                    }
+                    if ($authUser !== null && $accountPortalLinks !== []) {
+                        $commandItems[] = ['label' => $accountPortalLinks[0]['label'], 'desc' => 'Buka area akun Anda', 'href' => $accountPortalLinks[0]['href'], 'keywords' => 'portal akun siswa mentor afiliator admin', 'navigate' => $accountPortalLinks[0]['navigate'], 'external' => false];
+                    }
+                @endphp
+                <div
+                    x-data="{ items: @js($commandItems) }"
+                    class="w-full max-w-lg overflow-hidden rounded-2xl border border-muted-border bg-white shadow-xl"
+                    @click.stop
+                >
+                    <div class="flex items-center gap-3 border-b border-muted-border px-4 py-3">
+                        <svg class="size-4 shrink-0 text-ink-slate/55" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </svg>
+                        <input
+                            x-ref="cmdInput"
+                            x-model="cmdQuery"
+                            type="search"
+                            placeholder="Cari halaman, program, cabang, atau kontak..."
+                            aria-label="Cari halaman, program, cabang, atau kontak"
+                            class="w-full bg-transparent text-sm text-ink-slate placeholder:text-ink-slate/50 focus:outline-hidden"
+                        >
+                        <button
+                            type="button"
+                            @click="cmdOpen = false"
+                            class="cursor-pointer rounded-lg border border-muted-border px-2 py-1 text-[11px] font-bold text-ink-slate/70 transition hover:bg-soft-lavender hover:text-deep-violet"
+                        >
+                            Esc
+                        </button>
+                    </div>
+
+                    <div class="max-h-80 overflow-y-auto p-2">
+                        <template x-for="item in items.filter((i) => !cmdQuery.trim() || (i.label + ' ' + i.desc + ' ' + i.keywords).toLowerCase().includes(cmdQuery.trim().toLowerCase()))" :key="item.label">
+                            <a
+                                :href="item.href"
+                                :target="item.external ? '_blank' : null"
+                                :rel="item.external ? 'noopener noreferrer' : null"
+                                @click="cmdOpen = false; cmdQuery = ''"
+                                class="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition duration-150 hover:bg-soft-lavender focus:bg-soft-lavender focus:outline-hidden"
+                            >
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-bold text-ink-slate" x-text="item.label"></p>
+                                    <p class="truncate text-xs text-ink-slate/65" x-text="item.desc"></p>
+                                </div>
+                                <span class="shrink-0 text-xs font-semibold text-deep-violet" x-text="item.external ? 'Buka' : 'Lihat'"></span>
+                            </a>
+                        </template>
+
+                        <div
+                            x-show="items.filter((i) => !cmdQuery.trim() || (i.label + ' ' + i.desc + ' ' + i.keywords).toLowerCase().includes(cmdQuery.trim().toLowerCase())).length === 0"
+                            x-cloak
+                            class="px-4 py-8 text-center text-sm text-ink-slate/70"
+                        >
+                            <p>Tidak ada tujuan yang cocok dengan pencarian.</p>
+                            <button
+                                type="button"
+                                @click="cmdQuery = ''; $nextTick(() => $refs.cmdInput?.focus())"
+                                class="mt-2 cursor-pointer font-bold text-deep-violet underline"
+                            >
+                                Reset pencarian
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

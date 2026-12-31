@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Branch;
 use App\Models\FaqTestimonial;
 use App\Models\Package;
 use App\Models\Post;
@@ -52,6 +53,17 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
     {
         return app(PublicContentService::class)->publishedFaqs(5);
     }
+
+    #[Computed]
+    public function centralBranch(): ?Branch
+    {
+        return Branch::query()
+            ->where('status', 'approved')
+            ->orderByDesc('is_central')
+            ->orderByDesc('purple_verified_at')
+            ->orderBy('name')
+            ->first();
+    }
 };
 ?>
 
@@ -97,209 +109,127 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
 >
     <style>
         :root {
-            --ap-ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --ap-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-            --ap-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
+            --ap-ease: cubic-bezier(0.23, 1, 0.32, 1);
+            --ap-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+            --ap-spring: cubic-bezier(0.23, 1, 0.32, 1);
         }
 
-        /* Hero menyatu dari navbar bg-deep-violet + ambient orb halus */
+        /* Hero solid deep-violet sesuai DESIGN.md */
         .ap-hero {
-            background: linear-gradient(155deg, var(--color-deep-violet) 0%, #4b185c 48%, var(--color-deep-ink) 100%);
+            background-color: var(--color-deep-violet);
         }
 
-        .ap-orb {
-            position: absolute;
-            border-radius: 9999px;
-            pointer-events: none;
-            will-change: transform;
-        }
-
-        .ap-orb-1 {
-            top: -18%;
-            right: -8%;
-            width: 34rem;
-            height: 34rem;
-            background: radial-gradient(circle, rgba(163, 64, 191, 0.42) 0%, rgba(163, 64, 191, 0) 68%);
-            animation: ap-orb-drift-1 15s ease-in-out infinite alternate;
-        }
-
-        .ap-orb-2 {
-            bottom: -26%;
-            left: -10%;
-            width: 30rem;
-            height: 30rem;
-            background: radial-gradient(circle, rgba(92, 191, 64, 0.22) 0%, rgba(92, 191, 64, 0) 68%);
-            animation: ap-orb-drift-2 19s ease-in-out infinite alternate;
-        }
-
-        @keyframes ap-orb-drift-1 {
-            from { transform: translate3d(0, 0, 0) scale(1); }
-            to { transform: translate3d(-44px, 32px, 0) scale(1.1); }
-        }
-
-        @keyframes ap-orb-drift-2 {
-            from { transform: translate3d(0, 0, 0) scale(1); }
-            to { transform: translate3d(48px, -28px, 0) scale(1.12); }
-        }
-
-        /* Entrance hero yang lembut dan bertahap */
+        /* Entrance hero yang tenang */
         @keyframes ap-hero-rise {
             from {
                 opacity: 0;
-                transform: translate3d(0, 24px, 0) scale(0.985);
+                transform: translate3d(0, 14px, 0);
             }
             to {
                 opacity: 1;
-                transform: translate3d(0, 0, 0) scale(1);
+                transform: translate3d(0, 0, 0);
             }
         }
 
         .ap-hero-in {
-            animation: ap-hero-rise 780ms var(--ap-ease-out) var(--in-delay, 0ms) both;
+            animation: ap-hero-rise 380ms var(--ap-ease) var(--in-delay, 0ms) both;
         }
 
-        /* Scroll reveal & stagger yang lebih mengalir */
+        /* Scroll reveal & stagger ringan */
         .ap-anim-ready [data-ap-reveal] {
             opacity: 0;
-            transform: translate3d(0, 22px, 0) scale(0.985);
+            transform: translate3d(0, 14px, 0);
             transition:
-                opacity 680ms var(--ap-ease-out),
-                transform 760ms var(--ap-ease-out);
-            will-change: opacity, transform;
+                opacity 360ms var(--ap-ease),
+                transform 400ms var(--ap-ease);
         }
 
         .ap-anim-ready [data-ap-reveal].is-in {
             opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
+            transform: translate3d(0, 0, 0);
         }
 
         .ap-anim-ready [data-ap-stagger] > * {
             opacity: 0;
-            transform: translate3d(0, 24px, 0) scale(0.975);
+            transform: translate3d(0, 14px, 0);
             transition:
-                opacity 640ms var(--ap-ease-out),
-                transform 720ms var(--ap-ease-out);
-            will-change: opacity, transform;
+                opacity 340ms var(--ap-ease),
+                transform 380ms var(--ap-ease);
         }
 
         .ap-anim-ready [data-ap-stagger].is-in > * {
             opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
+            transform: translate3d(0, 0, 0);
         }
 
-        .ap-anim-ready [data-ap-stagger].is-in > *:nth-child(2) { transition-delay: 85ms; }
-        .ap-anim-ready [data-ap-stagger].is-in > *:nth-child(3) { transition-delay: 170ms; }
-        .ap-anim-ready [data-ap-stagger].is-in > *:nth-child(4) { transition-delay: 255ms; }
-        .ap-anim-ready [data-ap-stagger].is-in > *:nth-child(5) { transition-delay: 340ms; }
-        .ap-anim-ready [data-ap-stagger].is-in > *:nth-child(6) { transition-delay: 425ms; }
+        .ap-anim-ready [data-ap-stagger].is-in > *:nth-child(2) { transition-delay: 50ms; }
+        .ap-anim-ready [data-ap-stagger].is-in > *:nth-child(3) { transition-delay: 100ms; }
+        .ap-anim-ready [data-ap-stagger].is-in > *:nth-child(4) { transition-delay: 150ms; }
+        .ap-anim-ready [data-ap-stagger].is-in > *:nth-child(5) { transition-delay: 200ms; }
+        .ap-anim-ready [data-ap-stagger].is-in > *:nth-child(6) { transition-delay: 250ms; }
 
-        /* Hero pill & tombol */
+        /* Hero pill & tombol tanpa backdrop-blur/glow berlebihan */
         .ap-hero-pill {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.12);
             color: #ffffff;
-            backdrop-filter: blur(8px);
         }
 
         .ap-hero-mint {
-            color: #b9f0a8;
+            color: #d6f5cc;
         }
 
         .ap-btn-primary {
-            position: relative;
-            overflow: hidden;
             background-color: var(--color-persada-green);
-            color: #11220c;
-            box-shadow: 0 12px 26px -12px rgba(92, 191, 64, 0.6);
+            color: var(--color-ink-slate);
+            box-shadow: 0 1px 2px rgba(30, 27, 36, 0.14);
             transition:
-                transform 320ms var(--ap-spring),
-                background-color 220ms var(--ap-ease),
-                box-shadow 260ms var(--ap-ease);
+                transform 180ms var(--ap-ease),
+                background-color 180ms var(--ap-ease);
         }
 
         .ap-btn-primary:hover {
-            background-color: #70cf54;
-            transform: translate3d(0, -2px, 0);
-            box-shadow: 0 16px 32px -12px rgba(92, 191, 64, 0.68);
+            background-color: var(--color-light-mint);
         }
 
         .ap-btn-primary:active {
-            transform: translate3d(0, 0, 0) scale(0.97);
+            transform: scale(0.97);
         }
 
-        .ap-btn-glass {
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            background: rgba(255, 255, 255, 0.1);
+        .ap-btn-outline-light {
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.08);
             color: #ffffff;
-            backdrop-filter: blur(8px);
             transition:
-                transform 320ms var(--ap-spring),
-                background-color 220ms var(--ap-ease),
-                border-color 220ms var(--ap-ease);
+                transform 180ms var(--ap-ease),
+                background-color 180ms var(--ap-ease),
+                border-color 180ms var(--ap-ease);
         }
 
-        .ap-btn-glass:hover {
-            background: rgba(255, 255, 255, 0.18);
-            border-color: rgba(255, 255, 255, 0.5);
-            transform: translate3d(0, -2px, 0);
+        .ap-btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.55);
         }
 
-        .ap-btn-glass:active {
-            transform: translate3d(0, 0, 0) scale(0.97);
+        .ap-btn-outline-light:active {
+            transform: scale(0.97);
         }
 
         .ap-btn-arrow {
-            transition: transform 320ms var(--ap-spring);
+            transition: transform 180ms var(--ap-ease);
         }
 
         a:hover .ap-btn-arrow {
-            transform: translate3d(4px, 0, 0);
-        }
-
-        /* Pulse dot halus */
-        @keyframes ap-pulse-dot {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(140, 227, 111, 0.6); }
-            70% { box-shadow: 0 0 0 8px rgba(140, 227, 111, 0); }
-        }
-
-        .ap-pulse-dot {
-            background-color: #8ce36f;
-            animation: ap-pulse-dot 2.4s ease-out infinite;
-        }
-
-        /* Kartu hero melayang pelan + 3D tilt tipis */
-        @keyframes ap-float {
-            0%, 100% { transform: translate3d(0, 0, 0); }
-            50% { transform: translate3d(0, -8px, 0); }
-        }
-
-        .ap-float-inner {
-            animation: ap-float 6.2s ease-in-out infinite;
-            will-change: transform;
-        }
-
-        .ap-tilt-wrap:hover .ap-float-inner {
-            animation-play-state: paused;
+            transform: translate3d(3px, 0, 0);
         }
 
         .ap-preview-shell {
             background: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            box-shadow:
-                0 28px 64px -20px rgba(18, 6, 24, 0.55),
-                0 2px 8px rgba(18, 6, 24, 0.12);
-            transition: transform 420ms var(--ap-spring), box-shadow 360ms var(--ap-ease);
-            will-change: transform;
-        }
-
-        .ap-preview-shell.is-tilting {
-            transition: transform 110ms ease-out, box-shadow 260ms var(--ap-ease);
-            box-shadow:
-                0 34px 72px -18px rgba(18, 6, 24, 0.62),
-                0 4px 12px rgba(18, 6, 24, 0.14);
+            border: 1px solid var(--color-muted-border);
+            box-shadow: 0 12px 28px -18px rgba(43, 19, 53, 0.35);
         }
 
         /* Segmented tabs hero dengan pill putih geser ber-spring */
@@ -427,19 +357,35 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             color: rgba(255, 255, 255, 0.72);
         }
 
-        /* Marquee strip mapel lebih kalem & halus */
-        .ap-subject-marquee .aqila-marquee-group {
-            gap: 0.75rem;
-            padding-inline: 0.375rem;
-            justify-content: space-around;
-            animation-duration: 34s;
+        /* Strip mata pelajaran tenang (scroll-snap di ponsel, wrap di desktop) */
+        .ap-subject-strip {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            scroll-snap-type: x proximity;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .ap-subject-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        @media (min-width: 640px) {
+            .ap-subject-strip {
+                flex-wrap: wrap;
+                overflow-x: visible;
+                scroll-snap-type: none;
+            }
         }
 
         .ap-subject-chip {
             display: inline-flex;
+            flex: 0 0 auto;
+            scroll-snap-align: start;
             align-items: center;
             gap: 0.45rem;
-            padding: 0.4rem 0.85rem;
+            padding: 0.375rem 0.85rem;
             border-radius: 9999px;
             border: 1px solid var(--color-muted-border);
             background: var(--color-lavender-gray);
@@ -447,12 +393,11 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             font-weight: 600;
             color: var(--color-ink-slate);
             white-space: nowrap;
-            transition: transform 280ms var(--ap-spring), border-color 220ms var(--ap-ease), background-color 220ms var(--ap-ease);
+            transition: border-color 180ms var(--ap-ease), background-color 180ms var(--ap-ease);
         }
 
         .ap-subject-chip:hover {
-            transform: translate3d(0, -2px, 0);
-            border-color: rgba(107, 35, 128, 0.35);
+            border-color: rgba(163, 64, 191, 0.4);
             background: var(--color-soft-lavender);
         }
 
@@ -462,10 +407,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         }
 
         .ap-surface-plum {
-            background:
-                radial-gradient(circle at 85% 15%, rgba(163, 64, 191, 0.24), transparent 46%),
-                radial-gradient(circle at 12% 90%, rgba(92, 191, 64, 0.12), transparent 42%),
-                var(--color-deep-ink);
+            background-color: var(--color-deep-ink);
         }
 
         .ap-border-top-green {
@@ -476,53 +418,19 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             border-top: 3px solid var(--color-deep-violet);
         }
 
-        /* Card spotlight + lift halus */
+        /* Card hover lift halus (MOTION 1, tanpa spotlight kursor) */
         .ap-card {
-            position: relative;
-            isolation: isolate;
             transition:
-                transform 360ms var(--ap-ease),
-                box-shadow 360ms var(--ap-ease),
-                border-color 260ms var(--ap-ease);
-        }
-
-        .ap-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            pointer-events: none;
-            opacity: 0;
-            z-index: 0;
-            transition: opacity 280ms var(--ap-ease);
-            background: radial-gradient(
-                280px circle at var(--mx, 50%) var(--my, 50%),
-                rgba(107, 35, 128, 0.08),
-                transparent 70%
-            );
-        }
-
-        .ap-card-green::before {
-            background: radial-gradient(
-                280px circle at var(--mx, 50%) var(--my, 50%),
-                rgba(92, 191, 64, 0.14),
-                transparent 70%
-            );
-        }
-
-        .ap-card > * {
-            position: relative;
-            z-index: 1;
+                transform 200ms var(--ap-ease),
+                box-shadow 200ms var(--ap-ease),
+                border-color 200ms var(--ap-ease);
         }
 
         @media (hover: hover) and (pointer: fine) {
             .ap-card:hover {
-                transform: translate3d(0, -5px, 0);
-                box-shadow: 0 18px 36px -18px rgba(43, 19, 53, 0.22);
-                border-color: rgba(107, 35, 128, 0.28);
-            }
-            .ap-card:hover::before {
-                opacity: 1;
+                transform: translate3d(0, -2px, 0);
+                box-shadow: 0 6px 16px -10px rgba(43, 19, 53, 0.22);
+                border-color: rgba(163, 64, 191, 0.4);
             }
             .ap-card-green:hover {
                 border-color: rgba(92, 191, 64, 0.45);
@@ -628,16 +536,13 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         .ap-level-panel {
             border-radius: 1.25rem;
             border: 1px solid var(--color-muted-border);
-            background:
-                radial-gradient(circle at 95% 8%, rgba(244, 233, 247, 0.85), transparent 46%),
-                #ffffff;
-            box-shadow: 0 14px 36px -22px rgba(43, 19, 53, 0.22);
+            background-color: #ffffff;
+            box-shadow: 0 1px 3px rgba(43, 19, 53, 0.06);
         }
 
         .ap-level-panel.is-green {
-            background:
-                radial-gradient(circle at 95% 8%, rgba(233, 247, 228, 0.92), transparent 48%),
-                #ffffff;
+            background-color: #ffffff;
+            border-color: rgba(92, 191, 64, 0.35);
         }
 
         /* Stepper Formula 3T dengan garis ngegambar otomatis */
@@ -850,36 +755,12 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             color: #ffffff;
         }
 
-        /* CTA banner + magnetic button */
+        /* CTA banner solid deep-ink tanpa orb dekoratif atau magnetic hover */
         .ap-cta-banner {
             position: relative;
             overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.14);
-            background: var(--color-deep-ink);
-        }
-
-        .ap-cta-orb {
-            position: absolute;
-            top: -40%;
-            right: -8%;
-            width: 26rem;
-            height: 26rem;
-            border-radius: 9999px;
-            background: radial-gradient(circle, rgba(92, 191, 64, 0.25) 0%, rgba(92, 191, 64, 0) 68%);
-            animation: ap-orb-drift-1 14s ease-in-out infinite alternate;
-            pointer-events: none;
-        }
-
-        .ap-cta-orb-2 {
-            position: absolute;
-            bottom: -45%;
-            left: -8%;
-            width: 24rem;
-            height: 24rem;
-            border-radius: 9999px;
-            background: radial-gradient(circle, rgba(163, 64, 191, 0.34) 0%, rgba(163, 64, 191, 0) 68%);
-            animation: ap-orb-drift-2 18s ease-in-out infinite alternate;
-            pointer-events: none;
+            background-color: var(--color-deep-ink);
         }
 
         .ap-cta-mark {
@@ -888,22 +769,12 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             bottom: -2rem;
             width: 14rem;
             height: 14rem;
-            opacity: 0.08;
+            opacity: 0.07;
             pointer-events: none;
         }
 
-        .ap-mag {
-            transition: transform 420ms var(--ap-spring), background-color 220ms var(--ap-ease), border-color 220ms var(--ap-ease);
-            will-change: transform;
-        }
-
-        .ap-mag.is-tracking {
-            transition: transform 110ms ease-out, background-color 220ms var(--ap-ease), border-color 220ms var(--ap-ease);
-        }
-
         @media (prefers-reduced-motion: reduce) {
-            .ap-orb-1, .ap-orb-2, .ap-cta-orb, .ap-cta-orb-2,
-            .ap-hero-in, .ap-float-inner, .ap-pulse-dot {
+            .ap-hero-in {
                 animation: none !important;
             }
             .ap-anim-ready [data-ap-reveal],
@@ -923,7 +794,9 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             .ap-pill-indicator,
             .ap-card,
             .ap-blur-up,
-            .ap-mag {
+            .ap-btn-primary,
+            .ap-btn-outline-light,
+            .ap-btn-arrow {
                 transition: none !important;
             }
             .ap-blur-up {
@@ -937,7 +810,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         $publicContent = app(PublicContentService::class);
         $metaDescription = 'Bimbel Aqila Persada di Semarang: les privat dan reguler TK, SD, SMP, SMA bersama mentor terdekat. Calistung, Matematika, UTBK-SNBT, TKA. Daftar sekarang.';
 
-        $homeSettings = \App\Models\Setting::valuesFor(['contact_whatsapp', 'service_areas']);
+        $homeSettings = \App\Models\Setting::valuesFor(['contact_whatsapp', 'contact_address', 'contact_hours', 'service_areas']);
         $whatsappDigits = \App\Models\Setting::normalizeWhatsappDigits($homeSettings['contact_whatsapp'] ?? null);
         $whatsappUrl = $whatsappDigits !== null
             ? 'https://wa.me/'.$whatsappDigits.'?text='.rawurlencode('Halo Bimbel Aqila Persada, saya ingin konsultasi les privat atau reguler di Semarang.')
@@ -945,6 +818,21 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         $serviceAreas = filled($homeSettings['service_areas'] ?? null)
             ? array_values(array_filter(array_map('trim', explode(',', $homeSettings['service_areas']))))
             : [];
+
+        $centralBranch = $this->centralBranch;
+        $defaultLocationAddress = 'Jl. Taman Tlogomulyo No.2, Pedurungan Tengah, Kec. Pedurungan, Kota Semarang, Jawa Tengah 50192';
+        $locationTitle = $centralBranch !== null ? $centralBranch->name : 'Bimbel Aqila Semarang';
+        $locationAddress = match (true) {
+            $centralBranch !== null && filled($centralBranch->address) => $centralBranch->address,
+            filled($homeSettings['contact_address'] ?? null) => (string) $homeSettings['contact_address'],
+            default => $defaultLocationAddress,
+        };
+        $locationHours = filled($homeSettings['contact_hours'] ?? null) ? (string) $homeSettings['contact_hours'] : null;
+        // TODO: Geser koordinat sementara Pedurungan Tengah ke titik gerbang No. 2 lewat Google Maps sebelum rilis produksi.
+        $locationLat = $centralBranch !== null && is_numeric($centralBranch->lat) ? (float) $centralBranch->lat : -7.0010;
+        $locationLng = $centralBranch !== null && is_numeric($centralBranch->lng) ? (float) $centralBranch->lng : 110.4785;
+        $locationMapsUrl = $centralBranch?->googleMapsDirectionsUrl()
+            ?? 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode($locationLat.','.$locationLng);
 
         $organizationSchema = array_filter([
             '@context' => 'https://schema.org',
@@ -1026,10 +914,10 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                 'num' => '03',
                 'title' => 'Bimbel SMP',
                 'short' => 'SMP',
-                'age' => 'Kelas 7–9',
-                'desc' => 'Pemahaman konsep Matematika, IPA, IPS, Bahasa Indonesia, Bahasa Inggris, ulangan sekolah, serta persiapan ujian akhir kelas 9.',
-                'focus' => 'Konsep & Ujian Akhir',
-                'points' => ['Pemahaman konsep Matematika, IPA, & IPS', 'Bahasa Indonesia & Bahasa Inggris terstruktur', 'Persiapan ulangan serta ujian akhir kelas 9'],
+                'age' => 'Kelas 7-9',
+                'desc' => 'Pemahaman konsep Matematika, IPA, IPS, Bahasa Indonesia, Bahasa Inggris, penguatan nilai rapor dan kesiapan TKA.',
+                'focus' => 'Nilai Rapor & Kesiapan TKA',
+                'points' => ['Pemahaman konsep Matematika, IPA, & IPS', 'Bahasa Indonesia & Bahasa Inggris terstruktur', 'Penguatan nilai rapor dan kesiapan TKA'],
                 'accent' => 'violet',
             ],
             [
@@ -1046,6 +934,12 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         ];
     @endphp
 
+    @once
+        @push('head')
+            @vite(['resources/js/location-map.js'])
+        @endpush
+    @endonce
+
     @push('meta')
         <meta name="description" content="{{ $metaDescription }}">
         <link rel="canonical" href="{{ route('home') }}">
@@ -1059,27 +953,23 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         @endif
     @endpush
 
-    {{-- 1. HERO (Deep Violet + Floating Orbs + Tilt Preview Card + Sliding Tabs) --}}
+    {{-- 1. HERO (Solid Deep Violet + Sliding Tabs Preview Card) --}}
     <section class="ap-hero relative w-full overflow-hidden">
-        <div class="ap-orb ap-orb-1" aria-hidden="true"></div>
-        <div class="ap-orb ap-orb-2" aria-hidden="true"></div>
-
         <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-10">
             <div class="space-y-6 lg:col-span-7">
                 <div class="ap-hero-pill ap-hero-in rounded-full px-3.5 py-1.5 text-xs font-semibold" style="--in-delay: 0ms;">
-                    <span class="ap-pulse-dot size-1.5 rounded-full" aria-hidden="true"></span>
                     <span>Bimbingan Belajar Resmi &middot; Semarang</span>
                 </div>
 
-                <h1 class="ap-hero-in font-display text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl" style="--in-delay: 90ms;">
+                <h1 class="ap-hero-in font-display text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl" style="--in-delay: 60ms;">
                     Belajar terarah, <span class="ap-hero-mint">progres terpantau</span> di setiap sesi.
                 </h1>
 
-                <p class="ap-hero-in max-w-xl text-base leading-relaxed text-white/80 sm:text-lg" style="--in-delay: 180ms;">
+                <p class="ap-hero-in max-w-xl text-base leading-relaxed text-white/85 sm:text-lg" style="--in-delay: 120ms;">
                     Pendampingan tatap muka untuk siswa TK, SD, SMP, dan SMA lewat kelas reguler di cabang Semarang atau les privat ke rumah bersama mentor terverifikasi.
                 </p>
 
-                <div class="ap-hero-in flex flex-wrap items-center gap-3 pt-1" style="--in-delay: 270ms;">
+                <div class="ap-hero-in flex flex-wrap items-center gap-3 pt-1" style="--in-delay: 180ms;">
                     <a
                         href="{{ route('booking.create') }}"
                         class="ap-btn-primary inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold"
@@ -1092,14 +982,14 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                     </a>
                     <a
                         href="{{ route('branches.index') }}"
-                        class="ap-btn-glass inline-flex h-12 items-center justify-center rounded-xl px-6 text-sm font-semibold"
+                        class="ap-btn-outline-light inline-flex h-12 items-center justify-center rounded-xl px-6 text-sm font-semibold"
                         wire:navigate
                     >
                         Cek Cabang &amp; Jadwal
                     </a>
                 </div>
 
-                <div class="ap-hero-in ap-hero-trust" style="--in-delay: 360ms;">
+                <div class="ap-hero-in ap-hero-trust" style="--in-delay: 240ms;">
                     <div class="ap-hero-stat">
                         <span class="ap-hero-stat-val">TK &ndash; SMA</span>
                         <span class="ap-hero-stat-lbl">Semua jenjang sekolah</span>
@@ -1126,55 +1016,32 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                 </div>
             </div>
 
-            <div class="ap-hero-in ap-tilt-wrap lg:col-span-5" style="--in-delay: 220ms;">
-                <div class="ap-float-inner">
-                    <div
-                        x-data="{
-                            preview: 'privat',
-                            tabLeft: 0,
-                            tabWidth: 0,
-                            fine: false,
-                            tilting: false,
-                            tiltStyle: '',
-                            setPreview(key) {
-                                this.preview = key;
-                                this.$nextTick(() => this.moveTabPill());
-                            },
-                            moveTabPill() {
-                                const el = this.$refs['pv_' + this.preview];
-                                if (!el) return;
-                                this.tabLeft = el.offsetLeft;
-                                this.tabWidth = el.offsetWidth;
-                            },
-                            onTilt(e) {
-                                if (!this.fine) return;
-                                this.tilting = true;
-                                const r = this.$el.getBoundingClientRect();
-                                const px = (e.clientX - r.left) / Math.max(r.width, 1) - 0.5;
-                                const py = (e.clientY - r.top) / Math.max(r.height, 1) - 0.5;
-                                const rx = (-py * 4.5).toFixed(2);
-                                const ry = (px * 4.5).toFixed(2);
-                                this.tiltStyle = 'transform: perspective(1000px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) translate3d(0, -3px, 0);';
-                            },
-                            resetTilt() {
-                                this.tilting = false;
-                                this.tiltStyle = '';
-                            },
-                            init() {
-                                this.fine = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-                                this.$nextTick(() => this.moveTabPill());
-                                if (document.fonts && document.fonts.ready) {
-                                    document.fonts.ready.then(() => this.moveTabPill());
-                                }
+            <div class="ap-hero-in lg:col-span-5" style="--in-delay: 140ms;">
+                <div
+                    x-data="{
+                        preview: 'privat',
+                        tabLeft: 0,
+                        tabWidth: 0,
+                        setPreview(key) {
+                            this.preview = key;
+                            this.$nextTick(() => this.moveTabPill());
+                        },
+                        moveTabPill() {
+                            const el = this.$refs['pv_' + this.preview];
+                            if (!el) return;
+                            this.tabLeft = el.offsetLeft;
+                            this.tabWidth = el.offsetWidth;
+                        },
+                        init() {
+                            this.$nextTick(() => this.moveTabPill());
+                            if (document.fonts && document.fonts.ready) {
+                                document.fonts.ready.then(() => this.moveTabPill());
                             }
-                        }"
-                        @resize.window.passive="moveTabPill()"
-                        @pointermove="onTilt($event)"
-                        @pointerleave="resetTilt()"
-                        :class="tilting ? 'is-tilting' : ''"
-                        :style="tiltStyle"
-                        class="ap-preview-shell overflow-hidden rounded-2xl p-5 sm:p-6"
-                    >
+                        }
+                    }"
+                    @resize.window.passive="moveTabPill()"
+                    class="ap-preview-shell overflow-hidden rounded-2xl p-5 sm:p-6"
+                >
                         <div class="mb-4 flex items-center justify-between gap-3">
                             <div class="flex items-center gap-2.5">
                                 <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-soft-lavender text-deep-violet">
@@ -1319,27 +1186,22 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                 <span class="ap-btn-arrow" aria-hidden="true">&rarr;</span>
                             </a>
                         </div>
-                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- 2. MATA PELAJARAN (Marquee kalem & halus) --}}
+    {{-- 2. MATA PELAJARAN (Scroll-snap di ponsel, tenang tanpa marquee loop) --}}
     <div class="border-b border-muted-border bg-white">
         <div class="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-8 lg:px-10">
             <span class="shrink-0 text-[11px] font-bold uppercase tracking-wide text-ink-slate/55">Mata Pelajaran</span>
-            <div class="aqila-marquee ap-subject-marquee min-w-0 flex-1">
-                @for ($track = 0; $track < 2; $track++)
-                    <div class="aqila-marquee-group" @if ($track === 1) aria-hidden="true" @endif>
-                        @foreach ($subjectList as $subject)
-                            <span class="ap-subject-chip">
-                                <span class="size-1.5 rounded-full {{ $track === 0 ? 'bg-deep-violet' : 'bg-persada-green' }}" aria-hidden="true"></span>
-                                {{ $subject }}
-                            </span>
-                        @endforeach
-                    </div>
-                @endfor
+            <div class="ap-subject-strip min-w-0 flex-1" role="list" aria-label="Daftar mata pelajaran">
+                @foreach ($subjectList as $idx => $subject)
+                    <span class="ap-subject-chip" role="listitem">
+                        <span class="size-1.5 rounded-full {{ $idx % 2 === 0 ? 'bg-deep-violet' : 'bg-persada-green' }}" aria-hidden="true"></span>
+                        {{ $subject }}
+                    </span>
+                @endforeach
             </div>
         </div>
     </div>
@@ -1365,10 +1227,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             </div>
 
             <div data-ap-stagger class="grid gap-6 md:grid-cols-2">
-                <article
-                    @pointermove="const r = $el.getBoundingClientRect(); $el.style.setProperty('--mx', ($event.clientX - r.left) + 'px'); $el.style.setProperty('--my', ($event.clientY - r.top) + 'px');"
-                    class="ap-card ap-card-green ap-border-top-green flex flex-col justify-between rounded-2xl border border-muted-border bg-white p-6 sm:p-8"
-                >
+                <article class="ap-card ap-card-green ap-border-top-green flex flex-col justify-between rounded-2xl border border-muted-border bg-white p-6 sm:p-8">
                     <div>
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
@@ -1411,10 +1270,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                     </div>
                 </article>
 
-                <article
-                    @pointermove="const r = $el.getBoundingClientRect(); $el.style.setProperty('--mx', ($event.clientX - r.left) + 'px'); $el.style.setProperty('--my', ($event.clientY - r.top) + 'px');"
-                    class="ap-card ap-border-top-violet flex flex-col justify-between rounded-2xl border border-muted-border bg-white p-6 sm:p-8"
-                >
+                <article class="ap-card ap-border-top-violet flex flex-col justify-between rounded-2xl border border-muted-border bg-white p-6 sm:p-8">
                     <div>
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
@@ -1602,7 +1458,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         </div>
     </section>
 
-    {{-- 6. PROGRAM & PAKET (Sliding Pill Spring + Filter Jenjang) --}}
+    {{-- 6. PROGRAM & PAKET (Segmented Control + Grid/List FLIP + Quick View) --}}
     <section
         id="program"
         class="ap-surface-subtle w-full border-b border-muted-border"
@@ -1610,6 +1466,8 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         x-data="{
             filter: 'semua',
             grade: 'semua',
+            layout: 'grid',
+            quickView: null,
             items: [],
             pillLeft: 0,
             pillWidth: 0,
@@ -1618,6 +1476,62 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                 if (!btn) return;
                 this.pillLeft = btn.offsetLeft;
                 this.pillWidth = btn.offsetWidth;
+            },
+            runFlip(mutate) {
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const cards = Array.from(this.$el.querySelectorAll('[data-flip-card]'));
+                const first = new Map();
+                if (!reduced) {
+                    cards.forEach((el) => {
+                        if (el.offsetParent !== null) {
+                            first.set(el, el.getBoundingClientRect());
+                        }
+                    });
+                }
+                mutate();
+                if (reduced) return;
+                this.$nextTick(() => {
+                    cards.forEach((el) => {
+                        const prev = first.get(el);
+                        if (!prev || el.offsetParent === null) return;
+                        const next = el.getBoundingClientRect();
+                        const dx = prev.left - next.left;
+                        const dy = prev.top - next.top;
+                        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+                        el.animate(
+                            [
+                                { transform: 'translate3d(' + dx + 'px, ' + dy + 'px, 0)' },
+                                { transform: 'translate3d(0, 0, 0)' },
+                            ],
+                            { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+                        );
+                    });
+                });
+            },
+            setFilter(next) {
+                if (this.filter === next) return;
+                this.runFlip(() => {
+                    this.filter = next;
+                    this.movePill();
+                });
+            },
+            setGrade(next) {
+                if (this.grade === next) return;
+                this.runFlip(() => {
+                    this.grade = next;
+                });
+            },
+            setLayout(next) {
+                if (this.layout === next) return;
+                this.runFlip(() => {
+                    this.layout = next;
+                });
+            },
+            openQuickView(payload) {
+                this.quickView = payload;
+            },
+            closeQuickView() {
+                this.quickView = null;
             },
             hasMatch() {
                 if (!this.items.length) return true;
@@ -1639,6 +1553,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             }
         }"
         @resize.window.passive="movePill()"
+        @keydown.escape.window="if (quickView) closeQuickView()"
     >
         <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div data-ap-reveal class="flex flex-wrap items-end justify-between gap-6 pb-6">
@@ -1652,7 +1567,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                     <p class="text-sm text-ink-slate/70">Paket aktif yang tersedia untuk pemesanan langsung.</p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-4">
+                <div class="flex flex-wrap items-center gap-3">
                     @if ($hasReguler && $hasPrivat)
                         <div class="ap-pill-bar text-xs font-bold" role="tablist" aria-label="Filter metode belajar">
                             <span
@@ -1666,9 +1581,9 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                 role="tab"
                                 x-ref="tab_semua"
                                 :aria-selected="(filter === 'semua').toString()"
-                                @click="filter = 'semua'; movePill()"
+                                @click="setFilter('semua')"
                                 :class="filter === 'semua' ? (pillWidth > 0 ? 'text-white' : 'bg-deep-violet text-white') : 'text-ink-slate/70 hover:text-ink-slate'"
-                                class="relative z-10 cursor-pointer rounded-lg px-3.5 py-1.5 transition"
+                                class="relative z-10 cursor-pointer rounded-lg px-3.5 py-1.5 transition active:scale-[0.97]"
                             >
                                 Semua
                             </button>
@@ -1677,9 +1592,9 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                 role="tab"
                                 x-ref="tab_reguler"
                                 :aria-selected="(filter === 'reguler').toString()"
-                                @click="filter = 'reguler'; movePill()"
+                                @click="setFilter('reguler')"
                                 :class="filter === 'reguler' ? (pillWidth > 0 ? 'text-white' : 'bg-deep-violet text-white') : 'text-ink-slate/70 hover:text-ink-slate'"
-                                class="relative z-10 cursor-pointer rounded-lg px-3.5 py-1.5 transition"
+                                class="relative z-10 cursor-pointer rounded-lg px-3.5 py-1.5 transition active:scale-[0.97]"
                             >
                                 Reguler
                             </button>
@@ -1688,11 +1603,48 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                 role="tab"
                                 x-ref="tab_privat"
                                 :aria-selected="(filter === 'privat').toString()"
-                                @click="filter = 'privat'; movePill()"
+                                @click="setFilter('privat')"
                                 :class="filter === 'privat' ? (pillWidth > 0 ? 'text-white' : 'bg-deep-violet text-white') : 'text-ink-slate/70 hover:text-ink-slate'"
-                                class="relative z-10 cursor-pointer rounded-lg px-3.5 py-1.5 transition"
+                                class="relative z-10 cursor-pointer rounded-lg px-3.5 py-1.5 transition active:scale-[0.97]"
                             >
                                 Privat
+                            </button>
+                        </div>
+                    @endif
+
+                    @if ($this->packages->isNotEmpty())
+                        <div class="inline-flex rounded-xl border border-muted-border bg-white p-1 text-xs font-bold" role="group" aria-label="Tampilan katalog paket">
+                            <button
+                                type="button"
+                                @click="setLayout('grid')"
+                                :aria-pressed="(layout === 'grid').toString()"
+                                :class="layout === 'grid' ? 'bg-soft-lavender text-deep-violet' : 'text-ink-slate/70 hover:text-ink-slate'"
+                                class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 transition active:scale-[0.97]"
+                            >
+                                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect width="7" height="7" x="3" y="3" rx="1" />
+                                    <rect width="7" height="7" x="14" y="3" rx="1" />
+                                    <rect width="7" height="7" x="14" y="14" rx="1" />
+                                    <rect width="7" height="7" x="3" y="14" rx="1" />
+                                </svg>
+                                <span>Grid</span>
+                            </button>
+                            <button
+                                type="button"
+                                @click="setLayout('list')"
+                                :aria-pressed="(layout === 'list').toString()"
+                                :class="layout === 'list' ? 'bg-soft-lavender text-deep-violet' : 'text-ink-slate/70 hover:text-ink-slate'"
+                                class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 transition active:scale-[0.97]"
+                            >
+                                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="8" x2="21" y1="6" y2="6" />
+                                    <line x1="8" x2="21" y1="12" y2="12" />
+                                    <line x1="8" x2="21" y1="18" y2="18" />
+                                    <line x1="3" x2="3.01" y1="6" y2="6" />
+                                    <line x1="3" x2="3.01" y1="12" y2="12" />
+                                    <line x1="3" x2="3.01" y1="18" y2="18" />
+                                </svg>
+                                <span>List</span>
                             </button>
                         </div>
                     @endif
@@ -1707,9 +1659,9 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
             @if (count($availableGrades) >= 2)
                 <div class="mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter jenjang paket">
                     <span class="mr-1 text-xs font-semibold text-ink-slate/60">Jenjang:</span>
-                    <button type="button" @click="grade = 'semua'" :class="grade === 'semua' ? 'is-active' : ''" class="ap-grade-chip">Semua</button>
+                    <button type="button" @click="setGrade('semua')" :class="grade === 'semua' ? 'is-active' : ''" class="ap-grade-chip">Semua</button>
                     @foreach ($availableGrades as $g)
-                        <button type="button" @click="grade = '{{ $g }}'" :class="grade === '{{ $g }}' ? 'is-active' : ''" class="ap-grade-chip">{{ $g }}</button>
+                        <button type="button" @click="setGrade('{{ $g }}')" :class="grade === '{{ $g }}' ? 'is-active' : ''" class="ap-grade-chip">{{ $g }}</button>
                     @endforeach
                 </div>
             @endif
@@ -1719,27 +1671,42 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                     Paket belajar belum dipublikasikan saat ini. Silakan kembali beberapa saat lagi.
                 </div>
             @else
-                <div data-ap-stagger class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                <div
+                    data-ap-stagger
+                    :class="layout === 'list' ? 'grid grid-cols-1 gap-4' : 'grid gap-5 md:grid-cols-2 lg:grid-cols-3'"
+                >
                     @foreach ($this->packages as $package)
                         @php
                             $isPrivate = $package->class_type === 'privat';
                             $gradeKey = strtoupper(trim((string) $package->grade_level));
                             $packageCoverUrl = $publicContent->resolvePublicImageUrl($package->image_path);
+                            $formattedPrice = 'Rp '.number_format((float) $package->price, 0, ',', '.');
+                            $quickViewPayload = [
+                                'name' => $package->name,
+                                'type' => $isPrivate ? 'Privat' : 'Reguler',
+                                'isPrivate' => $isPrivate,
+                                'grade' => $package->grade_level,
+                                'sessions' => $package->session_count,
+                                'duration' => $package->duration_minutes,
+                                'description' => filled($package->description) ? $package->description : 'Pendampingan belajar tatap muka bersama mentor terverifikasi Aqila Persada.',
+                                'price' => $formattedPrice,
+                                'bookingUrl' => route('booking.create', ['paket' => $package->id]),
+                            ];
                         @endphp
                         <article
+                            data-flip-card
                             wire:key="package-{{ $package->id }}"
                             x-show="(filter === 'semua' || filter === '{{ $isPrivate ? 'privat' : 'reguler' }}') && (grade === 'semua' || grade === '{{ $gradeKey }}')"
-                            x-transition:enter="ap-pkg-enter"
-                            x-transition:enter-start="ap-pkg-from"
-                            x-transition:enter-end="ap-pkg-to"
-                            x-transition:leave="ap-pkg-leave"
-                            x-transition:leave-start="ap-pkg-to"
-                            x-transition:leave-end="ap-pkg-from"
-                            @pointermove="const r = $el.getBoundingClientRect(); $el.style.setProperty('--mx', ($event.clientX - r.left) + 'px'); $el.style.setProperty('--my', ($event.clientY - r.top) + 'px');"
+                            :class="layout === 'list' ? 'sm:flex-row' : ''"
                             class="ap-card {{ $isPrivate ? 'ap-card-green' : '' }} flex flex-col overflow-hidden rounded-2xl border border-muted-border bg-white"
                         >
                             @if ($packageCoverUrl !== null)
-                                <div x-data="{ loaded: false }" x-init="const i = $el.querySelector('img'); if (i && i.complete) loaded = true;" class="aspect-[16/9] w-full overflow-hidden border-b border-muted-border bg-lavender-gray">
+                                <div
+                                    x-data="{ loaded: false }"
+                                    x-init="const i = $el.querySelector('img'); if (i && i.complete) loaded = true;"
+                                    :class="layout === 'list' ? 'aspect-[16/9] w-full shrink-0 border-b border-muted-border sm:aspect-auto sm:w-56 sm:border-r sm:border-b-0' : 'aspect-[16/9] w-full border-b border-muted-border'"
+                                    class="overflow-hidden bg-lavender-gray"
+                                >
                                     <img
                                         src="{{ $packageCoverUrl }}"
                                         alt="Sampul paket {{ $package->name }}"
@@ -1752,8 +1719,8 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                 </div>
                             @endif
 
-                            <div class="flex flex-1 flex-col justify-between p-6">
-                                <div class="space-y-3">
+                            <div class="flex flex-1 flex-col justify-between p-6" :class="layout === 'list' ? 'sm:flex-row sm:items-center sm:gap-6' : ''">
+                                <div class="space-y-3" :class="layout === 'list' ? 'sm:flex-1' : ''">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide {{ $isPrivate ? 'bg-light-mint text-persada-green-ink' : 'bg-soft-lavender text-deep-violet' }}">
                                             {{ $isPrivate ? 'Privat' : 'Reguler' }}
@@ -1775,20 +1742,33 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                     </p>
                                 </div>
 
-                                <div class="mt-6 flex items-end justify-between gap-3 border-t border-muted-border pt-5">
-                                    <div>
+                                <div
+                                    :class="layout === 'list' ? 'mt-5 border-t border-muted-border pt-4 sm:mt-0 sm:shrink-0 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0' : 'mt-6 border-t border-muted-border pt-5'"
+                                    class="flex items-end justify-between gap-3"
+                                >
+                                    <div :class="layout === 'list' ? 'sm:text-right' : ''">
                                         <p class="text-[11px] font-medium text-ink-slate/60">Biaya paket</p>
                                         <span class="font-display text-xl font-extrabold tabular-nums text-ink-slate">
-                                            Rp {{ number_format((float) $package->price, 0, ',', '.') }}
+                                            {{ $formattedPrice }}
                                         </span>
                                     </div>
-                                    <a
-                                        href="{{ route('booking.create', ['paket' => $package->id]) }}"
-                                        class="inline-flex h-9 items-center rounded-xl px-4 text-xs font-bold transition {{ $isPrivate ? 'bg-persada-green text-ink-slate hover:bg-light-mint' : 'bg-deep-violet text-white hover:opacity-90' }}"
-                                        wire:navigate
-                                    >
-                                        Pesan
-                                    </a>
+                                    <div class="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            data-pkg='@json($quickViewPayload)'
+                                            @click="openQuickView(JSON.parse($el.dataset.pkg))"
+                                            class="inline-flex h-9 cursor-pointer items-center rounded-xl border border-muted-border bg-white px-3 text-xs font-bold text-ink-slate transition hover:border-aqila-purple/40 hover:text-deep-violet active:scale-[0.97]"
+                                        >
+                                            Detail
+                                        </button>
+                                        <a
+                                            href="{{ route('booking.create', ['paket' => $package->id]) }}"
+                                            class="inline-flex h-9 items-center rounded-xl px-4 text-xs font-bold transition active:scale-[0.97] {{ $isPrivate ? 'bg-persada-green text-ink-slate hover:bg-light-mint' : 'bg-deep-violet text-white hover:bg-aqila-purple' }}"
+                                            wire:navigate
+                                        >
+                                            Pesan
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </article>
@@ -1806,13 +1786,99 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                     Belum ada paket yang cocok dengan kombinasi filter ini.
                     <button
                         type="button"
-                        @click="filter = 'semua'; grade = 'semua'; movePill()"
+                        @click="runFlip(() => { filter = 'semua'; grade = 'semua'; movePill(); })"
                         class="ml-1 cursor-pointer font-bold text-deep-violet underline"
                     >
                         Reset filter
                     </button>
                 </div>
             @endif
+        </div>
+
+        <div
+            x-cloak
+            x-show="quickView !== null"
+            x-transition:enter="transition ease-out duration-150"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-100"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-[70] flex items-end justify-center bg-ink-slate/50 p-0 sm:items-center sm:p-4"
+            @click.self="closeQuickView()"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Detail paket belajar"
+        >
+            <div
+                x-show="quickView !== null"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="translate-y-6 opacity-0 sm:scale-95"
+                x-transition:enter-end="translate-y-0 opacity-100 sm:scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="translate-y-0 opacity-100 sm:scale-100"
+                x-transition:leave-end="translate-y-6 opacity-0 sm:scale-95"
+                class="w-full max-w-md rounded-t-3xl border border-muted-border bg-white p-6 shadow-xl sm:rounded-2xl"
+                @click.stop
+            >
+                <div class="mb-4 flex items-start justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span
+                            :class="quickView?.isPrivate ? 'bg-light-mint text-persada-green-ink' : 'bg-soft-lavender text-deep-violet'"
+                            class="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide"
+                            x-text="quickView?.type"
+                        ></span>
+                        <span
+                            class="rounded-full border border-muted-border bg-lavender-gray px-2.5 py-0.5 text-xs font-semibold text-ink-slate/75"
+                            x-text="quickView?.grade"
+                        ></span>
+                    </div>
+                    <button
+                        type="button"
+                        @click="closeQuickView()"
+                        aria-label="Tutup detail paket"
+                        class="flex size-9 cursor-pointer items-center justify-center rounded-full text-ink-slate/70 transition hover:bg-soft-lavender hover:text-deep-violet"
+                    >
+                        <x-portal.icon name="x" size="size-5" />
+                    </button>
+                </div>
+
+                <h3 class="font-display text-xl font-bold text-ink-slate" x-text="quickView?.name"></h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink-slate/75" x-text="quickView?.description"></p>
+
+                <dl class="mt-5 space-y-2 rounded-xl border border-muted-border bg-lavender-gray p-4 text-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <dt class="text-ink-slate/70">Jumlah pertemuan</dt>
+                        <dd class="font-bold tabular-nums text-ink-slate" x-text="(quickView?.sessions ?? 0) + ' sesi'"></dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <dt class="text-ink-slate/70">Durasi per sesi</dt>
+                        <dd class="font-bold tabular-nums text-ink-slate" x-text="(quickView?.duration ?? 0) + ' menit'"></dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 border-t border-muted-border pt-2">
+                        <dt class="font-semibold text-ink-slate">Biaya paket</dt>
+                        <dd class="font-display text-lg font-extrabold tabular-nums text-ink-slate" x-text="quickView?.price"></dd>
+                    </div>
+                </dl>
+
+                <div class="mt-6 flex items-center gap-3">
+                    <button
+                        type="button"
+                        @click="closeQuickView()"
+                        class="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border border-muted-border bg-white px-4 text-sm font-semibold text-ink-slate transition hover:bg-lavender-gray active:scale-[0.97]"
+                    >
+                        Tutup
+                    </button>
+                    <a
+                        :href="quickView?.bookingUrl"
+                        @click="closeQuickView()"
+                        class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-deep-violet px-4 text-sm font-bold text-white transition hover:bg-aqila-purple active:scale-[0.97]"
+                        wire:navigate
+                    >
+                        Pesan Paket
+                    </a>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -1838,7 +1904,6 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                         @endphp
                         <blockquote
                             wire:key="testimonial-{{ $item->id }}"
-                            @pointermove="const r = $el.getBoundingClientRect(); $el.style.setProperty('--mx', ($event.clientX - r.left) + 'px'); $el.style.setProperty('--my', ($event.clientY - r.top) + 'px');"
                             class="ap-card flex flex-col justify-between rounded-2xl border border-muted-border p-6 {{ $isFeatured ? 'ap-border-top-violet bg-lavender-gray md:col-span-2 lg:col-span-2' : 'bg-white' }}"
                         >
                             <div class="space-y-4">
@@ -1911,7 +1976,6 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                     <div data-ap-stagger class="grid gap-6 lg:grid-cols-12">
                         <article
                             wire:key="post-{{ $leadPost->id }}"
-                            @pointermove="const r = $el.getBoundingClientRect(); $el.style.setProperty('--mx', ($event.clientX - r.left) + 'px'); $el.style.setProperty('--my', ($event.clientY - r.top) + 'px');"
                             class="ap-card overflow-hidden rounded-2xl border border-muted-border bg-white lg:col-span-7"
                         >
                             <a href="{{ route('blog.show', $leadPost->slug) }}" class="block overflow-hidden" wire:navigate>
@@ -1964,7 +2028,6 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                 @endphp
                                 <article
                                     wire:key="post-{{ $post->id }}"
-                                    @pointermove="const r = $el.getBoundingClientRect(); $el.style.setProperty('--mx', ($event.clientX - r.left) + 'px'); $el.style.setProperty('--my', ($event.clientY - r.top) + 'px');"
                                     class="ap-card flex flex-col justify-between overflow-hidden rounded-2xl border border-muted-border bg-white"
                                 >
                                     @if ($thumbUrl !== null)
@@ -2013,7 +2076,6 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                             @endphp
                             <article
                                 wire:key="post-{{ $post->id }}"
-                                @pointermove="const r = $el.getBoundingClientRect(); $el.style.setProperty('--mx', ($event.clientX - r.left) + 'px'); $el.style.setProperty('--my', ($event.clientY - r.top) + 'px');"
                                 class="ap-card overflow-hidden rounded-2xl border border-muted-border bg-white"
                             >
                                 <a href="{{ route('blog.show', $post->slug) }}" class="block overflow-hidden" wire:navigate>
@@ -2143,12 +2205,142 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
         </section>
     @endif
 
-    {{-- 10. CTA PENDAFTARAN (Ambient Orb + Magnetic Spring Buttons) --}}
+    {{-- 10. LOKASI & PETA (MapLibre GL JS + OpenFreeMap Liberty) --}}
+    <section id="lokasi" class="w-full border-t border-muted-border bg-lavender-gray py-16 sm:py-20">
+        <div class="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:items-stretch lg:gap-10 lg:px-10">
+            <div data-ap-reveal class="flex flex-col justify-between gap-6 rounded-2xl border border-muted-border bg-white p-6 sm:p-8 lg:col-span-5">
+                <div class="space-y-4">
+                    <span class="inline-flex w-fit items-center rounded-full bg-soft-lavender px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-deep-violet">
+                        Lokasi Belajar
+                    </span>
+                    <h2 class="font-display text-2xl font-bold leading-tight tracking-tight text-ink-slate sm:text-3xl">
+                        {{ $locationTitle }}
+                    </h2>
+                    <p class="text-sm leading-relaxed text-ink-slate/80">
+                        {{ $locationAddress }}
+                    </p>
+
+                    <dl class="space-y-2 border-t border-muted-border pt-4 text-sm">
+                        @if ($locationHours !== null)
+                            <div class="flex flex-col gap-0.5">
+                                <dt class="text-xs font-semibold text-ink-slate/60">Jam layanan</dt>
+                                <dd class="font-medium text-ink-slate">{{ $locationHours }}</dd>
+                            </div>
+                        @endif
+                        @if ($whatsappDigits !== null)
+                            <div class="flex flex-col gap-0.5">
+                                <dt class="text-xs font-semibold text-ink-slate/60">WhatsApp resmi</dt>
+                                <dd class="font-semibold tabular-nums text-ink-slate">+{{ $whatsappDigits }}</dd>
+                            </div>
+                        @endif
+                    </dl>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <a
+                        href="{{ $locationMapsUrl }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-11 items-center justify-center rounded-xl bg-deep-violet px-5 text-sm font-bold text-white transition duration-200 hover:bg-aqila-purple active:scale-[0.97]"
+                    >
+                        Buka Rute Google Maps
+                    </a>
+                    <a
+                        href="{{ route('branches.index') }}"
+                        class="inline-flex min-h-11 items-center justify-center rounded-xl border border-muted-border bg-white px-4 text-sm font-semibold text-ink-slate transition duration-200 hover:border-aqila-purple/40 hover:text-deep-violet active:scale-[0.97]"
+                        wire:navigate
+                    >
+                        Lihat Semua Cabang
+                    </a>
+                </div>
+            </div>
+
+            <div
+                class="relative overflow-hidden rounded-2xl border border-muted-border bg-white lg:col-span-7"
+                x-data="{
+                    mapError: false,
+                    mapCtrl: null,
+                    _onReady: null,
+                    _timer: null,
+                    config: @js([
+                        'lat' => $locationLat,
+                        'lng' => $locationLng,
+                        'label' => 'Bimbel Aqila',
+                        'title' => $locationTitle,
+                        'address' => $locationAddress,
+                        'mapsUrl' => $locationMapsUrl,
+                        'zoom' => 15,
+                    ]),
+                    init() {
+                        this._onReady = () => {
+                            if (this._timer) {
+                                clearTimeout(this._timer);
+                                this._timer = null;
+                            }
+                            this.mountMap();
+                        };
+                        window.addEventListener('aqila-location-map:ready', this._onReady);
+                        this.$nextTick(() => {
+                            if (typeof window.aqilaLocationMap === 'function') {
+                                this.mountMap();
+                            } else {
+                                this._timer = setTimeout(() => {
+                                    if (!this.mapCtrl) this.mapError = true;
+                                }, 8000);
+                            }
+                        });
+                    },
+                    mountMap() {
+                        if (this.mapCtrl || typeof window.aqilaLocationMap !== 'function') return;
+                        this.mapCtrl = window.aqilaLocationMap(this.config);
+                        this.mapCtrl.$refs = this.$refs;
+                        this.mapCtrl.$nextTick = (cb) => this.$nextTick(cb);
+                        this.mapCtrl.mount();
+                        this.mapError = this.mapCtrl.mapError;
+                        this.$watch(() => this.mapCtrl?.mapError, (val) => { if (typeof val === 'boolean') this.mapError = val; });
+                    },
+                    destroy() {
+                        if (this._onReady) window.removeEventListener('aqila-location-map:ready', this._onReady);
+                        if (this._timer) clearTimeout(this._timer);
+                        if (this.mapCtrl?.destroy) this.mapCtrl.destroy();
+                        this.mapCtrl = null;
+                    }
+                }"
+            >
+                <div wire:ignore class="h-full min-h-[400px] w-full">
+                    <div
+                        x-ref="mapContainer"
+                        class="h-full min-h-[400px] w-full"
+                        role="region"
+                        aria-label="Peta lokasi {{ $locationTitle }}"
+                    ></div>
+                </div>
+
+                <div
+                    x-cloak
+                    x-show="mapError || mapCtrl?.mapError"
+                    role="alert"
+                    class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white p-6 text-center"
+                >
+                    <p class="font-display text-base font-bold text-ink-slate">Peta tidak dapat dimuat saat ini</p>
+                    <p class="max-w-md text-sm text-ink-slate/75">{{ $locationAddress }}</p>
+                    <a
+                        href="{{ $locationMapsUrl }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-11 items-center justify-center rounded-xl bg-deep-violet px-5 text-sm font-bold text-white transition hover:bg-aqila-purple active:scale-[0.97]"
+                    >
+                        Buka Rute Google Maps
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 11. CTA PENDAFTARAN (Solid Deep Ink + Copy Morph WA) --}}
     <section class="w-full bg-white py-14 sm:py-20">
         <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
             <div data-ap-reveal class="ap-cta-banner flex flex-col items-start justify-between gap-8 rounded-2xl px-7 py-10 text-white sm:px-10 sm:py-12 lg:flex-row lg:items-center">
-                <div class="ap-cta-orb" aria-hidden="true"></div>
-                <div class="ap-cta-orb-2" aria-hidden="true"></div>
                 <div class="ap-cta-mark" aria-hidden="true">
                     <x-app-logo-icon variant="on-purple" class="size-full object-contain" />
                 </div>
@@ -2192,7 +2384,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                                 type="button"
                                 @click="copy()"
                                 :aria-label="copied ? 'Nomor WhatsApp tersalin' : 'Salin nomor WhatsApp'"
-                                class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-white/20"
+                                class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-white/20 active:scale-[0.97]"
                             >
                                 <svg x-show="!copied" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <rect width="14" height="14" x="8" y="8" rx="2" />
@@ -2210,23 +2402,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                 <div class="relative z-10 flex flex-wrap items-center gap-3">
                     <a
                         href="{{ route('booking.create') }}"
-                        x-data="{
-                            fine: false, tracking: false,
-                            move(e) {
-                                if (!this.fine) return;
-                                this.tracking = true;
-                                const r = this.$el.getBoundingClientRect();
-                                const x = Math.max(-8, Math.min(8, (e.clientX - (r.left + r.width / 2)) * 0.2));
-                                const y = Math.max(-5, Math.min(5, (e.clientY - (r.top + r.height / 2)) * 0.2));
-                                this.$el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
-                            },
-                            reset() { this.tracking = false; this.$el.style.transform = ''; }
-                        }"
-                        x-init="fine = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(hover: hover) and (pointer: fine)').matches"
-                        @pointermove="move($event)"
-                        @pointerleave="reset()"
-                        :class="tracking ? 'is-tracking' : ''"
-                        class="ap-btn-primary ap-mag inline-flex h-12 items-center justify-center rounded-xl px-6 text-sm font-bold"
+                        class="ap-btn-primary inline-flex h-12 items-center justify-center rounded-xl px-6 text-sm font-bold"
                         wire:navigate
                     >
                         Daftar Sekarang
@@ -2236,23 +2412,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                             href="{{ $whatsappUrl }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            x-data="{
-                                fine: false, tracking: false,
-                                move(e) {
-                                    if (!this.fine) return;
-                                    this.tracking = true;
-                                    const r = this.$el.getBoundingClientRect();
-                                    const x = Math.max(-6, Math.min(6, (e.clientX - (r.left + r.width / 2)) * 0.16));
-                                    const y = Math.max(-4, Math.min(4, (e.clientY - (r.top + r.height / 2)) * 0.16));
-                                    this.$el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
-                                },
-                                reset() { this.tracking = false; this.$el.style.transform = ''; }
-                            }"
-                            x-init="fine = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(hover: hover) and (pointer: fine)').matches"
-                            @pointermove="move($event)"
-                            @pointerleave="reset()"
-                            :class="tracking ? 'is-tracking' : ''"
-                            class="ap-btn-glass ap-mag inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold"
+                            class="ap-btn-outline-light inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold"
                         >
                             <flux:icon.message-circle class="size-4" />
                             Chat WhatsApp
@@ -2260,23 +2420,7 @@ new #[Title('Bimbel Aqila Persada Semarang | Les Privat & Reguler')] #[Layout('l
                     @else
                         <a
                             href="{{ route('branches.index') }}"
-                            x-data="{
-                                fine: false, tracking: false,
-                                move(e) {
-                                    if (!this.fine) return;
-                                    this.tracking = true;
-                                    const r = this.$el.getBoundingClientRect();
-                                    const x = Math.max(-6, Math.min(6, (e.clientX - (r.left + r.width / 2)) * 0.16));
-                                    const y = Math.max(-4, Math.min(4, (e.clientY - (r.top + r.height / 2)) * 0.16));
-                                    this.$el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
-                                },
-                                reset() { this.tracking = false; this.$el.style.transform = ''; }
-                            }"
-                            x-init="fine = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(hover: hover) and (pointer: fine)').matches"
-                            @pointermove="move($event)"
-                            @pointerleave="reset()"
-                            :class="tracking ? 'is-tracking' : ''"
-                            class="ap-btn-glass ap-mag inline-flex h-12 items-center justify-center rounded-xl px-5 text-sm font-semibold"
+                            class="ap-btn-outline-light inline-flex h-12 items-center justify-center rounded-xl px-5 text-sm font-semibold"
                             wire:navigate
                         >
                             Lihat Cabang &amp; Jadwal

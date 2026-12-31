@@ -1,7 +1,6 @@
 <x-layouts::public :title="__('Verifikasi Rapor QR')">
     <div class="mx-auto max-w-xl space-y-6">
         <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-8 text-white shadow-lg shadow-deep-violet/15 sm:px-8">
-            <div class="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-white/10 blur-3xl"></div>
             <div class="relative flex flex-wrap items-start justify-between gap-4">
                 <div class="space-y-2">
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-light-mint px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-persada-green-ink">

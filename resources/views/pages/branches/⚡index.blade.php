@@ -56,7 +56,6 @@ new #[Title('Cabang & Jadwal')] #[Layout('layouts::public')] class extends Compo
     @endpush
 
     <section class="aqila-enter hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-lg shadow-deep-violet/15 sm:px-10 sm:py-11">
-        <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
         <div class="relative flex flex-wrap items-end justify-between gap-6">
             <div class="max-w-2xl space-y-3">
                 <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-light-mint">

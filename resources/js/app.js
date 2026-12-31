@@ -242,34 +242,6 @@ function initCounters() {
     });
 }
 
-function initSpotlight() {
-    const cards = Array.from(document.querySelectorAll('[data-spotlight]'));
-    if (cards.length === 0) {
-        return;
-    }
-
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        return;
-    }
-
-    cards.forEach((card) => {
-        if (card.dataset.spotlightBound === '1') {
-            return;
-        }
-
-        card.dataset.spotlightBound = '1';
-        card.addEventListener(
-            'pointermove',
-            (event) => {
-                const rect = card.getBoundingClientRect();
-                card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
-                card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
-            },
-            { passive: true },
-        );
-    });
-}
-
 function initPushBack() {
     const heroes = Array.from(document.querySelectorAll('[data-pushback]'));
     if (heroes.length === 0 || prefersReducedMotion()) {
@@ -517,7 +489,6 @@ function initAqilaEffects() {
     initReveal();
     initStagger();
     initCounters();
-    initSpotlight();
     initPushBack();
     initRollCurrency();
     initStackDeck();

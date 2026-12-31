@@ -155,8 +155,6 @@ new #[Title('Jadwal & Sesi')] #[Layout('layouts::public')] class extends Compone
 
 <div class="space-y-6">
     <section class="hero-showcase-gradient relative overflow-hidden rounded-3xl px-6 py-7 text-white shadow-lg shadow-deep-violet/15 sm:px-8 sm:py-8">
-        <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-white/10 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-24 -left-16 size-48 rounded-full bg-light-mint/15 blur-3xl"></div>
 
         <div class="relative flex flex-wrap items-center justify-between gap-5">
             <div class="max-w-2xl space-y-2">
