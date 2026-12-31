@@ -23,9 +23,7 @@ class EditProfile extends BaseEditProfile
             ->maxSize(2048)
             ->helperText('Format JPG, PNG, atau WEBP. Maksimal 2 MB.');
 
-        if (method_exists($avatarUpload, 'preventFilePathTampering')) {
-            $avatarUpload->preventFilePathTampering();
-        }
+        $avatarUpload->preventFilePathTampering();
 
         $components = [
             $avatarUpload,
@@ -33,11 +31,8 @@ class EditProfile extends BaseEditProfile
             $this->getEmailFormComponent(),
             $this->getPasswordFormComponent(),
             $this->getPasswordConfirmationFormComponent(),
+            $this->getCurrentPasswordFormComponent(),
         ];
-
-        if (method_exists($this, 'getCurrentPasswordFormComponent')) {
-            $components[] = $this->getCurrentPasswordFormComponent();
-        }
 
         return $schema->components($components);
     }

@@ -679,9 +679,9 @@ class SystemDiagnosticService
             'int_mail',
             'Konfigurasi Email',
             ($mailIsDummy || $mailFromDummy) ? self::STATUS_WARNING : self::STATUS_OK,
-            "Driver: ".($mailer !== '' ? $mailer : '(kosong)')
+            'Driver: '.($mailer !== '' ? $mailer : '(kosong)')
                 .($mailHost !== '' ? " · Host: {$mailHost}" : '')
-                ." · Pengirim: ".($mailFrom !== '' ? $mailFrom : '(kosong)'),
+                .' · Pengirim: '.($mailFrom !== '' ? $mailFrom : '(kosong)'),
             ($mailIsDummy || $mailFromDummy) ? 'Gunakan driver SMTP/Resend/Postmark dan alamat pengirim domain resmi sebelum produksi.' : null,
         );
 

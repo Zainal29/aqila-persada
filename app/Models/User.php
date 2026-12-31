@@ -147,6 +147,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, MustVerif
     {
         return $this->avatarUrl();
     }
+
     /**
      * Get the user's initials
      */
