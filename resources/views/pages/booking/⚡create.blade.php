@@ -1401,7 +1401,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
         }
 
         .apb-pkg-thumb-privat {
-            background: linear-gradient(135deg, #f4e9f7 0%, #e7d1ef 100%);
+            background: linear-gradient(135deg, var(--color-soft-lavender) 0%, #e7d1ef 100%);
             color: var(--color-deep-violet);
         }
 
@@ -1616,7 +1616,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
             align-items: center;
             padding: 0.1rem 0.42rem;
             border-radius: 9999px;
-            background: #f3eff7;
+            background: var(--color-surface-subtle);
             color: var(--color-deep-violet);
             font-size: 0.64rem;
             font-weight: 700;
@@ -1652,7 +1652,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
         .apb-schedule-shell {
             border-radius: 1.125rem;
             border: 1.5px solid #e4dceb;
-            background: #f8f6fb;
+            background: var(--color-lavender-gray);
             padding: 0.9rem;
             transition: border-color 240ms var(--apb-ease), box-shadow 240ms var(--apb-ease);
         }
@@ -1757,7 +1757,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
             padding: 0.3rem 0.68rem;
             border-radius: 0.55rem;
             border: 1px solid #e4dceb;
-            background: #f8f6fb;
+            background: var(--color-lavender-gray);
             font-size: 0.7rem;
             font-weight: 700;
             color: rgba(30, 27, 36, 0.7);
@@ -1833,7 +1833,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
             padding: 0.26rem 0.6rem;
             border-radius: 9999px;
             border: 1px solid #e4dceb;
-            background: #f8f6fb;
+            background: var(--color-lavender-gray);
             font-size: 0.7rem;
             font-weight: 700;
             color: rgba(30, 27, 36, 0.78);
@@ -1886,7 +1886,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
             height: 1.85rem;
             border-radius: 0.55rem;
             border: 1px solid #e4dceb;
-            background: #f8f6fb;
+            background: var(--color-lavender-gray);
             color: var(--color-ink-slate);
             cursor: pointer;
             transition:
@@ -2209,7 +2209,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
             font-weight: 700;
             padding: 0.12rem 0.44rem;
             border-radius: 9999px;
-            background: #f3eff7;
+            background: var(--color-surface-subtle);
             color: rgba(30, 27, 36, 0.62);
             white-space: nowrap;
         }
@@ -2264,7 +2264,7 @@ new #[Title('Pesan Kelas')] #[Layout('layouts::public')] class extends Component
             flex-shrink: 0;
             border-radius: 0.5rem;
             border: 1px solid #dfd6e8;
-            background: #f8f6fb;
+            background: var(--color-lavender-gray);
             font-size: 0.9rem;
             font-weight: 800;
             line-height: 1;
